@@ -23,6 +23,10 @@ def _cells(text: str, limit: int = 240) -> str:
 
 def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -> str:
     today = today or date_type.today().isoformat()
+    number = iter(range(1, 20))
+
+    def heading(title: str) -> str:
+        return f"## {next(number)} · {title}"
     archetype = plan["archetype"]
     profile = plan["profile"]
     counts = plan["counts"]
@@ -41,7 +45,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
               f"repositories named come from a catalogue verified {plan['coverage']['verified']}.*", ""]
 
     # 1 ─ archetype
-    lines += ["## 1 · What this looks like", ""]
+    lines += [heading("What this looks like"), ""]
     if archetype["name"]:
         lines += [f"**Nearest archetype:** {archetype['name']} · *{archetype['family']}*", "",
                   f"> {archetype['definition']}", "",
@@ -53,10 +57,10 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
                               for c in archetype["candidates"][1:]]), ""]
     else:
         lines += ["No archetype matched the wording. The profile below is a default: answer the "
-                  "questions in §9 and the plan sharpens.", ""]
+                  "questions in “What I do not know” and the plan sharpens.", ""]
 
     # 2 ─ profile
-    lines += ["## 2 · How demanding it is", "",
+    lines += [heading("How demanding it is"), "",
               f"**Working profile: `{profile['card']}`** — complexity · assurance · purpose depth.", ""]
     rows = []
     names = {"complexity": "Complexity", "assurance": "Assurance", "purpose": "Purpose depth"}
@@ -74,7 +78,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
 
     # 3 ─ assumptions
     if plan["inferred"]:
-        lines += ["## 3 · What I assumed from your wording", "",
+        lines += [heading("What I assumed from your wording"), "",
                   "Each of these changed the plan. Correct one and the plan changes with it.", ""]
         rows = []
         for question in plan["questions"]:
@@ -87,7 +91,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
         lines += [_table(["Question", "Assumed answer", "Because the idea says"], rows), ""]
 
     # 4 ─ scope
-    lines += ["## 4 · What applies", "",
+    lines += [heading("What applies"), "",
               f"**{counts['required']} areas required · {counts['conditional']} conditional · "
               f"{counts['deferred']} deferred** of {len(areas_by_id)}.", "",
               "A required area is not a task to complete; it is a question the plan must be able to "
@@ -117,7 +121,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
 
     # 5 ─ conditional
     if plan["conditional"]:
-        lines += ["## 5 · Conditional — these fire only if something is true", ""]
+        lines += [heading("Conditional — these fire only if something is true"), ""]
         rows = []
         for area_id, why in plan["conditional"].items():
             area = areas_by_id.get(area_id, {})
@@ -129,7 +133,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
 
     # 6 ─ deferred
     if plan["deferred"]:
-        lines += ["## 6 · Deferred — out of scope, and what would bring each one back", ""]
+        lines += [heading("Deferred — out of scope, and what would bring each one back"), ""]
         rows = []
         for area_id in plan["deferred"]:
             trigger = plan["deferred_triggers"].get(area_id, "a decision you have already made")
@@ -139,7 +143,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
                   "these true, move it into scope and re-plan.", ""]
 
     # 7 ─ gates
-    lines += ["## 7 · Gates — what must exist before each decision", ""]
+    lines += [heading("Gates — what must exist before each decision"), ""]
     for gate in plan["gates"]:
         lines += [f"### {gate['id']} · {gate['title']}", "", f"*{gate['question']}*", ""]
         rows = []
@@ -155,7 +159,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
         lines += [_table(["Required", "Evidence", "Your areas", "Where you stand"], rows), ""]
 
     # 8 ─ roles
-    lines += ["## 8 · Who owns it", "",
+    lines += [heading("Who owns it"), "",
               f"The plan's areas map onto {len(plan['roles'])} of the 53 roles. The share column is the "
               "proportion of required areas that role is accountable for — a load warning, not a headcount.", ""]
     lines += [_table(["Role", "ID", "Areas accountable", "Share"],
@@ -176,11 +180,11 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
                   "that assumes it.", ""]
 
     # 9 ─ risks
-    lines += ["## 9 · Risks this plan has to answer", ""]
+    lines += [heading("Risks this plan has to answer"), ""]
     lines += [_table(["Where", "The risk"], [[r["area"], _cells(r["risk"], 220)] for r in plan["risks"]]), ""]
 
     # 10 ─ unknowns
-    lines += ["## 10 · What I do not know", "",
+    lines += [heading("What I do not know"), "",
               "Unanswered questions, in the order they change the plan most. Answering one moves "
               "conditional areas into or out of scope.", ""]
     lines += [_table(["Question", "How to close it"],
@@ -188,7 +192,7 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
               ""]
 
     # 11 ─ actions
-    lines += ["## 11 · First actions, in order", ""]
+    lines += [heading("First actions, in order"), ""]
     for index, action in enumerate(plan["actions"], 1):
         lines += [f"{index}. **{action['area']} {action['title']}** — {_cells(action['action'], 200)}",
                   f"   *{action['gate']} · owner {action['owner'] or 'unassigned'} · evidence: {_cells(action['evidence'], 140)}*"]
