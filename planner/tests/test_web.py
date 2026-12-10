@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import threading
 import unittest
 import urllib.error
@@ -72,6 +74,25 @@ class WebServer(unittest.TestCase):
         with self.assertRaises(urllib.error.HTTPError) as caught:
             self.get("/nope")
         self.assertEqual(caught.exception.code, 404)
+
+    def test_every_element_the_script_reaches_for_exists_in_the_page(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "web", "app.js"), encoding="utf-8") as handle:
+            script = handle.read()
+        with open(os.path.join(here, "web", "index.html"), encoding="utf-8") as handle:
+            page = handle.read()
+        # The page ships static ids; the script also builds elements with ids of its own.
+        ids = set(re.findall(r'id="([^"]+)"', page)) | set(re.findall(r'id="([^"]+)"', script))
+        used = set(re.findall(r'\$\("#([A-Za-z0-9_-]+)"\)', script))
+        used |= set(re.findall(r'querySelector\("#([A-Za-z0-9_-]+)"\)', script))
+        self.assertTrue(used, "no element lookups found — did app.js change shape?")
+        self.assertFalse(used - ids, f"app.js looks for ids the page does not have: {sorted(used - ids)}")
+
+    def test_assets_the_page_loads_are_served(self):
+        page = self.get("/").read().decode()
+        for asset in re.findall(r'(?:src|href)="(/[^"]+)"', page):
+            with self.subTest(asset=asset):
+                self.assertEqual(self.get(asset).status, 200)
 
     def test_no_frame_headers_that_break_embedding(self):
         headers = {key.lower(): value for key, value in self.get("/").headers.items()}
