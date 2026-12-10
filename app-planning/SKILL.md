@@ -26,6 +26,10 @@ owners:
 | Standards map | [`STANDARDS.md`](STANDARDS.md) | Which real standards govern each domain, and which actually bind a small team |
 | Instruments catalogue | [`INSTRUMENTS.md`](INSTRUMENTS.md) | Every document, method, model and forum beyond the checklist |
 
+**Running the instruments by hand is optional.** [`planner/`](../planner/README.md) applies them to an
+idea: one sentence in, and the profile, the areas that apply, the evidence each needs, the gates, the
+roles, the risks and the unanswered questions come out — deterministically, from these files.
+
 ## The six layers
 
 | Layer | Areas | Count | Question |
