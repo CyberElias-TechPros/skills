@@ -88,7 +88,7 @@ GitHub API at 300 repositories nightly is negligible. The real cost is **human r
 
 ## Why you might not build it
 
-- **The corpus is small.** 266 unique repositories is a well-curated file. A platform earns its keep at thousands of entries with multiple consumers, not hundreds with one.
+- **The corpus is small.** A few hundred unique repositories is a well-curated file. A platform earns its keep at thousands of entries with multiple consumers, not hundreds with one.
 - **The differentiation is the evaluation, not the index.** If you will not run component 7, you are competing with GitHub search and losing.
 - **Curation is a service, not a launch.** The failure mode of every "awesome" list is a burst of energy followed by a two-year gap. If nobody owns the drift queue, this directory is better *as a dated document* than as a dead product.
 

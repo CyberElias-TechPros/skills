@@ -10,18 +10,18 @@ An **agent skill** here means a repository whose primary artefact is a packaged 
 | 2 | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | 35,752 | none | 2026-11-20 | Vercel's official collection of agent skills |
 | 3 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | 123,840 | MIT | 2026-12-03 | Production-grade engineering skills for AI coding agents. |
 | 4 | [alirezarezvani/claude-skills](https://github.com/alirezarezvani/claude-skills) | 31,113 | MIT | 2026-12-05 | 410 Claude Code skills & agent skills & plugins (120+ Agents, custom commands, 410+ … |
-| 5 | [wshobson/agents](https://github.com/wshobson/agents) | 43,395 | MIT | 2026-12-08 | Plugins, agents, skills, and commands for Claude Code, Codex CLI, Cursor, OpenCode, … |
+| 5 | [wshobson/agents](https://github.com/wshobson/agents) | 43,394 | MIT | 2026-12-08 | Plugins, agents, skills, and commands for Claude Code, Codex CLI, Cursor, OpenCode, … |
 | 6 | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) | 12,645 | MIT | 2026-12-09 | 72 Specialized Skills for Full-Stack Developers. Transform Claude Code into your expert … |
 | 7 | [proffesor-for-testing/agentic-qe](https://github.com/proffesor-for-testing/agentic-qe) | 544 | MIT | 2026-12-08 | Agentic QE Fleet is an open-source AI-powered QA/QE platform designed for use with … |
-| 8 | [obra/superpowers](https://github.com/obra/superpowers) | 335,610 | MIT | 2026-12-10 | An agentic skills framework & software development methodology that works. |
+| 8 | [obra/superpowers](https://github.com/obra/superpowers) | 335,611 | MIT | 2026-12-10 | An agentic skills framework & software development methodology that works. |
 | 9 | [github/awesome-copilot](https://github.com/github/awesome-copilot) | 41,986 | MIT | 2026-12-10 | Community-contributed instructions, agents, skills, and configurations to help you make … |
 | 10 | [southleft/figma-console-mcp-skills](https://github.com/southleft/figma-console-mcp-skills) | 102 | MIT | 2026-08-16 | The most powerful Figma Console MCP capabilities, repackaged as Markdown skills for the … |
 | 11 | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 60,114 | MIT | 2026-12-07 | Turn any AI agent into an AI Scientist. The #1 Agent Skills library for science, used by … |
 | 12 | [Orchestra-Research/AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs) | 15,139 | MIT | 2026-10-11 | Comprehensive open-source library of AI research and engineering skills for any AI … |
-| 13 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | 65,488 | MIT | 2026-12-09 | Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and … |
+| 13 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | 65,489 | MIT | 2026-12-09 | Marketing skills for Claude Code and AI agents. CRO, copywriting, SEO, analytics, and … |
 | 14 | [deanpeters/Product-Manager-Skills](https://github.com/deanpeters/Product-Manager-Skills) | 8,318 | NOASSERTION | 2026-12-07 | Product Management skills framework built on battle-tested methods for Claude Code, … |
 | 15 | [RefoundAI/lenny-skills](https://github.com/RefoundAI/lenny-skills) | 1,620 | MIT | 2026-07-16 | 86 product management skills from Lenny's Podcast for Claude Code and AI agents. Hiring, … |
-| 16 | [plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) | 3,300 | MIT | 2026-11-18 | Design-system skills for Claude Code, Codex, Cursor, Copilot and Gemini CLI: DTCG … |
+| 16 | [plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) | 3,301 | MIT | 2026-11-18 | Design-system skills for Claude Code, Codex, Cursor, Copilot and Gemini CLI: DTCG … |
 | 17 | [Community-Access/accessibility-agents](https://github.com/Community-Access/accessibility-agents) | 472 | MIT | 2026-12-09 | WCAG 2.2 AA accessibility review for AI coding tools: Agent Skills, an edit gate and … |
 | 18 | [petrkindlmann/qa-skills](https://github.com/petrkindlmann/qa-skills) | 341 | MIT | 2026-11-16 | 50 QA and test-automation skills for Claude Code, Codex, Cursor, and any Agent Skills … |
 | 19 | [LukasNiessen/kubernetes-skill](https://github.com/LukasNiessen/kubernetes-skill) | 514 | MIT | 2026-09-13 | Kubernetes Skill for Claude Code and Codex. LLMs hallucinate a lot with K8s - KubeShark … |

@@ -7,7 +7,7 @@
 **The pack count is 53, not 50, and the assignment count is 1,060, not 1,000.**
 The draft this directory was built from listed eight product roles, six design roles, twelve engineering roles, seven legal/accreditation roles, six delivery roles, six commercial roles, three data roles and five specialist roles. That sums to **53**. The draft's headline of "50 roles × 20 = 1,000" is therefore arithmetically short by three roles; dropping three roles to hit a round number would have removed real accountability, so all 53 are published and the totals are stated honestly instead.
 
-**Roles reuse packs. They do not each get twenty unique projects.** A role's 20 is its primary domain pack — the same twenty repositories another role in the same domain also draws on. That is the point: the pack is the domain's canon, and the role is a lens on it. There are **266 unique repositories** across the whole directory and **1,060 role assignments**; the ratio is by design, not padding.
+**Roles reuse packs. They do not each get twenty unique projects.** A role's 20 is its primary domain pack — the same twenty repositories another role in the same domain also draws on. That is the point: the pack is the domain's canon, and the role is a lens on it. There are **268 unique repositories** across the whole directory and **1,060 role assignments**; the ratio is by design, not padding.
 
 Each role also names an **adjacent pack**. It is not part of the 20. It is where you go when you own the boundary — a backend engineer reading the security pack before a threat model, a support lead reading the growth pack before writing a retention email.
 

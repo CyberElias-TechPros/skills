@@ -1,6 +1,6 @@
 # GitHub Skills and Professional Capability Directory
 
-*Built 2026-12-10 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 266 unique repositories · links and metadata only*
+*Built 2026-12-10 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 268 unique repositories · links and metadata only*
 
 This is a **curated discovery catalogue**. It answers one question — *given this capability or this role, which twenty public repositories should I read, install or test first?* — and it answers it with a date, a licence and a maintenance status attached to every row, so the answer can be checked.
 
@@ -14,7 +14,7 @@ It is **not** an installation manifest. Nothing here is audited for security, no
 | Professional roles | 53 × 20 | "I am this role — what is my canon?" | [`roles/`](roles/README.md) |
 | Agent-skill repositories | 20 | "Which instruction packs can my agent run?" | [`agent-skills.md`](agent-skills.md) |
 
-The role system does not multiply the corpus. A role's twenty *is* its primary domain pack; 53 roles and 13 packs produce **1,060 assignments over 266 unique repositories**. That reuse is stated here because a "1,000 repositories" headline would be false.
+The role system does not multiply the corpus. A role's twenty *is* its primary domain pack; 53 roles and 13 packs produce **1,060 assignments over 268 unique repositories**. That reuse is stated here because a "1,000 repositories" headline would be false.
 
 ## The thirteen packs
 
@@ -43,10 +43,10 @@ Every pack holds twenty slots. Where a pack lists one repository twice — or wh
 | Slots checked against the GitHub API | 280 |
 | Slots that resolved to a real repository | 280 |
 | Unique repositories | 268 |
-| Permissive licence | 178 |
+| Permissive licence | 179 |
 | Docs-CC | 4 |
-| Weak copyleft | 6 |
-| Strong copyleft | 26 |
+| Weak copyleft | 7 |
+| Strong copyleft | 24 |
 | Source-available | 0 |
 | **No licence detected** | **12** |
 | Licence unclear (GitHub could not classify) | 42 |

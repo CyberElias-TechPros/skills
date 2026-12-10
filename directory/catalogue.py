@@ -3,7 +3,7 @@ DOMAINS = {
 "dend/awesome-product-management","astuto/astuto","gztchan/awesome-design",
 "onurakpolat/awesome-analytics","logchimp/logchimp","PostHog/posthog","plausible/analytics",
 "matomo-org/matomo","umami-software/umami","openreplay/openreplay","formbricks/formbricks",
-"makeplane/plane","twentyhq/twenty","calcom/cal.com","AppFlowy-IO/AppFlowy","toeverything/AFFiNE",
+"makeplane/plane","twentyhq/twenty","nocodb/nocodb","AppFlowy-IO/AppFlowy","toeverything/AFFiNE",
 "excalidraw/excalidraw","jgraph/drawio","langfuse/langfuse","growthbook/growthbook"]),
 "AI": ("AI/ML engineering", [
 "huggingface/transformers","pytorch/pytorch","tensorflow/tensorflow","scikit-learn/scikit-learn",
@@ -69,9 +69,9 @@ DOMAINS = {
 "GROWTH": ("Marketing and growth", [
 "coreyhaines31/marketingskills","PostHog/posthog","growthbook/growthbook","plausible/analytics",
 "matomo-org/matomo","umami-software/umami","mautic/mautic","knadh/listmonk","pentacent/keila",
-"twentyhq/twenty","frappe/erpnext","n8n-io/n8n","activepieces/activepieces","directus/directus",
-"strapi/strapi","WordPress/wordpress-develop","TryGhost/Ghost","seopanel/Seo-Panel",
-"towfiqi/serpbear","rudderlabs/rudder-server"]),
+"TryGhost/Ghost","towfiqi/serpbear","rudderlabs/rudder-server","dubinc/dub","electerious/Ackee",
+"usefathom/fathom","highlight/highlight","mozilla/experimenter","twentyhq/twenty","n8n-io/n8n",
+"seopanel/Seo-Panel"]),
 "SUPPORT": ("Customer support and writing", [
 "chatwoot/chatwoot","freescout-helpdesk/freescout","zammad/zammad","osTicket/osTicket",
 "erxes/erxes","papercups-io/papercups","baptisteArno/typebot.io","botpress/botpress",

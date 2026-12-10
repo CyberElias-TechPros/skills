@@ -22,7 +22,7 @@
 | 12 | [nccgroup/ScoutSuite](https://github.com/nccgroup/ScoutSuite) | Testing / evaluation tool | 3 | 7,900 | GPL-2.0 | 2025-09-23 | Multi-Cloud Security Auditing Tool |
 | 13 | [falcosecurity/falco](https://github.com/falcosecurity/falco) | Testing / evaluation tool | 3 | 9,676 | Apache-2.0 | 2026-12-09 | Cloud Native Runtime Security |
 | 14 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | Testing / evaluation tool | 3 | 18,168 | NOASSERTION (unclear) | 2026-12-10 | Wazuh - The Open Source Security Platform. Unified XDR and SIEM protection for endpoints and cloud workloads. |
-| 15 | [OISF/suricata](https://github.com/OISF/suricata) | Testing / evaluation tool | 3 | 7,011 | GPL-2.0 | 2026-12-09 | Suricata is a network Intrusion Detection System, Intrusion Prevention System and Network Security … |
+| 15 | [OISF/suricata](https://github.com/OISF/suricata) | Testing / evaluation tool | 3 | 7,011 | GPL-2.0 | 2026-12-10 | Suricata is a network Intrusion Detection System, Intrusion Prevention System and Network Security … |
 | 16 | [zeek/zeek](https://github.com/zeek/zeek) | Testing / evaluation tool | 2 | 8,351 | NOASSERTION (unclear) | 2026-12-09 | Zeek is a powerful network analysis framework that is much different from the typical IDS you may know. |
 | 17 | [ossf/scorecard](https://github.com/ossf/scorecard) | Testing / evaluation tool | 3 | 5,913 | Apache-2.0 | 2026-12-08 | OpenSSF Scorecard - Security health metrics for Open Source |
 | 18 | [dependency-check/DependencyCheck](https://github.com/dependency-check/DependencyCheck) | Testing / evaluation tool | 3 | 7,821 | Apache-2.0 | 2026-12-09 | OWASP dependency-check is a software composition analysis utility that detects publicly disclosed … |

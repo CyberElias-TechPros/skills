@@ -289,8 +289,9 @@ def write_roles():
              "accountability, so all 53 are published and the totals are stated honestly instead.", "",
              "**Roles reuse packs. They do not each get twenty unique projects.** A role's 20 is its primary domain pack — "
              "the same twenty repositories another role in the same domain also draws on. That is the point: the pack is the "
-             "domain's canon, and the role is a lens on it. There are **266 unique repositories** across the whole directory "
-             "and **" + f"{n_assign:,}" + " role assignments**; the ratio is by design, not padding.", "",
+             "domain's canon, and the role is a lens on it. There are **"
+             + f"{len(set(r for c in DOM_ORDER + ['AGENT'] for r in DOM_REPOS[c]))} unique repositories** across the whole "
+             "directory and **" + f"{n_assign:,}" + " role assignments**; the ratio is by design, not padding.", "",
              "Each role also names an **adjacent pack**. It is not part of the 20. It is where you go when you own the "
              "boundary — a backend engineer reading the security pack before a threat model, a support lead reading the "
              "growth pack before writing a retention email.", "",
@@ -443,7 +444,7 @@ def write_readme(reg):
     n_assign = len(catalogue.ROLES) * 20
     lines = ["# GitHub Skills and Professional Capability Directory", "",
              f"*Built {TODAY} · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · "
-             f"20 dedicated agent-skill repositories · 280 slots · 266 unique repositories · links and metadata only*", "",
+             f"20 dedicated agent-skill repositories · {len(repos)} slots · {len(uniq)} unique repositories · links and metadata only*", "",
              "This is a **curated discovery catalogue**. It answers one question — *given this capability or this role, which "
              "twenty public repositories should I read, install or test first?* — and it answers it with a date, a licence and "
              "a maintenance status attached to every row, so the answer can be checked.", "",
@@ -456,7 +457,7 @@ def write_readme(reg):
              f"| Professional roles | {len(catalogue.ROLES)} × 20 | \"I am this role — what is my canon?\" | [`roles/`](roles/README.md) |",
              "| Agent-skill repositories | 20 | \"Which instruction packs can my agent run?\" | [`agent-skills.md`](agent-skills.md) |", "",
              "The role system does not multiply the corpus. A role's twenty *is* its primary domain pack; 53 roles and 13 "
-             f"packs produce **{n_assign:,} assignments over 266 unique repositories**. That reuse is stated here because a "
+             f"packs produce **{n_assign:,} assignments over {len(uniq)} unique repositories**. That reuse is stated here because a "
              "\"1,000 repositories\" headline would be false.", "",
              "## The thirteen packs", "",
              "| # | Pack | Domain | Unique repos | Notable absence |", "|---|---|---|---:|---|"]
@@ -645,7 +646,7 @@ def write_platform():
              "week to work the drift queue. If that hour is not funded, phases 2–4 do not happen and the product is phase 1 "
              "forever.", "",
              "## Why you might not build it", "",
-             "- **The corpus is small.** 266 unique repositories is a well-curated file. A platform earns its keep at "
+             "- **The corpus is small.** A few hundred unique repositories is a well-curated file. A platform earns its keep at "
              "thousands of entries with multiple consumers, not hundreds with one.",
              "- **The differentiation is the evaluation, not the index.** If you will not run component 7, you are competing "
              "with GitHub search and losing.",

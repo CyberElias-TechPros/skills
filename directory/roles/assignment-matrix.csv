@@ -12,7 +12,7 @@ A1,Founder,PD-20,10,openreplay/openreplay,Framework / library,13265,NOASSERTION,
 A1,Founder,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 A1,Founder,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 A1,Founder,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-A1,Founder,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+A1,Founder,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 A1,Founder,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 A1,Founder,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 A1,Founder,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -32,7 +32,7 @@ A2,Product Manager,PD-20,10,openreplay/openreplay,Framework / library,13265,NOAS
 A2,Product Manager,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 A2,Product Manager,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 A2,Product Manager,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-A2,Product Manager,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+A2,Product Manager,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 A2,Product Manager,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 A2,Product Manager,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 A2,Product Manager,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -52,7 +52,7 @@ A3,Product Strategist,PD-20,10,openreplay/openreplay,Framework / library,13265,N
 A3,Product Strategist,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 A3,Product Strategist,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 A3,Product Strategist,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-A3,Product Strategist,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+A3,Product Strategist,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 A3,Product Strategist,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 A3,Product Strategist,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 A3,Product Strategist,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -72,7 +72,7 @@ A4,Product Researcher,PD-20,10,openreplay/openreplay,Framework / library,13265,N
 A4,Product Researcher,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 A4,Product Researcher,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 A4,Product Researcher,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-A4,Product Researcher,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+A4,Product Researcher,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 A4,Product Researcher,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 A4,Product Researcher,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 A4,Product Researcher,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -672,7 +672,7 @@ E1,Delivery Lead,PD-20,10,openreplay/openreplay,Framework / library,13265,NOASSE
 E1,Delivery Lead,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 E1,Delivery Lead,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 E1,Delivery Lead,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-E1,Delivery Lead,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+E1,Delivery Lead,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 E1,Delivery Lead,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 E1,Delivery Lead,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 E1,Delivery Lead,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -692,7 +692,7 @@ E2,Project Manager,PD-20,10,openreplay/openreplay,Framework / library,13265,NOAS
 E2,Project Manager,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 E2,Project Manager,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 E2,Project Manager,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-E2,Project Manager,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+E2,Project Manager,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 E2,Project Manager,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 E2,Project Manager,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 E2,Project Manager,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -772,7 +772,7 @@ E6,Procurement Specialist,PD-20,10,openreplay/openreplay,Framework / library,132
 E6,Procurement Specialist,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 E6,Procurement Specialist,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 E6,Procurement Specialist,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-E6,Procurement Specialist,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+E6,Procurement Specialist,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 E6,Procurement Specialist,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 E6,Procurement Specialist,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 E6,Procurement Specialist,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -819,7 +819,7 @@ F2,Pricing Specialist,DATA-20,17,great-expectations/great_expectations,Testing /
 F2,Pricing Specialist,DATA-20,18,unionai-oss/pandera,Testing / evaluation tool,4560,MIT,https://github.com/unionai-oss/pandera
 F2,Pricing Specialist,DATA-20,19,apache/datafusion,Framework / library,9843,Apache-2.0,https://github.com/apache/datafusion
 F2,Pricing Specialist,DATA-20,20,streamlit/streamlit,Framework / library,46708,Apache-2.0,https://github.com/streamlit/streamlit
-F3,Sales Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65488,MIT,https://github.com/coreyhaines31/marketingskills
+F3,Sales Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65489,MIT,https://github.com/coreyhaines31/marketingskills
 F3,Sales Specialist,GROWTH-20,2,PostHog/posthog,Framework / library,41466,NOASSERTION,https://github.com/PostHog/posthog
 F3,Sales Specialist,GROWTH-20,3,growthbook/growthbook,Framework / library,8708,NOASSERTION,https://github.com/growthbook/growthbook
 F3,Sales Specialist,GROWTH-20,4,plausible/analytics,Framework / library,30064,AGPL-3.0,https://github.com/plausible/analytics
@@ -828,17 +828,17 @@ F3,Sales Specialist,GROWTH-20,6,umami-software/umami,Framework / library,40700,M
 F3,Sales Specialist,GROWTH-20,7,mautic/mautic,Framework / library,11204,NOASSERTION,https://github.com/mautic/mautic
 F3,Sales Specialist,GROWTH-20,8,knadh/listmonk,Framework / library,24637,AGPL-3.0,https://github.com/knadh/listmonk
 F3,Sales Specialist,GROWTH-20,9,pentacent/keila,Framework / library,2279,AGPL-3.0,https://github.com/pentacent/keila
-F3,Sales Specialist,GROWTH-20,10,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-F3,Sales Specialist,GROWTH-20,11,frappe/erpnext,Framework / library,42024,GPL-3.0,https://github.com/frappe/erpnext
-F3,Sales Specialist,GROWTH-20,12,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
-F3,Sales Specialist,GROWTH-20,13,activepieces/activepieces,Framework / library,25984,NOASSERTION,https://github.com/activepieces/activepieces
-F3,Sales Specialist,GROWTH-20,14,directus/directus,Framework / library,39076,NOASSERTION,https://github.com/directus/directus
-F3,Sales Specialist,GROWTH-20,15,strapi/strapi,Framework / library,73692,NOASSERTION,https://github.com/strapi/strapi
-F3,Sales Specialist,GROWTH-20,16,WordPress/wordpress-develop,Framework / library,3527,GPL-2.0,https://github.com/WordPress/wordpress-develop
-F3,Sales Specialist,GROWTH-20,17,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
-F3,Sales Specialist,GROWTH-20,18,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
-F3,Sales Specialist,GROWTH-20,19,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
-F3,Sales Specialist,GROWTH-20,20,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
+F3,Sales Specialist,GROWTH-20,10,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
+F3,Sales Specialist,GROWTH-20,11,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
+F3,Sales Specialist,GROWTH-20,12,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
+F3,Sales Specialist,GROWTH-20,13,dubinc/dub,Framework / library,25269,NOASSERTION,https://github.com/dubinc/dub
+F3,Sales Specialist,GROWTH-20,14,electerious/Ackee,Framework / library,4736,MIT,https://github.com/electerious/Ackee
+F3,Sales Specialist,GROWTH-20,15,usefathom/fathom,Framework / library,8037,MIT,https://github.com/usefathom/fathom
+F3,Sales Specialist,GROWTH-20,16,highlight/highlight,Framework / library,9400,NOASSERTION,https://github.com/highlight/highlight
+F3,Sales Specialist,GROWTH-20,17,mozilla/experimenter,Framework / library,153,MPL-2.0,https://github.com/mozilla/experimenter
+F3,Sales Specialist,GROWTH-20,18,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
+F3,Sales Specialist,GROWTH-20,19,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
+F3,Sales Specialist,GROWTH-20,20,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
 F4,Customer Success Manager,SUPPORT-20,1,chatwoot/chatwoot,Framework / library,41236,NOASSERTION,https://github.com/chatwoot/chatwoot
 F4,Customer Success Manager,SUPPORT-20,2,freescout-helpdesk/freescout,Framework / library,4701,AGPL-3.0,https://github.com/freescout-helpdesk/freescout
 F4,Customer Success Manager,SUPPORT-20,3,zammad/zammad,Framework / library,6193,AGPL-3.0,https://github.com/zammad/zammad
@@ -859,7 +859,7 @@ F4,Customer Success Manager,SUPPORT-20,17,languagetool-org/languagetool,Testing 
 F4,Customer Success Manager,SUPPORT-20,18,textlint/textlint,Testing / evaluation tool,3227,MIT,https://github.com/textlint/textlint
 F4,Customer Success Manager,SUPPORT-20,19,writefreely/writefreely,Framework / library,5306,AGPL-3.0,https://github.com/writefreely/writefreely
 F4,Customer Success Manager,SUPPORT-20,20,mintlify/starter,Framework / library,1953,MIT,https://github.com/mintlify/starter
-F5,Growth Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65488,MIT,https://github.com/coreyhaines31/marketingskills
+F5,Growth Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65489,MIT,https://github.com/coreyhaines31/marketingskills
 F5,Growth Specialist,GROWTH-20,2,PostHog/posthog,Framework / library,41466,NOASSERTION,https://github.com/PostHog/posthog
 F5,Growth Specialist,GROWTH-20,3,growthbook/growthbook,Framework / library,8708,NOASSERTION,https://github.com/growthbook/growthbook
 F5,Growth Specialist,GROWTH-20,4,plausible/analytics,Framework / library,30064,AGPL-3.0,https://github.com/plausible/analytics
@@ -868,18 +868,18 @@ F5,Growth Specialist,GROWTH-20,6,umami-software/umami,Framework / library,40700,
 F5,Growth Specialist,GROWTH-20,7,mautic/mautic,Framework / library,11204,NOASSERTION,https://github.com/mautic/mautic
 F5,Growth Specialist,GROWTH-20,8,knadh/listmonk,Framework / library,24637,AGPL-3.0,https://github.com/knadh/listmonk
 F5,Growth Specialist,GROWTH-20,9,pentacent/keila,Framework / library,2279,AGPL-3.0,https://github.com/pentacent/keila
-F5,Growth Specialist,GROWTH-20,10,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-F5,Growth Specialist,GROWTH-20,11,frappe/erpnext,Framework / library,42024,GPL-3.0,https://github.com/frappe/erpnext
-F5,Growth Specialist,GROWTH-20,12,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
-F5,Growth Specialist,GROWTH-20,13,activepieces/activepieces,Framework / library,25984,NOASSERTION,https://github.com/activepieces/activepieces
-F5,Growth Specialist,GROWTH-20,14,directus/directus,Framework / library,39076,NOASSERTION,https://github.com/directus/directus
-F5,Growth Specialist,GROWTH-20,15,strapi/strapi,Framework / library,73692,NOASSERTION,https://github.com/strapi/strapi
-F5,Growth Specialist,GROWTH-20,16,WordPress/wordpress-develop,Framework / library,3527,GPL-2.0,https://github.com/WordPress/wordpress-develop
-F5,Growth Specialist,GROWTH-20,17,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
-F5,Growth Specialist,GROWTH-20,18,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
-F5,Growth Specialist,GROWTH-20,19,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
-F5,Growth Specialist,GROWTH-20,20,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
-F6,Partnerships Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65488,MIT,https://github.com/coreyhaines31/marketingskills
+F5,Growth Specialist,GROWTH-20,10,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
+F5,Growth Specialist,GROWTH-20,11,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
+F5,Growth Specialist,GROWTH-20,12,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
+F5,Growth Specialist,GROWTH-20,13,dubinc/dub,Framework / library,25269,NOASSERTION,https://github.com/dubinc/dub
+F5,Growth Specialist,GROWTH-20,14,electerious/Ackee,Framework / library,4736,MIT,https://github.com/electerious/Ackee
+F5,Growth Specialist,GROWTH-20,15,usefathom/fathom,Framework / library,8037,MIT,https://github.com/usefathom/fathom
+F5,Growth Specialist,GROWTH-20,16,highlight/highlight,Framework / library,9400,NOASSERTION,https://github.com/highlight/highlight
+F5,Growth Specialist,GROWTH-20,17,mozilla/experimenter,Framework / library,153,MPL-2.0,https://github.com/mozilla/experimenter
+F5,Growth Specialist,GROWTH-20,18,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
+F5,Growth Specialist,GROWTH-20,19,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
+F5,Growth Specialist,GROWTH-20,20,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
+F6,Partnerships Specialist,GROWTH-20,1,coreyhaines31/marketingskills,Agent skill,65489,MIT,https://github.com/coreyhaines31/marketingskills
 F6,Partnerships Specialist,GROWTH-20,2,PostHog/posthog,Framework / library,41466,NOASSERTION,https://github.com/PostHog/posthog
 F6,Partnerships Specialist,GROWTH-20,3,growthbook/growthbook,Framework / library,8708,NOASSERTION,https://github.com/growthbook/growthbook
 F6,Partnerships Specialist,GROWTH-20,4,plausible/analytics,Framework / library,30064,AGPL-3.0,https://github.com/plausible/analytics
@@ -888,17 +888,17 @@ F6,Partnerships Specialist,GROWTH-20,6,umami-software/umami,Framework / library,
 F6,Partnerships Specialist,GROWTH-20,7,mautic/mautic,Framework / library,11204,NOASSERTION,https://github.com/mautic/mautic
 F6,Partnerships Specialist,GROWTH-20,8,knadh/listmonk,Framework / library,24637,AGPL-3.0,https://github.com/knadh/listmonk
 F6,Partnerships Specialist,GROWTH-20,9,pentacent/keila,Framework / library,2279,AGPL-3.0,https://github.com/pentacent/keila
-F6,Partnerships Specialist,GROWTH-20,10,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-F6,Partnerships Specialist,GROWTH-20,11,frappe/erpnext,Framework / library,42024,GPL-3.0,https://github.com/frappe/erpnext
-F6,Partnerships Specialist,GROWTH-20,12,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
-F6,Partnerships Specialist,GROWTH-20,13,activepieces/activepieces,Framework / library,25984,NOASSERTION,https://github.com/activepieces/activepieces
-F6,Partnerships Specialist,GROWTH-20,14,directus/directus,Framework / library,39076,NOASSERTION,https://github.com/directus/directus
-F6,Partnerships Specialist,GROWTH-20,15,strapi/strapi,Framework / library,73692,NOASSERTION,https://github.com/strapi/strapi
-F6,Partnerships Specialist,GROWTH-20,16,WordPress/wordpress-develop,Framework / library,3527,GPL-2.0,https://github.com/WordPress/wordpress-develop
-F6,Partnerships Specialist,GROWTH-20,17,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
-F6,Partnerships Specialist,GROWTH-20,18,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
-F6,Partnerships Specialist,GROWTH-20,19,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
-F6,Partnerships Specialist,GROWTH-20,20,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
+F6,Partnerships Specialist,GROWTH-20,10,TryGhost/Ghost,Framework / library,56014,MIT,https://github.com/TryGhost/Ghost
+F6,Partnerships Specialist,GROWTH-20,11,towfiqi/serpbear,Framework / library,2208,MIT,https://github.com/towfiqi/serpbear
+F6,Partnerships Specialist,GROWTH-20,12,rudderlabs/rudder-server,Framework / library,4521,NOASSERTION,https://github.com/rudderlabs/rudder-server
+F6,Partnerships Specialist,GROWTH-20,13,dubinc/dub,Framework / library,25269,NOASSERTION,https://github.com/dubinc/dub
+F6,Partnerships Specialist,GROWTH-20,14,electerious/Ackee,Framework / library,4736,MIT,https://github.com/electerious/Ackee
+F6,Partnerships Specialist,GROWTH-20,15,usefathom/fathom,Framework / library,8037,MIT,https://github.com/usefathom/fathom
+F6,Partnerships Specialist,GROWTH-20,16,highlight/highlight,Framework / library,9400,NOASSERTION,https://github.com/highlight/highlight
+F6,Partnerships Specialist,GROWTH-20,17,mozilla/experimenter,Framework / library,153,MPL-2.0,https://github.com/mozilla/experimenter
+F6,Partnerships Specialist,GROWTH-20,18,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
+F6,Partnerships Specialist,GROWTH-20,19,n8n-io/n8n,Framework / library,213616,NOASSERTION,https://github.com/n8n-io/n8n
+F6,Partnerships Specialist,GROWTH-20,20,seopanel/Seo-Panel,Framework / library,156,GPL-2.0,https://github.com/seopanel/Seo-Panel
 G1,Data Steward,PRIV-20,1,open-policy-agent/opa,Framework / library,12575,Apache-2.0,https://github.com/open-policy-agent/opa
 G1,Data Steward,PRIV-20,2,bridgecrewio/checkov,Testing / evaluation tool,9211,Apache-2.0,https://github.com/bridgecrewio/checkov
 G1,Data Steward,PRIV-20,3,getprobo/probo,Framework / library,1578,MIT,https://github.com/getprobo/probo
@@ -972,7 +972,7 @@ H1,Domain Expert,PD-20,10,openreplay/openreplay,Framework / library,13265,NOASSE
 H1,Domain Expert,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 H1,Domain Expert,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 H1,Domain Expert,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-H1,Domain Expert,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+H1,Domain Expert,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 H1,Domain Expert,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 H1,Domain Expert,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 H1,Domain Expert,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw
@@ -1052,7 +1052,7 @@ H5,Fractional Executive,PD-20,10,openreplay/openreplay,Framework / library,13265
 H5,Fractional Executive,PD-20,11,formbricks/formbricks,Framework / library,13355,NOASSERTION,https://github.com/formbricks/formbricks
 H5,Fractional Executive,PD-20,12,makeplane/plane,Framework / library,64058,AGPL-3.0,https://github.com/makeplane/plane
 H5,Fractional Executive,PD-20,13,twentyhq/twenty,Framework / library,62088,NOASSERTION,https://github.com/twentyhq/twenty
-H5,Fractional Executive,PD-20,14,calcom/cal.com,Framework / library,50717,MIT,https://github.com/calcom/cal.com
+H5,Fractional Executive,PD-20,14,nocodb/nocodb,Framework / library,65709,NOASSERTION,https://github.com/nocodb/nocodb
 H5,Fractional Executive,PD-20,15,AppFlowy-IO/AppFlowy,Framework / library,80197,AGPL-3.0,https://github.com/AppFlowy-IO/AppFlowy
 H5,Fractional Executive,PD-20,16,toeverything/AFFiNE,Framework / library,82700,NOASSERTION,https://github.com/toeverything/AFFiNE
 H5,Fractional Executive,PD-20,17,excalidraw/excalidraw,Framework / library,137183,MIT,https://github.com/excalidraw/excalidraw

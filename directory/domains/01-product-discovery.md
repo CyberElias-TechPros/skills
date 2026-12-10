@@ -21,7 +21,7 @@
 | 11 | [formbricks/formbricks](https://github.com/formbricks/formbricks) | Framework / library | 3 | 13,355 | NOASSERTION (unclear) | 2026-12-10 | The Open Source Qualtrics Alternative |
 | 12 | [makeplane/plane](https://github.com/makeplane/plane) | Framework / library | 5 | 64,058 | AGPL-3.0 | 2026-12-09 | 🔥🔥🔥 Open-source Jira, Linear, Monday, and ClickUp alternative. Plane is a modern project management platform … |
 | 13 | [twentyhq/twenty](https://github.com/twentyhq/twenty) | Framework / library | 4 | 62,088 | NOASSERTION (unclear) | 2026-12-10 | The open alternative to Salesforce, designed for AI. |
-| 14 | [calcom/cal.com](https://github.com/calcom/cal.com) | Framework / library | 5 | 50,717 | MIT | 2026-11-13 | Scheduling infrastructure for absolutely everyone. |
+| 14 | [nocodb/nocodb](https://github.com/nocodb/nocodb) | Framework / library | 4 | 65,709 | NOASSERTION (unclear) | 2026-12-09 | 🔥 🔥 🔥 A Free & Self-hostable Airtable Alternative |
 | 15 | [AppFlowy-IO/AppFlowy](https://github.com/AppFlowy-IO/AppFlowy) | Framework / library | 5 | 80,197 | AGPL-3.0 | 2026-12-07 | Bring projects, wikis, and teams together with AI. AppFlowy is the AI collaborative workspace where you … |
 | 16 | [toeverything/AFFiNE](https://github.com/toeverything/AFFiNE) | Framework / library | 4 | 82,700 | NOASSERTION (unclear) | 2026-12-10 | There can be more than Notion and Miro. AFFiNE(pronounced [ə‘fain]) is a next-gen knowledge base that brings … |
 | 17 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | Framework / library | 5 | 137,183 | MIT | 2026-12-09 | Virtual whiteboard for sketching hand-drawn like diagrams |
