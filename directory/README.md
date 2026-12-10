@@ -1,6 +1,6 @@
 # GitHub Skills and Professional Capability Directory
 
-*Built 2026-12-10 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 268 unique repositories · links and metadata only*
+*Built 2026-12-10 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 267 unique repositories · links and metadata only*
 
 This is a **curated discovery catalogue**. It answers one question — *given this capability or this role, which twenty public repositories should I read, install or test first?* — and it answers it with a date, a licence and a maintenance status attached to every row, so the answer can be checked.
 
@@ -14,25 +14,25 @@ It is **not** an installation manifest. Nothing here is audited for security, no
 | Professional roles | 53 × 20 | "I am this role — what is my canon?" | [`roles/`](roles/README.md) |
 | Agent-skill repositories | 20 | "Which instruction packs can my agent run?" | [`agent-skills.md`](agent-skills.md) |
 
-The role system does not multiply the corpus. A role's twenty *is* its primary domain pack; 53 roles and 13 packs produce **1,060 assignments over 268 unique repositories**. That reuse is stated here because a "1,000 repositories" headline would be false.
+The role system does not multiply the corpus. A role's twenty *is* its primary domain pack; 53 roles and 13 packs produce **1,060 assignments over 267 unique repositories**. That reuse is stated here because a "1,000 repositories" headline would be false.
 
 ## The thirteen packs
 
 | # | Pack | Domain | Unique repos | Notable absence |
 |---|---|---|---:|---|
-| 01 | [`PD-20`](domains/01-product-discovery.md) | Product discovery | 20 | Almost no credible *agent-skill* pack for discovery; this pack is 90% product software, not skills. |
+| 01 | [`PD-20`](domains/01-product-discovery.md) | Product discovery | 20 | Now leads with two real agent skills (user research, PM method) and qualitative-coding tools; the analytics tail is still product telemetry rather than discovery craft. |
 | 02 | [`AI-20`](domains/02-ai-ml-engineering.md) | AI/ML engineering | 20 | Saturated with frameworks, thin on evaluation practice that survives contact with production. |
-| 03 | [`UX-20`](domains/03-ux-ui-design.md) | UX/UI design | 20 | Design-system implementations, not design judgement; the taste is still yours to supply. |
+| 03 | [`UX-20`](domains/03-ux-ui-design.md) | UX/UI design | 20 | Component libraries, one design-system agent skill, and a token pipeline. Design *judgement* is still yours to supply. |
 | 04 | [`SEC-20`](domains/04-security.md) | Security | 20 | Tools dominate. The standards (ASVS, Cheat Sheets) are the part you actually read. |
-| 05 | [`A11Y-20`](domains/05-accessibility.md) | Accessibility | 20 | Small field, real tools. Vendor overlays are deliberately excluded — none are listed. |
-| 06 | [`PRIV-20`](domains/06-privacy-legal-and-compliance.md) | Privacy, legal and compliance | 20 | The weakest domain on GitHub: policy repos outnumber working implementations, and nothing here substitutes for a lawyer. |
+| 05 | [`A11Y-20`](domains/05-accessibility.md) | Accessibility | 20 | Small field, real tools, and an agent skill for reviews. Vendor overlays are deliberately excluded — none are listed. |
+| 06 | [`PRIV-20`](domains/06-privacy-legal-and-compliance.md) | Privacy, legal and compliance | 20 | The weakest domain on GitHub: policy repos outnumber working implementations. Nothing here substitutes for a lawyer. |
 | 07 | [`FE-20`](domains/07-frontend-engineering.md) | Frontend engineering | 20 | Deep and healthy. The hard part is choosing one, not finding twenty. |
 | 08 | [`QA-20`](domains/08-testing-and-qa.md) | Testing and QA | 20 | Strong tooling, weak on test *strategy*; the strategy lives in your head and your gates. |
 | 09 | [`BE-20`](domains/09-backend-and-apis.md) | Backend and APIs | 20 | Abundant. The risk is framework lock-in, not scarcity. |
 | 10 | [`SRE-20`](domains/10-devops-and-sre.md) | DevOps and SRE | 20 | Well covered: infra-as-code, observability, and incident practice all have canonical repos. |
-| 11 | [`DATA-20`](domains/11-data-and-analytics.md) | Data and analytics | 20 | Strong on tooling, thinner on governance tools that a small team can actually run. |
-| 12 | [`GROWTH-20`](domains/12-marketing-and-growth.md) | Marketing and growth | 20 | Thin on open, credible growth tooling; several rows are analytics suites doing growth work indirectly. |
-| 13 | [`SUPPORT-20`](domains/13-customer-support-and-writing.md) | Customer support and writing | 20 | Helpdesk software, not support craft. The craft is in the writing, which is in `skills/`. |
+| 11 | [`DATA-20`](domains/11-data-and-analytics.md) | Data and analytics | 20 | Strong on tooling, thinner on governance tooling a small team can actually run. |
+| 12 | [`GROWTH-20`](domains/12-marketing-and-growth.md) | Marketing and growth | 20 | Three marketing agent skills and real attribution tooling; still no credible open experimentation *practice* beyond GrowthBook. |
+| 13 | [`SUPPORT-20`](domains/13-customer-support-and-writing.md) | Customer support and writing | 20 | Helpdesk software plus one UX-writing skill. The support craft is in the writing, which is in `skills/`. |
 
 Every pack holds twenty slots. Where a pack lists one repository twice — or where the same repository appears in two packs — the count above shows the unique figure and the pack page names it. Reuse across packs is deliberate; duplication inside a pack is not, and none remains.
 
@@ -42,17 +42,18 @@ Every pack holds twenty slots. Where a pack lists one repository twice — or wh
 |---|---|
 | Slots checked against the GitHub API | 280 |
 | Slots that resolved to a real repository | 280 |
-| Unique repositories | 268 |
-| Permissive licence | 179 |
+| Unique repositories | 267 |
+| Permissive licence | 186 |
 | Docs-CC | 4 |
-| Weak copyleft | 7 |
-| Strong copyleft | 24 |
+| Weak copyleft | 9 |
+| Strong copyleft | 22 |
 | Source-available | 0 |
-| **No licence detected** | **12** |
-| Licence unclear (GitHub could not classify) | 42 |
-| Active (pushed within two years) | 252 |
-| Dormant | 6 |
-| Archived | 10 |
+| **No licence detected** | **9** |
+| Licence unclear (GitHub could not classify) | 37 |
+| Active (pushed within two years) | 255 |
+| Dormant | 4 |
+| Archived | 8 |
+| Rows that are packaged agent skills | 29 |
 
 Stars, licences, last-push dates and archived flags are **API reads on 2026-12-10**, not estimates. They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this more than a quarter after that date, re-run it before you rely on a number.
 
@@ -61,14 +62,16 @@ Stars, licences, last-push dates and archived flags are **API reads on 2026-12-1
 | File | What it is |
 |---|---|
 | [`README.md`](README.md) | This index, the method, and the qualification |
+| [`INDEX.md`](INDEX.md) | The router: 35 questions → the two to four repositories that answer each |
 | [`ACCEPTANCE.md`](ACCEPTANCE.md) | The five gates, the six-type taxonomy, and what is *not* checked |
 | [`domains/`](domains/) | Thirteen packs, twenty rows each, one row per repository |
 | [`roles/README.md`](roles/README.md) | The 53 roles, their packs, and the 50-vs-53 reconciliation |
 | [`roles/roles.csv`](roles/roles.csv) | Role → pack mapping, machine-readable |
 | [`roles/assignment-matrix.csv`](roles/assignment-matrix.csv) | All 1,060 role-to-repository assignments |
 | [`agent-skills.md`](agent-skills.md) | Part III: twenty dedicated agent-skill repositories |
-| [`registry.csv`](registry.csv) | The fourteen-field metadata schema, one row per repository |
+| [`registry.csv`](registry.csv) | The fourteen-field schema from the brief, plus a `skill_files` evidence column |
 | [`verification.csv`](verification.csv) | The raw API facts behind every row, with the date |
+| [`skillscan.json`](skillscan.json) | `SKILL.md` file counts per agent-skill repository, read from the git tree |
 | [`PLATFORM.md`](PLATFORM.md) | What it would take to turn this into a live intelligence platform |
 | [`catalogue.py`](catalogue.py) · [`verify.py`](verify.py) · [`build.py`](build.py) | The directory is generated, not typed — reproduce it with these |
 
@@ -93,7 +96,7 @@ Stars, licences, last-push dates and archived flags are **API reads on 2026-12-1
 
 ## How to use it
 
-- **If you own a capability** ("we need accessibility"), open the pack. Rows 1–5 are the adoption-weighted starting points; the honest notes tell you where the pack is weak.
+- **If you own a capability** ("we need accessibility"), open the pack. Rows 1–5 are hand-picked entry points; after that the order is by the automated signal. The honest notes tell you where the pack is weak.
 - **If you own a role**, open [`roles/README.md`](roles/README.md), read your twenty, then read the adjacent pack at the boundary you actually own.
 - **If you are building tooling**, take [`registry.csv`](registry.csv) and [`PLATFORM.md`](PLATFORM.md). The schema is designed to be the seed of a live system, not a spreadsheet.
 

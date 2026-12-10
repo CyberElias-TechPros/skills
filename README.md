@@ -42,7 +42,7 @@ to a domain's `SKILL.md`. Provenance for every copied file is in
 ## `directory/` — GitHub skills and professional capability directory
 
 Thirteen capability packs of twenty repositories each, fifty-three professional roles mapped onto those
-packs, and twenty dedicated agent-skill repositories — **280 slots, 268 unique repositories, every row
+packs, and twenty dedicated agent-skill repositories — **280 slots, 267 unique repositories, every row
 verified against the GitHub API on 2026-12-10** with stars, licence, last push and archived status.
 
 It is a discovery catalogue, not an installation manifest: links and metadata only, nothing vendored,
@@ -51,6 +51,7 @@ no security review claimed, and every pack names its own gaps rather than paddin
 | File | What it holds |
 | --- | --- |
 | [`directory/README.md`](directory/README.md) | Index, method, verification results, the qualification |
+| [`directory/INDEX.md`](directory/INDEX.md) | Router: 35 questions → the two to four repositories that answer each |
 | [`directory/domains/`](directory/domains/) | 13 packs × 20 repositories, typed and dated |
 | [`directory/roles/`](directory/roles/README.md) | 53 roles → packs, plus 1,060 role-to-repository assignments as CSV |
 | [`directory/agent-skills.md`](directory/agent-skills.md) | Part III: twenty agent-skill repositories and how to vet one |

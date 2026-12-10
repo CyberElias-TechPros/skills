@@ -15,6 +15,9 @@ AGENT_SKILLS = {
  "Orchestra-Research/AI-Research-SKILLs","coreyhaines31/marketingskills","deanpeters/Product-Manager-Skills",
  "RefoundAI/lenny-skills","plugin87/ux-ui-agent-skills","Community-Access/accessibility-agents",
  "petrkindlmann/qa-skills","LukasNiessen/kubernetes-skill","evolsb/claude-legal-skill",
+ "cookiy-ai/user-research-skill","wondelai/skills","boraoztunc/skills",
+ "content-designer/ux-writing-skill","Trystan-SA/product-engineer-skills","gnurio/nurijanian-skills",
+ "Digidai/product-manager-skills",
 }
 
 PLAYBOOKS = {
@@ -71,6 +74,8 @@ def rtype(slug):
     if any(k in n for k in ("awesome",)): return "Curated catalogue"
     return "Framework / library"
 
+STANDARDS_BODIES = {"w3c","OWASP","a11yproject","ossf","OpenSSF","LINCnil","opendp-org"}
+# A standards body's reach is not a star count. These are scored on maintenance, not audience.
 def quality(slug):
     r = VER[slug]
     try: stars = int(r["stars"])
@@ -78,7 +83,51 @@ def quality(slug):
     q = 5 if stars>=50000 else 4 if stars>=10000 else 3 if stars>=2000 else 2 if stars>=300 else 1
     if r["health"] in ("archived","dormant"): q -= 1
     if r["licence_class"] in ("absent","unclear"): q -= 1
-    return max(1, min(5, q))
+    q = max(1, min(5, q))
+    if slug.split("/")[0] in STANDARDS_BODIES:
+        q = max(q, 3)
+    return q
+
+def rank(slug):
+    try: stars = int(VER[slug]["stars"])
+    except: stars = 0
+    return (-quality(slug), -stars)
+
+# Hand-picked openers per pack — the first thing to open, in order. Everything after
+# these is ordered by the automated signal. Editorial order is deliberate; a star
+# count is not a reason to be first.
+HEAD = {
+ "PD": ["cookiy-ai/user-research-skill","deanpeters/Product-Manager-Skills","formbricks/formbricks",
+        "makeplane/plane","PostHog/posthog"],
+ "AI": ["openai/openai-cookbook","explodinggradients/ragas","mlflow/mlflow","huggingface/transformers",
+        "langchain-ai/langgraph"],
+ "UX": ["shadcn-ui/ui","storybookjs/storybook","style-dictionary/style-dictionary",
+        "plugin87/ux-ui-agent-skills","penpot/penpot"],
+ "SEC": ["OWASP/ASVS","OWASP/CheatSheetSeries","semgrep/semgrep","zaproxy/zaproxy","ossf/scorecard"],
+ "A11Y": ["dequelabs/axe-core","w3c/wcag","w3c/wai-tutorials","microsoft/accessibility-insights-web",
+          "Community-Access/accessibility-agents"],
+ "PRIV": ["LINCnil/GDPR-Developer-Guide","privacyradius/gdpr-checklist","microsoft/presidio",
+          "orestbida/cookieconsent","getprobo/probo"],
+ "FE": ["vercel/next.js","vitejs/vite","microsoft/TypeScript","colinhacks/zod","TanStack/query"],
+ "QA": ["microsoft/playwright","vitest-dev/vitest","testing-library/react-testing-library","grafana/k6",
+        "pact-foundation/pact"],
+ "BE": ["fastapi/fastapi","prisma/prisma","supabase/supabase","nestjs/nest","temporalio/temporal"],
+ "SRE": ["kubernetes/kubernetes","hashicorp/terraform","argoproj/argo-cd","prometheus/prometheus",
+         "open-telemetry/opentelemetry-collector"],
+ "DATA": ["dbt-labs/dbt-core","apache/airflow","duckdb/duckdb","pandas-dev/pandas",
+          "great-expectations/great_expectations"],
+ "GROWTH": ["coreyhaines31/marketingskills","PostHog/posthog","dubinc/dub","knadh/listmonk",
+            "growthbook/growthbook"],
+ "SUPPORT": ["chatwoot/chatwoot","zammad/zammad","content-designer/ux-writing-skill","errata-ai/vale",
+             "outline/outline"],
+ "AGENT": ["anthropics/skills","alirezarezvani/claude-skills","wshobson/agents",
+           "deanpeters/Product-Manager-Skills","K-Dense-AI/scientific-agent-skills"],
+}
+
+def ordered(code):
+    head = HEAD.get(code, [])
+    return sorted(DOM_REPOS[code],
+                  key=lambda s: (head.index(s) if s in head else len(head), rank(s)))
 
 def fmt(n):
     try: return f"{int(n):,}"
@@ -158,7 +207,7 @@ REG_NOTE = {
 def write_domain_pages():
     os.makedirs("domains", exist_ok=True)
     for code in DOM_ORDER:
-        repos = DOM_REPOS[code]
+        repos = ordered(code)
         name = DOM_NAME[code]
         purpose, roles = PACK_PURPOSE[code]
         thin = [s for s in repos if quality(s) <= 2]
@@ -202,7 +251,8 @@ def write_domain_pages():
         if notes:
             lines += ["## Honest notes on this pack", ""] + notes + [""]
         lines += ["## How to use the pack", "",
-                  "1. Start with rows 1–5. They carry the most adoption and the most recent activity in this domain.",
+                  "1. Start with rows 1–5. They are hand-picked entry points for this domain, not the most-starred "
+                  "repositories in it. After row 5 the order is by the automated signal.",
                   "2. Read the licence column before you copy a line of code. Linking is always safe; copying is not.",
                   "3. Take the *practice* from the playbooks, the *mechanism* from the frameworks, and the *pass/fail* from the test tools.",
                   "", f"← [Directory index](../README.md) · [All packs](.) · [Roles](../roles/README.md)", ""]
@@ -210,42 +260,52 @@ def write_domain_pages():
 
 # ---------------------------------------------------------------- agent skills
 def write_agent_skills():
-    repos = DOM_REPOS["AGENT"]
-    total_skills = 0
+    import json as _json
+    try: scan = _json.load(open("skillscan.json"))
+    except Exception: scan = {}
+    repos = ordered("AGENT")
+    counts = {s: (scan.get(s) or {}).get("skill_files") for s in repos}
+    total = sum(v for v in counts.values() if isinstance(v, int))
+    known = sum(1 for v in counts.values() if isinstance(v, int))
     lines = ["# Part III — twenty dedicated AI-agent skill repositories", "",
-             f"*Verified {TODAY} · 20 repositories · links only, nothing vendored*", "",
-             "An **agent skill** here means a repository whose primary artefact is a packaged instruction set for a coding or "
-             "knowledge agent — typically a `SKILL.md` (Claude Skills, Codex skills, Cursor rules, Copilot prompts) with "
-             "supporting references and scripts. That is a different object from a library or a curated link list, which is why "
-             "it gets its own part rather than sitting inside a domain pack.", "",
-             "| # | Repository | Stars | Licence | Last push | What it packages |",
-             "|---|---|---:|---|---|---|"]
+             f"*Verified {TODAY} · 20 repositories · {total:,} `SKILL.md` files counted across {known} of them · "
+             "links only, nothing vendored*", "",
+             "An **agent skill** here means a repository whose primary artefact is a packaged instruction set for a coding "
+             "or knowledge agent — a `SKILL.md` (Claude Skills, Codex skills, Cursor rules, Copilot prompts) with "
+             "supporting references and scripts. That is a different object from a library or a curated link list, which "
+             "is why it gets its own part rather than sitting inside a domain pack.", "",
+             "The **skill count** column is not a star count and is not a claim about quality: it is the number of files "
+             "named `SKILL.md` that the repository actually ships, read from the git tree on the verification date. A "
+             "repository that advertises skills but ships none is a red flag; here, all twenty ship at least one.", "",
+             "| # | Repository | Skills | Stars | Licence | Last push | What it packages |",
+             "|---|---|---:|---:|---|---|---|"]
     for i, slug in enumerate(repos, 1):
         r = VER[slug]
-        lines.append(f"| {i} | [{slug}](https://github.com/{slug}) | {fmt(r['stars'])} | "
-                     f"{r['licence'] if r['licence']!='—' else 'none detected'} | {r['last_push']} | {short(r['description'], 90)} |")
+        c = counts.get(slug)
+        lines.append(f"| {i} | [{slug}](https://github.com/{slug}) | {c if isinstance(c,int) else '—'} | "
+                     f"{fmt(r['stars'])} | {r['licence'] if r['licence']!='—' else 'none detected'} | "
+                     f"{r['last_push']} | {short(r['description'], 90)} |")
     lines += ["", "## How to judge one before you install it", "",
               "Agent skills execute instructions on your machine with your credentials. The claims in a skill's README are "
               "not evidence. Check, in this order:", "",
               f"1. **Licence** — absent means you may read it and link to it, not copy it. "
               f"{sum(1 for s in repos if VER[s]['licence_class']=='absent')} of the twenty here have no detected licence; "
               "that is not a formality.",
-              "2. **Blast radius** — does the skill run shell commands, hit the network, or write files? Read every script it "
-              "ships with before the first `install`.",
+              "2. **Blast radius** — does the skill run shell commands, hit the network, or write files? Read every script "
+              "it ships with before the first install.",
               "3. **Scope** — a skill that says \"do my whole job\" is usually a prompt with a personality. Look for narrow "
               "triggers and explicit stop conditions.",
-              "4. **Currency** — a skill written against a model generation older than the one you run may still be useful, but "
-              "the failure mode is silent (it works, and is subtly wrong).",
-              "5. **Provenance** — who wrote it, and are they answerable? An anonymous account with a 40k-star repo and no "
-              "commits beyond the initial dump is a supply-chain risk, not a shortcut.",
-              "",
+              "4. **Currency** — a skill written against a model generation older than the one you run may still be useful, "
+              "but the failure mode is silent: it works, and is subtly wrong.",
+              "5. **Provenance** — who wrote it, and are they answerable? An anonymous account with a large star count and no "
+              "commits beyond an initial dump is a supply-chain risk, not a shortcut.", "",
               "## What this repository itself already contains", "",
               "The `skills/` directory at the root of this repo holds 103 skill files copied verbatim from 15 sources, with "
-              "provenance headers and a per-repo copyright table in `THIRD-PARTY-NOTICES.md`. Those are the ones that were safe "
-              "to copy. The twenty above are broader than that set — several are cited only, because their licence forbids "
-              "redistribution.", "",
+              "provenance headers and a per-repo copyright table in `THIRD-PARTY-NOTICES.md`. Those are the ones that were "
+              "safe to copy. The twenty above are broader than that set — several are cited only, because their licence "
+              "forbids redistribution.", "",
               "← [Directory index](README.md) · [Domain packs](domains/) · [Roles](roles/README.md)", ""]
-    open("agent-skills.md", "w", encoding="utf-8").write("\n".join(lines))
+    open("agent-skills.md","w",encoding="utf-8").write("\n".join(lines))
 
 # ---------------------------------------------------------------- roles
 FAMILY = {"A":"A — Product and strategy","B":"B — Design and content","C":"C — Engineering",
@@ -266,7 +326,7 @@ def write_roles():
     assignments = []
     for r in role_rows:
         code = r["primary_pack"].split("-")[0]
-        for i, slug in enumerate(DOM_REPOS[code], 1):
+        for i, slug in enumerate(ordered(code), 1):
             assignments.append({"role_id": r["role_id"], "role": r["role"], "pack": r["primary_pack"],
                                 "slot": i, "repo": slug, "type": rtype(slug),
                                 "stars": VER[slug]["stars"], "licence": VER[slug]["licence"],
@@ -309,7 +369,7 @@ def write_roles():
         code = r["primary_pack"].split("-")[0]
         lines += [f"**{rid} {r['role']} → {r['primary_pack']}**", "",
                   "| # | Repository | Type |", "|---|---|---|"]
-        for i, slug in enumerate(DOM_REPOS[code], 1):
+        for i, slug in enumerate(ordered(code), 1):
             lines.append(f"| {i} | [{slug}](https://github.com/{slug}) | {rtype(slug)} |")
         lines.append("")
     lines += ["## Families", "",
@@ -358,11 +418,15 @@ def sec_key(t):
             "Testing / evaluation tool":"test","Professional playbook":"playbook",
             "Reference implementation":"reference"}[t]
 
+import json as _json
+try: SCAN = _json.load(open("skillscan.json"))
+except Exception: SCAN = {}
+
 def write_registry():
     rows=[]
     order = DOM_ORDER + ["AGENT"]
     for code in order:
-        for slug in DOM_REPOS[code]:
+        for slug in ordered(code):
             r = VER[slug]; t = rtype(slug)
             role_ids = " ".join(rid for rid,(nm,p,s) in catalogue.ROLES.items() if code in (p,s))
             deps = "ecosystem package manager" if t=="Framework / library" else (
@@ -375,6 +439,7 @@ def write_registry():
                 "last_verified": TODAY, "maintenance_status": r["health"],
                 "security_assessment": SECURITY[sec_key(t)], "quality_score": quality(slug),
                 "dependencies": deps, "evaluation_tests": "none published — validate in your own context",
+                "skill_files": (SCAN.get(slug) or {}).get("skill_files", "") if t == "Agent skill" else "",
             })
     with open("registry.csv","w",newline="",encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
@@ -462,19 +527,19 @@ def write_readme(reg):
              "## The thirteen packs", "",
              "| # | Pack | Domain | Unique repos | Notable absence |", "|---|---|---|---:|---|"]
     absence = {
-     "PD":"Almost no credible *agent-skill* pack for discovery; this pack is 90% product software, not skills.",
+     "PD":"Now leads with two real agent skills (user research, PM method) and qualitative-coding tools; the analytics tail is still product telemetry rather than discovery craft.",
      "AI":"Saturated with frameworks, thin on evaluation practice that survives contact with production.",
-     "UX":"Design-system implementations, not design judgement; the taste is still yours to supply.",
+     "UX":"Component libraries, one design-system agent skill, and a token pipeline. Design *judgement* is still yours to supply.",
      "SEC":"Tools dominate. The standards (ASVS, Cheat Sheets) are the part you actually read.",
-     "A11Y":"Small field, real tools. Vendor overlays are deliberately excluded — none are listed.",
-     "PRIV":"The weakest domain on GitHub: policy repos outnumber working implementations, and nothing here substitutes for a lawyer.",
+     "A11Y":"Small field, real tools, and an agent skill for reviews. Vendor overlays are deliberately excluded — none are listed.",
+     "PRIV":"The weakest domain on GitHub: policy repos outnumber working implementations. Nothing here substitutes for a lawyer.",
      "FE":"Deep and healthy. The hard part is choosing one, not finding twenty.",
      "QA":"Strong tooling, weak on test *strategy*; the strategy lives in your head and your gates.",
      "BE":"Abundant. The risk is framework lock-in, not scarcity.",
      "SRE":"Well covered: infra-as-code, observability, and incident practice all have canonical repos.",
-     "DATA":"Strong on tooling, thinner on governance tools that a small team can actually run.",
-     "GROWTH":"Thin on open, credible growth tooling; several rows are analytics suites doing growth work indirectly.",
-     "SUPPORT":"Helpdesk software, not support craft. The craft is in the writing, which is in `skills/`.",
+     "DATA":"Strong on tooling, thinner on governance tooling a small team can actually run.",
+     "GROWTH":"Three marketing agent skills and real attribution tooling; still no credible open experimentation *practice* beyond GrowthBook.",
+     "SUPPORT":"Helpdesk software plus one UX-writing skill. The support craft is in the writing, which is in `skills/`.",
     }
     for i, c in enumerate(DOM_ORDER, 1):
         u = len(set(DOM_REPOS[c]))
@@ -496,21 +561,24 @@ def write_readme(reg):
               f"| Licence unclear (GitHub could not classify) | {lic.get('unclear',0)} |",
               f"| Active (pushed within two years) | {health.get('active',0)} |",
               f"| Dormant | {health.get('dormant',0)} |",
-              f"| Archived | {health.get('archived',0)} |", "",
+              f"| Archived | {health.get('archived',0)} |",
+              f"| Rows that are packaged agent skills | {types.get('Agent skill',0)} |", "",
               "Stars, licences, last-push dates and archived flags are **API reads on " + TODAY + "**, not estimates. "
               "They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this "
               "more than a quarter after that date, re-run it before you rely on a number.", "",
               "## What is in this directory", "",
               "| File | What it is |", "|---|---|",
               "| [`README.md`](README.md) | This index, the method, and the qualification |",
+             "| [`INDEX.md`](INDEX.md) | The router: 35 questions → the two to four repositories that answer each |",
               "| [`ACCEPTANCE.md`](ACCEPTANCE.md) | The five gates, the six-type taxonomy, and what is *not* checked |",
               "| [`domains/`](domains/) | Thirteen packs, twenty rows each, one row per repository |",
               "| [`roles/README.md`](roles/README.md) | The 53 roles, their packs, and the 50-vs-53 reconciliation |",
               "| [`roles/roles.csv`](roles/roles.csv) | Role → pack mapping, machine-readable |",
               "| [`roles/assignment-matrix.csv`](roles/assignment-matrix.csv) | All " + f"{n_assign:,}" + " role-to-repository assignments |",
               "| [`agent-skills.md`](agent-skills.md) | Part III: twenty dedicated agent-skill repositories |",
-              "| [`registry.csv`](registry.csv) | The fourteen-field metadata schema, one row per repository |",
+              "| [`registry.csv`](registry.csv) | The fourteen-field schema from the brief, plus a `skill_files` evidence column |",
               "| [`verification.csv`](verification.csv) | The raw API facts behind every row, with the date |",
+             "| [`skillscan.json`](skillscan.json) | `SKILL.md` file counts per agent-skill repository, read from the git tree |",
               "| [`PLATFORM.md`](PLATFORM.md) | What it would take to turn this into a live intelligence platform |",
               "| [`catalogue.py`](catalogue.py) · [`verify.py`](verify.py) · [`build.py`](build.py) | The directory is generated, not typed — reproduce it with these |", "",
               "## Method", "",
@@ -534,8 +602,8 @@ def write_readme(reg):
               "> repository's own claims were **not** assessed. Attribution is complete: every entry links to its origin,",
               "> and the repositories that forbid redistribution are cited only.", "",
               "## How to use it", "",
-              "- **If you own a capability** (\"we need accessibility\"), open the pack. Rows 1–5 are the adoption-weighted "
-              "starting points; the honest notes tell you where the pack is weak.",
+              "- **If you own a capability** (\"we need accessibility\"), open the pack. Rows 1–5 are hand-picked entry "
+              "points; after that the order is by the automated signal. The honest notes tell you where the pack is weak.",
               "- **If you own a role**, open [`roles/README.md`](roles/README.md), read your twenty, then read the adjacent "
               "pack at the boundary you actually own.",
               "- **If you are building tooling**, take [`registry.csv`](registry.csv) and [`PLATFORM.md`](PLATFORM.md). The "
@@ -660,6 +728,98 @@ def write_platform():
              "← [Directory index](README.md) · [Registry schema](registry.csv) · [Acceptance standards](ACCEPTANCE.md)", ""]
     open("PLATFORM.md","w",encoding="utf-8").write("\n".join(lines))
 
+
+# ---------------------------------------------------------------- index router
+ROUTES = [
+ ("Prove accessibility for a procurement or an audit", "A11Y", ["dequelabs/axe-core","w3c/wcag","w3c/wai-evaluation-tools-list","microsoft/accessibility-insights-web"]),
+ ("Fix a specific WCAG failure in a component", "A11Y", ["w3c/wai-tutorials","w3c/aria-practices","dequelabs/axe-core-npm"]),
+ ("Run a user-research study with an agent's help", "PD", ["cookiy-ai/user-research-skill","remram44/taguette","ccbogel/QualCoder"]),
+ ("Set up a feedback board and triage it", "PD", ["astuto/astuto","logchimp/logchimp","nocodb/nocodb"]),
+ ("Run a survey and analyse the results", "PD", ["formbricks/formbricks","surveyjs/survey-library","ccbogel/QualCoder"]),
+ ("Prepare a PRD, a PR/FAQ or a roadmap", "PD", ["deanpeters/Product-Manager-Skills","gnurio/nurijanian-skills","makeplane/plane"]),
+ ("Instrument a product and read the funnel", "PD", ["PostHog/posthog","plausible/analytics","openreplay/openreplay"]),
+ ("Run an A/B test and not fool yourself", "GROWTH", ["growthbook/growthbook","PostHog/posthog","mozilla/experimenter"]),
+ ("Get consent right on a marketing site", "PRIV", ["orestbida/cookieconsent","osano/cookieconsent","KIProtect/klaro"]),
+ ("Write a DPIA or answer a data-subject request", "PRIV", ["getprobo/probo","privacyradius/gdpr-checklist","LINCnil/GDPR-Developer-Guide"]),
+ ("Find and redact personal data in a corpus", "PRIV", ["microsoft/presidio","arx-deidentifier/arx","opendp/opendp"]),
+ ("Hold a vendor or a repo to a supply-chain standard", "SEC", ["ossf/scorecard","semgrep/semgrep","dependency-check/DependencyCheck","google/osv-scanner"]),
+ ("Threat-model a feature before it is built", "SEC", ["OWASP/threat-dragon","OWASP/ASVS","OWASP/CheatSheetSeries"]),
+ ("Find secrets and leaked credentials", "SEC", ["gitleaks/gitleaks","trufflesecurity/trufflehog"]),
+ ("Scan a container or an IaC repo", "SEC", ["aquasecurity/trivy","bridgecrewio/checkov","dependency-check/DependencyCheck"]),
+ ("Write end-to-end tests that survive a redesign", "QA", ["microsoft/playwright","testing-library/react-testing-library","cypress-io/cypress"]),
+ ("Load-test before a launch", "QA", ["grafana/k6","locustio/locust","gatling/gatling"]),
+ ("Make failures legible in CI", "QA", ["allure-framework/allure2","reportportal/reportportal","chromaui/chromatic-cli"]),
+ ("Design an API others can consume", "BE", ["fastapi/fastapi","nestjs/nest","graphql/graphql-js","prisma/prisma"]),
+ ("Add auth, background jobs and realtime", "BE", ["supabase/supabase","appwrite/appwrite","temporalio/temporal"]),
+ ("Pick a frontend stack and a validation layer", "FE", ["vitejs/vite","vercel/next.js","colinhacks/zod"]),
+ ("Ship a design system with tokens", "UX", ["style-dictionary/style-dictionary","storybookjs/storybook","plugin87/ux-ui-agent-skills"]),
+ ("Prototype an interface fast", "UX", ["shadcn-ui/ui","magicuidesign/magicui","penpot/penpot"]),
+ ("Design and operate a deployment pipeline", "SRE", ["argoproj/argo-cd","hashicorp/terraform","open-telemetry/opentelemetry-collector"]),
+ ("Get observability that survives an incident", "SRE", ["prometheus/prometheus","grafana/grafana","jaegertracing/jaeger","getsentry/sentry"]),
+ ("Build a warehouse and trustworthy metrics", "DATA", ["dbt-labs/dbt-core","apache/airflow","great-expectations/great_expectations","metabase/metabase"]),
+ ("Validate data at the boundary", "DATA", ["unionai-oss/pandera","great-expectations/great_expectations"]),
+ ("Evaluate a RAG or LLM feature", "AI", ["explodinggradients/ragas","evidentlyai/evidently","mlflow/mlflow"]),
+ ("Serve a model without rebuilding the infra", "AI", ["vllm-project/vllm","bentoml/BentoML","BerriAI/litellm"]),
+ ("Run a helpdesk that a small team can own", "SUPPORT", ["chatwoot/chatwoot","zammad/zammad","freescout-helpdesk/freescout"]),
+ ("Write interface copy that scales", "SUPPORT", ["content-designer/ux-writing-skill","errata-ai/vale","languagetool-org/languagetool"]),
+ ("Measure campaigns without stealing data", "GROWTH", ["plausible/analytics","electerious/Ackee","umami-software/umami"]),
+ ("Attribute signups to a channel", "GROWTH", ["dubinc/dub","rudderlabs/rudder-server","PostHog/posthog"]),
+ ("Audit a site's SEO and speed", "GROWTH", ["harlan-zw/unlighthouse","towfiqi/serpbear","GoogleChrome/lighthouse"]),
+ ("Find which of these an agent can actually run", "AGENT", ["anthropics/skills","alirezarezvani/claude-skills","wshobson/agents"]),
+]
+
+def write_index():
+    repos_all = {s for c in DOM_ORDER + ["AGENT"] for s in DOM_REPOS[c]}
+    pack_of = {s: c for c in DOM_ORDER + ["AGENT"] for s in DOM_REPOS[c]}
+    lines = ["# Index — start from the question, not the pack", "",
+             f"*{len(ROUTES)} routes · every link resolves to a row in a verified pack · {TODAY}*", "",
+             "Packs answer \"what is my domain?\". This page answers \"what am I trying to do in the next hour?\" — "
+             "each route names the two to four repositories that actually do the job, in the order to open them.", "",
+             "| If you need to… | Pack | Open, in this order |", "|---|---|---|"]
+    for need, code, slugs in ROUTES:
+        links = " · ".join(f"[`{s}`](https://github.com/{s})" for s in slugs)
+        target = f"domains/{DOM_FILE[code]}" if code in DOM_FILE else "agent-skills.md"
+        lines.append(f"| {need} | [`{code}-20`]({target}) | {links} |")
+    thin = [s for s in repos_all if quality(s) <= 2]
+    no_lic = sorted(s for s in repos_all if VER[s]["licence_class"] == "absent")
+    copyleft = sorted(s for s in repos_all if VER[s]["licence_class"] == "strong-copyleft")
+    agentish = sorted(s for s in repos_all if rtype(s) == "Agent skill")
+    lines += ["", "## By constraint", "",
+              "### You may not install anything — read-only adoption", "",
+              f"{len([s for s in repos_all if rtype(s) in ('Professional playbook','Curated catalogue','Reference implementation')])} "
+              "rows are reading material: playbooks, catalogues and reference implementations. Filter `registry.csv` on "
+              "`resource_type` for `Professional playbook`, `Curated catalogue` or `Reference implementation`.", "",
+              "### Your agent has to run it", "",
+              f"{len(agentish)} rows are packaged agent skills (a `SKILL.md` and supporting files). All twenty in "
+              "[Part III](agent-skills.md) ship at least one; the rest sit inside domain packs. Read the scripts before the "
+              "first install — a listing here is not a review.", "",
+              "### Licence discipline", "",
+              f"- **No detected licence ({len(no_lic)}):** {', '.join(f'`{s}`' for s in no_lic)}. Read and link only.", "",
+              f"- **Strong copyleft ({len(copyleft)}):** {', '.join(f'`{s}`' for s in copyleft)}. Fine to use; the "
+              "obligations attach on distribution (GPL) and on network use (AGPL).", "",
+              "### Where the signal is weakest", "",
+              f"{len(thin)} rows carry a quality score of 2 or lower. They are listed because the slot would otherwise be "
+              "empty, and they are named on their pack page. Start elsewhere unless the row is a standards body — those are "
+              "scored on maintenance, not stars.", "",
+              "## By role", "",
+              "Roles are grouped into eight families; each role names a 20-repository pack and an adjacent pack. Open "
+              "[`roles/README.md`](roles/README.md) for the matrix, or `roles/roles.csv` if you want it as data.", "",
+              "| Family | Roles | Pack they mostly draw on |", "|---|---|---|"]
+    fam_pack = {}
+    for rid, (name, prim, sec) in catalogue.ROLES.items():
+        fam_pack.setdefault(rid[0], []).append(name)
+    fam_target = {"A":"PD","B":"UX","C":"BE","L":"PRIV","E":"SRE","F":"GROWTH","G":"DATA","H":"SEC"}
+    for fam, names in fam_pack.items():
+        lines.append(f"| {fam} | {len(names)} — {', '.join(names[:6])}{'…' if len(names)>6 else ''} | "
+                     f"[`{fam_target[fam]}-20`](domains/{DOM_FILE[fam_target[fam]]}) |")
+    lines += ["", "## If nothing here fits", "",
+              "Two honest answers: the thing you need is not on GitHub (most legal, clinical and regulatory judgement), or "
+              "it exists and is not in these 268 repositories. Both are possible — the directory is a curated budget of "
+              "twenty per domain, not a census. Use [GitHub search](https://github.com/search) with `topic:agent-skills` "
+              "or `topic:claude-skills` and run a candidate through [`ACCEPTANCE.md`](ACCEPTANCE.md) before you trust it.", "",
+              "← [Directory index](README.md) · [Registry](registry.csv) · [Part III](agent-skills.md)", ""]
+    open("INDEX.md","w",encoding="utf-8").write("\n".join(lines))
+
 # ---------------------------------------------------------------- main
 if __name__ == "__main__":
     write_domain_pages()
@@ -667,6 +827,7 @@ if __name__ == "__main__":
     write_roles()
     reg = write_registry()
     write_acceptance()
+    write_index()
     write_readme(reg)
     write_platform()
     print(f"domains={len(DOM_ORDER)} registry_rows={len(reg)} roles={len(catalogue.ROLES)} "

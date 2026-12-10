@@ -7,7 +7,7 @@
 **The pack count is 53, not 50, and the assignment count is 1,060, not 1,000.**
 The draft this directory was built from listed eight product roles, six design roles, twelve engineering roles, seven legal/accreditation roles, six delivery roles, six commercial roles, three data roles and five specialist roles. That sums to **53**. The draft's headline of "50 roles × 20 = 1,000" is therefore arithmetically short by three roles; dropping three roles to hit a round number would have removed real accountability, so all 53 are published and the totals are stated honestly instead.
 
-**Roles reuse packs. They do not each get twenty unique projects.** A role's 20 is its primary domain pack — the same twenty repositories another role in the same domain also draws on. That is the point: the pack is the domain's canon, and the role is a lens on it. There are **268 unique repositories** across the whole directory and **1,060 role assignments**; the ratio is by design, not padding.
+**Roles reuse packs. They do not each get twenty unique projects.** A role's 20 is its primary domain pack — the same twenty repositories another role in the same domain also draws on. That is the point: the pack is the domain's canon, and the role is a lens on it. There are **267 unique repositories** across the whole directory and **1,060 role assignments**; the ratio is by design, not padding.
 
 Each role also names an **adjacent pack**. It is not part of the 20. It is where you go when you own the boundary — a backend engineer reading the security pack before a threat model, a support lead reading the growth pack before writing a retention email.
 
@@ -77,50 +77,50 @@ Every role's twenty is spelled out as data in `assignment-matrix.csv`. Two examp
 
 | # | Repository | Type |
 |---|---|---|
-| 1 | [OWASP/CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries) | Testing / evaluation tool |
-| 2 | [OWASP/ASVS](https://github.com/OWASP/ASVS) | Testing / evaluation tool |
-| 3 | [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Testing / evaluation tool |
-| 4 | [WebGoat/WebGoat](https://github.com/WebGoat/WebGoat) | Reference implementation |
-| 5 | [zaproxy/zaproxy](https://github.com/zaproxy/zaproxy) | Testing / evaluation tool |
-| 6 | [semgrep/semgrep](https://github.com/semgrep/semgrep) | Testing / evaluation tool |
-| 7 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | Testing / evaluation tool |
-| 8 | [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei) | Testing / evaluation tool |
-| 9 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | Testing / evaluation tool |
-| 10 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool |
-| 11 | [prowler-cloud/prowler](https://github.com/prowler-cloud/prowler) | Testing / evaluation tool |
-| 12 | [nccgroup/ScoutSuite](https://github.com/nccgroup/ScoutSuite) | Testing / evaluation tool |
+| 1 | [OWASP/ASVS](https://github.com/OWASP/ASVS) | Testing / evaluation tool |
+| 2 | [OWASP/CheatSheetSeries](https://github.com/OWASP/CheatSheetSeries) | Testing / evaluation tool |
+| 3 | [semgrep/semgrep](https://github.com/semgrep/semgrep) | Testing / evaluation tool |
+| 4 | [zaproxy/zaproxy](https://github.com/zaproxy/zaproxy) | Testing / evaluation tool |
+| 5 | [ossf/scorecard](https://github.com/ossf/scorecard) | Testing / evaluation tool |
+| 6 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | Testing / evaluation tool |
+| 7 | [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei) | Testing / evaluation tool |
+| 8 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | Testing / evaluation tool |
+| 9 | [prowler-cloud/prowler](https://github.com/prowler-cloud/prowler) | Testing / evaluation tool |
+| 10 | [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Testing / evaluation tool |
+| 11 | [google/osv-scanner](https://github.com/google/osv-scanner) | Testing / evaluation tool |
+| 12 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | Testing / evaluation tool |
 | 13 | [falcosecurity/falco](https://github.com/falcosecurity/falco) | Testing / evaluation tool |
-| 14 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | Testing / evaluation tool |
-| 15 | [OISF/suricata](https://github.com/OISF/suricata) | Testing / evaluation tool |
-| 16 | [zeek/zeek](https://github.com/zeek/zeek) | Testing / evaluation tool |
-| 17 | [ossf/scorecard](https://github.com/ossf/scorecard) | Testing / evaluation tool |
-| 18 | [dependency-check/DependencyCheck](https://github.com/dependency-check/DependencyCheck) | Testing / evaluation tool |
-| 19 | [google/osv-scanner](https://github.com/google/osv-scanner) | Testing / evaluation tool |
-| 20 | [OWASP/threat-dragon](https://github.com/OWASP/threat-dragon) | Professional playbook |
+| 14 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool |
+| 15 | [nccgroup/ScoutSuite](https://github.com/nccgroup/ScoutSuite) | Testing / evaluation tool |
+| 16 | [dependency-check/DependencyCheck](https://github.com/dependency-check/DependencyCheck) | Testing / evaluation tool |
+| 17 | [OISF/suricata](https://github.com/OISF/suricata) | Testing / evaluation tool |
+| 18 | [OWASP/threat-dragon](https://github.com/OWASP/threat-dragon) | Professional playbook |
+| 19 | [WebGoat/WebGoat](https://github.com/WebGoat/WebGoat) | Reference implementation |
+| 20 | [zeek/zeek](https://github.com/zeek/zeek) | Testing / evaluation tool |
 
 **E3 Customer Support Specialist → SUPPORT-20**
 
 | # | Repository | Type |
 |---|---|---|
 | 1 | [chatwoot/chatwoot](https://github.com/chatwoot/chatwoot) | Framework / library |
-| 2 | [freescout-helpdesk/freescout](https://github.com/freescout-helpdesk/freescout) | Framework / library |
-| 3 | [zammad/zammad](https://github.com/zammad/zammad) | Framework / library |
-| 4 | [osTicket/osTicket](https://github.com/osTicket/osTicket) | Framework / library |
-| 5 | [erxes/erxes](https://github.com/erxes/erxes) | Framework / library |
-| 6 | [papercups-io/papercups](https://github.com/papercups-io/papercups) | Framework / library |
-| 7 | [baptisteArno/typebot.io](https://github.com/baptisteArno/typebot.io) | Framework / library |
-| 8 | [botpress/botpress](https://github.com/botpress/botpress) | Framework / library |
-| 9 | [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Framework / library |
-| 10 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library |
-| 11 | [FlowiseAI/Flowise](https://github.com/FlowiseAI/Flowise) | Framework / library |
-| 12 | [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library |
-| 13 | [outline/outline](https://github.com/outline/outline) | Framework / library |
-| 14 | [BookStackApp/BookStack](https://github.com/BookStackApp/BookStack) | Framework / library |
-| 15 | [documenso/documenso](https://github.com/documenso/documenso) | Framework / library |
-| 16 | [errata-ai/vale](https://github.com/errata-ai/vale) | Testing / evaluation tool |
-| 17 | [languagetool-org/languagetool](https://github.com/languagetool-org/languagetool) | Testing / evaluation tool |
-| 18 | [textlint/textlint](https://github.com/textlint/textlint) | Testing / evaluation tool |
-| 19 | [writefreely/writefreely](https://github.com/writefreely/writefreely) | Framework / library |
+| 2 | [zammad/zammad](https://github.com/zammad/zammad) | Framework / library |
+| 3 | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | Agent skill |
+| 4 | [errata-ai/vale](https://github.com/errata-ai/vale) | Testing / evaluation tool |
+| 5 | [outline/outline](https://github.com/outline/outline) | Framework / library |
+| 6 | [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library |
+| 7 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library |
+| 8 | [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Framework / library |
+| 9 | [BookStackApp/BookStack](https://github.com/BookStackApp/BookStack) | Framework / library |
+| 10 | [documenso/documenso](https://github.com/documenso/documenso) | Framework / library |
+| 11 | [languagetool-org/languagetool](https://github.com/languagetool-org/languagetool) | Testing / evaluation tool |
+| 12 | [botpress/botpress](https://github.com/botpress/botpress) | Framework / library |
+| 13 | [baptisteArno/typebot.io](https://github.com/baptisteArno/typebot.io) | Framework / library |
+| 14 | [writefreely/writefreely](https://github.com/writefreely/writefreely) | Framework / library |
+| 15 | [freescout-helpdesk/freescout](https://github.com/freescout-helpdesk/freescout) | Framework / library |
+| 16 | [osTicket/osTicket](https://github.com/osTicket/osTicket) | Framework / library |
+| 17 | [textlint/textlint](https://github.com/textlint/textlint) | Testing / evaluation tool |
+| 18 | [papercups-io/papercups](https://github.com/papercups-io/papercups) | Framework / library |
+| 19 | [erxes/erxes](https://github.com/erxes/erxes) | Framework / library |
 | 20 | [mintlify/starter](https://github.com/mintlify/starter) | Framework / library |
 
 ## Families

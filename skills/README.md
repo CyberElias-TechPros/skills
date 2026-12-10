@@ -59,3 +59,7 @@ specific technique.
 
 Agent-skill frontmatter is present, so these load directly in Claude Code, Codex, Cursor and other
 harnesses that read `SKILL.md`.
+
+## Where these sit — the capability directory
+
+The corpus below is the *copied* material: 103 skill files that were safe to vendor. The curated discovery catalogue next to it — [`directory/`](../directory/README.md) — maps 13 capability domains and 53 professional roles onto 267 verified public repositories, links only, with stars, licences and last-push dates read from the GitHub API on 2026-12-10. Start there if you want to know what exists; come back here for the text of the skills themselves.
