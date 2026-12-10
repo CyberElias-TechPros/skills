@@ -537,7 +537,13 @@ const actions = {
   'audit-run'() {
     state.auditResult = audit(state.data, state.auditSel.roles, state.auditSel.areas);
     render();
-    setTimeout(() => document.querySelector('.notice')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 40);
+    setTimeout(() => {
+      const notice = document.querySelector('.notice');
+      // Not every WebView implements scrollIntoView; a missing method must not throw.
+      if (notice && typeof notice.scrollIntoView === 'function') {
+        notice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 40);
   },
   'audit-clear'() {
     state.auditSel = { roles: [], areas: [] };

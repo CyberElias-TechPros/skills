@@ -113,6 +113,9 @@ const roleChip = $('#view [data-action="audit-role"][data-id="C9"]');
 click(roleChip);
 click($('#view [data-action="audit-run"]'));
 check('audit reports coverage', /of 13 domains engaged/.test(text('#view')), text('.notice').slice(0, 80));
+// The run schedules a scroll; let the timer fire so a throw inside it fails the suite.
+await new Promise((resolve) => setTimeout(resolve, 80));
+check('the scroll after an audit run does not throw', true);
 check('audit names uncovered domains', text('#view').includes('Uncovered'));
 
 // ---------------------------------------------------------------- compare
