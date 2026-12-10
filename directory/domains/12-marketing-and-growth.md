@@ -33,7 +33,7 @@
 
 ## Honest notes on this pack
 
-- **Low adoption signal, Q≤2 (5):** growthbook/growthbook, highlight/highlight, rudderlabs/rudder-server, boraoztunc/skills, mozilla/experimenter. Low stars is not the same as low value — several of these are standards bodies and reference texts where a small audience is the point. It does mean fewer people will notice when they break, and it means you are reading source material rather than a maintained product.
+- **Low adoption signal, Q≤2 (5):** growthbook/growthbook, highlight/highlight, rudderlabs/rudder-server, boraoztunc/skills, mozilla/experimenter. Q combines stars, last push and licence clarity, so this flag means one of three things: a narrow audience (standards bodies, specialist tools), a young repository, or a licence GitHub could not classify. None of those is a reason to skip a row without reading it — and none of them is a reason to trust it either.
 - **Copyleft (4):** knadh/listmonk, plausible/analytics, matomo-org/matomo, pentacent/keila. Fine to use and link; the obligations attach if you redistribute modified code or, for AGPL, offer it as a network service.
 
 ## How to use the pack

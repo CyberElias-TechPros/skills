@@ -33,7 +33,7 @@
 
 ## Honest notes on this pack
 
-- **Low adoption signal, Q≤2 (2):** redpanda-data/redpanda, lightdash/lightdash. Low stars is not the same as low value — several of these are standards bodies and reference texts where a small audience is the point. It does mean fewer people will notice when they break, and it means you are reading source material rather than a maintained product.
+- **Low adoption signal, Q≤2 (2):** redpanda-data/redpanda, lightdash/lightdash. Q combines stars, last push and licence clarity, so this flag means one of three things: a narrow audience (standards bodies, specialist tools), a young repository, or a licence GitHub could not classify. None of those is a reason to skip a row without reading it — and none of them is a reason to trust it either.
 - **No licence detected (1):** redpanda-data/redpanda. Readable, citable, **not** safe to copy from. Check before you vendor anything.
 
 ## How to use the pack

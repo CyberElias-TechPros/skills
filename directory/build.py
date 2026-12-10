@@ -236,10 +236,10 @@ def write_domain_pages():
                          "Reuse across packs is deliberate — the same project can legitimately serve two capabilities. "
                          "It is counted once in the unique-repository total.")
         if thin:
-            notes.append(f"- **Low adoption signal, Q≤2 ({len(thin)}):** {', '.join(thin)}. Low stars is not the same as low "
-                         "value — several of these are standards bodies and reference texts where a small audience is the point. "
-                         "It does mean fewer people will notice when they break, and it means you are reading source material "
-                         "rather than a maintained product.")
+            notes.append(f"- **Low adoption signal, Q≤2 ({len(thin)}):** {', '.join(thin)}. Q combines stars, last push "
+                         "and licence clarity, so this flag means one of three things: a narrow audience (standards bodies, "
+                         "specialist tools), a young repository, or a licence GitHub could not classify. None of those is a "
+                         "reason to skip a row without reading it — and none of them is a reason to trust it either.")
         absent = [s for s in repos if VER[s]["licence_class"] == "absent"]
         if absent:
             notes.append(f"- **No licence detected ({len(absent)}):** {', '.join(absent)}. Readable, citable, **not** safe to copy from. "

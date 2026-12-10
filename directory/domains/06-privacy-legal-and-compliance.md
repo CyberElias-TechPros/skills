@@ -45,7 +45,7 @@ What the twenty repositories give you: consent capture, data discovery and de-id
 
 ## Honest notes on this pack
 
-- **Low adoption signal, Q≤2 (9):** privacyradius/gdpr-checklist, getprobo/probo, securitybunker/databunker, arx-deidentifier/arx, opendp/opendp, KIProtect/klaro, ethyca/fides, tosdr/tosdr.org, privacysandbox/privacy-sandbox-dev-support. Low stars is not the same as low value — several of these are standards bodies and reference texts where a small audience is the point. It does mean fewer people will notice when they break, and it means you are reading source material rather than a maintained product.
+- **Low adoption signal, Q≤2 (9):** privacyradius/gdpr-checklist, getprobo/probo, securitybunker/databunker, arx-deidentifier/arx, opendp/opendp, KIProtect/klaro, ethyca/fides, tosdr/tosdr.org, privacysandbox/privacy-sandbox-dev-support. Q combines stars, last push and licence clarity, so this flag means one of three things: a narrow audience (standards bodies, specialist tools), a young repository, or a licence GitHub could not classify. None of those is a reason to skip a row without reading it — and none of them is a reason to trust it either.
 - **Copyleft (3):** LINCnil/GDPR-Developer-Guide, trufflesecurity/trufflehog, tosdr/tosdr.org. Fine to use and link; the obligations attach if you redistribute modified code or, for AGPL, offer it as a network service.
 
 ## How to use the pack
