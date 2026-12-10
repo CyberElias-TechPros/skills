@@ -109,9 +109,11 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
             if area_id in plan["light"]:
                 flags.append("brief is fine")
             why = "; ".join(plan["reasons"].get(area_id, [])) or "universal spine"
-            rows.append([f"**{area_id}**", _cells(area["title"], 50), _cells(why, 150),
-                         _cells(area.get("evidence", ""), 150), f"{area.get('roleLabel','')}"])
-        lines += [_table(["ID", "Area", "Why it applies", "Evidence required", "Accountable"], rows), ""]
+            rows.append([f"**{area_id}**", _cells(area["title"], 44), _cells(why, 120),
+                         _cells(area.get("requirement", ""), 160),
+                         _cells(area.get("evidence", ""), 150), area.get("roleLabel", "")])
+        lines += [_table(["ID", "Area", "Why it applies", "What it must do",
+                          "Evidence required", "Accountable"], rows), ""]
 
     # 5 ─ conditional
     if plan["conditional"]:

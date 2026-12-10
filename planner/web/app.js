@@ -223,7 +223,8 @@
           <div>
             <div class="area-title">${esc(area.title)}${flags.join("")}</div>
             <div class="area-why">${esc(why)}</div>
-            <div class="area-evidence"><b>Evidence</b>${esc(area.evidence)}</div>
+            <div class="area-req"><b>Must</b>${esc(area.requirement)}</div>
+            <div class="area-evidence"><b>Proves it</b>${esc(area.evidence)}</div>
           </div>
           <div class="area-owner">${esc(area.roleLabel)}</div>
         </div>`;
