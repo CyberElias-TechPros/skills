@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 
-from planner.ai import ModelError, Model
+from planner.ai import Chain, ModelError, Model
 from planner.compose import SYSTEM_PROMPT
 from planner.product import auth
 from planner.product.db import Store
@@ -193,6 +193,17 @@ class AuthAndAccess(ProductTest):
         self.assertEqual(status, 400)
         self.assertIn("10 characters", data["error"])
 
+    def test_the_client_is_told_which_models_exist_but_not_where(self):
+        status, config, _ = self.call("GET", "/api/config")
+        self.assertEqual(status, 200)
+        model = config["model"]
+        self.assertIn("models", model)
+        self.assertNotIn("base_url", model)
+        self.assertIn("sectioned", model)
+        text = json.dumps(config)
+        self.assertNotIn("api_key", text)
+        self.assertNotIn("sk-", text)
+
     def test_registration_is_rate_limited(self):
         statuses = []
         for index in range(8):
@@ -333,6 +344,22 @@ class AiComposition(ProductTest):
         self.assertEqual(data["version"]["model"], "fake-composer")
         status, me, _ = self.call("GET", "/api/me", cookie=cookie)
         self.assertEqual(me["user"]["entitlements"]["credits"], 2)
+
+    def test_a_chain_that_loses_its_first_model_still_writes(self):
+        self.app.model = Chain(candidates=[FakeModel(fail=True), FakeModel()])
+        cookie = self.account("chain@example.com")
+        status, project, _ = self.call("POST", "/api/projects",
+                                       {"idea": "a mobile app that helps new runners train without injury"}, cookie=cookie)
+        job, started = self.generate(cookie, project["project"]["id"])
+        self.assertTrue(started["model_requested"])
+        self.assertEqual(job["status"], "done", job)
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}", cookie=cookie)
+        # The chain writes one section at a time; here every answer carried the whole document, so
+        # each section is the model's own and the plan says so.
+        self.assertEqual(data["meta"]["source"], "model")
+        self.assertEqual(data["meta"]["sections"]["risks"], "model")
+        self.assertEqual(data["meta"]["model"], "fake-composer")
+        self.assertTrue(all(data["composed"].values()))
 
     def test_failed_model_degrades_to_the_framework_with_the_reason(self):
         original = self.app.model

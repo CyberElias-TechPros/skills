@@ -20,7 +20,7 @@ import re
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
-from planner.ai import Model, ModelError
+from planner.ai import Model, ModelError, sectioned
 
 SECTIONS = ["summary", "use_cases", "scenarios", "flows", "business", "ux",
             "logic", "data", "system", "risks", "delivery", "metrics"]
@@ -43,6 +43,20 @@ Hard rules:
    errors, and what the user sees.
 5. Accessibility and privacy are design constraints, not sections to bolt on.
 6. Return only a JSON object matching the requested schema. No prose before or after it."""
+
+
+def _is_empty(value: object) -> bool:
+    """A validated section is a scaffold with empty strings where the model wrote nothing.
+    Truthiness is not the test: {"model": "", "pricing_metric": ""} is an empty section."""
+    if value is None:
+        return True
+    if isinstance(value, str):
+        return not value.strip()
+    if isinstance(value, (list, tuple)):
+        return all(_is_empty(item) for item in value)
+    if isinstance(value, dict):
+        return all(_is_empty(item) for item in value.values())
+    return False
 
 
 def _money_or_number(text: str) -> bool:
@@ -472,27 +486,45 @@ def framework_sections(plan: dict, areas: Dict[str, dict]) -> dict:
 # ------------------------------------------------------------------------- compose
 
 def compose(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model] = None,
-            notes: str = "") -> dict:
-    """Return {sections, meta}. Falls back to the framework draft, never to silence."""
+            notes: str = "", per_section: Optional[bool] = None) -> dict:
+    """Return {sections, meta}. Falls back to the framework draft, never to silence.
+
+    `per_section` writes the twelve sections in twelve calls. That is the only way a small or free
+    model produces anything usable: one 7 000-token JSON object is beyond most of them, while a
+    single section is a task they can finish. Failures are per section, and each section says who
+    wrote it.
+    """
     warnings: List[str] = []
     meta = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "source": "framework", "model": "", "degraded": False, "warnings": warnings,
-            "usage": {}}
+            "source": "framework", "model": "", "provider": "", "degraded": False,
+            "warnings": warnings, "usage": {}, "sections": {key: "framework" for key in SECTIONS}}
 
     if model and model.available:
         try:
+            if per_section if per_section is not None else sectioned(model):
+                sections, written, failed = compose_sectioned(idea, plan, areas, model, notes)
+                warnings.extend(f"{key}: {reason}" for key, reason in failed)
+                meta["sections"] = {key: ("model" if key in written else "framework") for key in SECTIONS}
+                if written:
+                    meta.update({"source": "model" if not failed else "mixed",
+                                 "model": model.name, "provider": model.provider,
+                                 "written": written, "from_framework": [key for key, _ in failed]})
+                if failed:
+                    meta["degraded"] = bool(not written)
+                return {"sections": sections, "meta": _with_usage(meta, model)}
             raw, _ = model.complete_json(SYSTEM_PROMPT, build_prompt(idea, plan, areas, notes),
                                          max_tokens=7000)
             sections, problems = validate(raw, plan)
             warnings.extend(problems)
             fallback = framework_sections(plan, areas)
+            meta["sections"] = {key: "model" for key in SECTIONS}
             for key in SECTIONS:
-                if not sections.get(key) and fallback.get(key):
+                if (_is_empty(raw.get(key)) or _is_empty(sections.get(key))) and fallback.get(key):
                     sections[key] = fallback[key]
+                    meta["sections"][key] = "framework"
                     warnings.append(f"{key}: replaced with the framework draft")
-            meta.update({"source": "model", "model": model.name, "provider": model.provider,
-                         "usage": model.usage.as_dict()})
-            return {"sections": sections, "meta": meta}
+            meta.update({"source": "model", "model": model.name, "provider": model.provider})
+            return {"sections": sections, "meta": _with_usage(meta, model)}
         except ModelError as error:
             warnings.append(f"the model call failed, so this is the framework draft: {error}")
             meta.update({"degraded": True, "reason": str(error)})
@@ -501,16 +533,56 @@ def compose(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model
     return {"sections": framework_sections(plan, areas), "meta": meta}
 
 
-def compose_section(idea: str, plan: dict, areas: Dict[str, dict], model: Model, section: str) -> dict:
+def _with_usage(meta: dict, model: object) -> dict:
+    try:
+        meta["usage"] = model.usage.as_dict()
+    except Exception:  # pragma: no cover - a stub model without usage is not an error
+        meta["usage"] = {}
+    return meta
+
+
+def compose_sectioned(idea: str, plan: dict, areas: Dict[str, dict], model: Model, notes: str = "",
+                      sections: Optional[List[str]] = None) -> Tuple[dict, List[str], List[Tuple[str, str]]]:
+    """The framework draft with each section replaced, where the model managed to write one.
+
+    Returns (sections, written keys, [(key, why it stayed a draft)]). Nothing is lost when a model
+    fails on one section: you get eleven written sections and one honest blank.
+    """
+    base = framework_sections(plan, areas)
+    written: List[str] = []
+    failed: List[Tuple[str, str]] = []
+    for key in (sections or SECTIONS):
+        try:
+            result = compose_section(idea, plan, areas, model, key, notes=notes)
+        except ModelError as error:
+            failed.append((key, str(error)[:300]))
+            continue
+        if not _is_empty(result.get("content")):
+            base[key] = result["content"]
+            written.append(key)
+        else:
+            reason = "; ".join(result.get("warnings") or []) or "the model returned nothing usable"
+            failed.append((key, reason[:300]))
+    return base, written, failed
+
+
+def compose_section(idea: str, plan: dict, areas: Dict[str, dict], model: Model, section: str,
+                    notes: str = "") -> dict:
     """Regenerate one section, grounded the same way."""
     if section not in SECTIONS:
         raise ValueError(f"unknown section {section!r}; choose from {', '.join(SECTIONS)}")
-    prompt = (build_prompt(idea, plan, areas) + f"\n\nReturn ONLY the JSON for the key `{section}` "
-              f"that belongs in the object described above, using the same field names.")
+    prompt = (build_prompt(idea, plan, areas, notes) + f"\n\nReturn ONLY the JSON for the key `{section}` "
+              f"that belongs in the object described above, using the same field names. "
+              f"A single object: no wrapper, no other keys.")
     raw, _ = model.complete_json(SYSTEM_PROMPT, prompt, max_tokens=2500)
     candidate = raw.get(section, raw)
     merged, warnings = validate({section: candidate}, plan)
-    return {"section": section, "content": merged.get(section), "warnings": warnings}
+    content = merged.get(section)
+    # Emptiness is judged on what the model sent: the scaffold validate() returns always carries
+    # area ids, which would make a section the model never wrote look written.
+    if _is_empty(candidate) or _is_empty(content):
+        content = None
+    return {"section": section, "content": content, "warnings": warnings}
 
 
 # ------------------------------------------------------------------- export

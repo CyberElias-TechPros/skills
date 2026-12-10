@@ -112,6 +112,82 @@ def _command_explain(planner: Planner, idea: str, answers: Dict[str, str], area_
     return 0
 
 
+def _command_ai(args) -> int:
+    """The question an operator actually asks: will this machine write the plan, or fall back?"""
+    from planner import ai
+
+    report: dict = {"configured": {}, "models": [], "probes": [], "verdict": ""}
+    try:
+        config = ai.env_config()
+    except ai.ModelError as error:
+        config = {"provider": "none", "names": [], "base": "", "key": "", "timeout": 120, "auto": False}
+        report["error"] = str(error)
+    report["configured"] = {"provider": config["provider"], "models": config["names"],
+                            "auto": config.get("auto", False),
+                            "base_url": config["base"], "key": "set" if config["key"] else "none",
+                            "timeout": config["timeout"]}
+
+    if config["provider"] == "none":
+        report["verdict"] = ("no model is configured: the planner will write framework drafts, and say so. "
+                             "Set PLANNER_AI_BASE_URL and PLANNER_AI_MODEL (or PLANNER_AI_KEY).")
+        if args.json_path:
+            _write(args.json_path, json.dumps(report, indent=2) + "\n")
+        else:
+            print(_ai_text(report, args))
+        return 0
+
+    seed = ai.Model(provider=config["provider"], name="", key=config["key"],
+                    base_url=config["base"], timeout=config["timeout"])
+    if args.models or args.probe:
+        try:
+            report["models"] = ai.list_models(seed)
+        except ai.ModelError as error:
+            report["models_error"] = str(error)
+
+    if args.probe:
+        names = [name for name in config["names"]] or report["models"]
+        for name in names[: max(1, args.probe_limit)]:
+            candidate = ai.Model(provider=seed.provider, name=name, key=seed.key,
+                                 base_url=seed.base_url, timeout=seed.timeout)
+            report["probes"].append(ai.probe(candidate))
+        working = [probe["model"] for probe in report["probes"] if probe["ok"]]
+        report["verdict"] = (f"{working[0]} answers; put it first in PLANNER_AI_MODEL."
+                             if working else "none of the probed models answered: set PLANNER_AI_MODEL to "
+                             "one that does, or run `planner ai --models` to see what the endpoint offers.")
+    else:
+        report["verdict"] = (f"{len(config['names']) or 'auto'} model(s) configured; "
+                             f"{'sections are written one at a time' if ai.sectioned(ai.load()) else 'one request writes all twelve sections'}. "
+                             "Run `planner ai --probe` to see whether they answer.")
+    if args.json_path:
+        _write(args.json_path, json.dumps(report, indent=2) + "\n")
+        print(f"model report written to {args.json_path}")
+    else:
+        print(_ai_text(report, args))
+    return 0 if not args.probe or any(probe["ok"] for probe in report["probes"]) else 1
+
+
+def _ai_text(report: dict, args) -> str:
+    lines = ["configured:"]
+    for key, value in report["configured"].items():
+        lines.append(f"  {key:<10} {value}")
+    if report.get("error"):
+        lines.append(f"  problem    {report['error']}")
+    if report.get("models_error"):
+        lines.append(f"  models     {report['models_error']}")
+    if report["models"]:
+        lines.append("models the endpoint offers:")
+        for name in report["models"][:40]:
+            lines.append(f"  · {name}")
+        if len(report["models"]) > 40:
+            lines.append(f"  … {len(report['models']) - 40} more")
+    for probe in report["probes"]:
+        state = "answers" if probe["ok"] else "fails"
+        detail = probe.get("reply") or probe.get("error") or ""
+        lines.append(f"  {probe['model']:<28} {state:<8} {probe['seconds']}s  {detail[:90]}")
+    lines += ["", f"verdict: {report['verdict']}"]
+    return "\n".join(lines)
+
+
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="planner", description="Turn an app idea into a whole plan.")
     parser.add_argument("--version", action="version", version=f"app planner {VERSION}")
@@ -150,6 +226,13 @@ def main(argv: List[str] | None = None) -> int:
     diff_parser.add_argument("new", help="later plan JSON")
     diff_parser.add_argument("--md", help="write the diff here (default: stdout)")
     diff_parser.add_argument("--json", dest="json_path", help="write the diff data here")
+
+    ai_parser = sub.add_parser("ai", help="what model this machine would use, and whether it answers")
+    ai_parser.add_argument("--models", action="store_true", help="list the models the endpoint advertises")
+    ai_parser.add_argument("--probe", action="store_true",
+                           help="send one real request to each model and report which answer")
+    ai_parser.add_argument("--probe-limit", type=int, default=3, help="how many models to probe (default 3)")
+    ai_parser.add_argument("--json", dest="json_path", help="write the report here")
 
     serve_parser = sub.add_parser("serve", help="serve the planner app (accounts, AI plans, web payments)")
     serve_parser.add_argument("--port", type=int, default=int(__import__("os").environ.get("PORT", 8090)))
@@ -204,6 +287,9 @@ def main(argv: List[str] | None = None) -> int:
             print(("no change" if result["identical"] else f"{moved} area state change(s)")
                   + f" — diff written to {args.md}")
         return 0
+
+    if args.command == "ai":
+        return _command_ai(args)
 
     if args.command == "serve":
         if getattr(args, "playground", False):

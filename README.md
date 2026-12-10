@@ -55,7 +55,9 @@ writes the use cases, scenarios, flows, business model, logic, data, screens, ri
 metrics, inside the engine's frame, and never invents a fact the plan did not establish. Run
 `python3 -m planner serve`, open `:8090`, make an account, and you get three AI plans free and
 unlimited framework drafts. Accounts, saved versions, diffs, a review register and paid plans live in
-the same process — and **payments are web-only**: Stripe Checkout on the web, never inside the
+the same process. A key is optional: point it at a local keyless gateway (FreeLLMAPI, LiteLLM,
+Ollama) with `PLANNER_AI_BASE_URL` and a list of models, and `python3 -m planner ai --probe` tells you
+which of them answer. **Payments are web-only**: Stripe Checkout on the web, never inside the
 installed app and never through a store. Without a model key it still plans; it says the sections are
 a framework draft instead of pretending.
 

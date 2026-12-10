@@ -47,6 +47,36 @@ their evidence requirements, and a rule: use only what the plan established, no 
 competitor names, no prices, no invented dates, no legal conclusions. A section that names a fact the
 plan did not supply is the model's error, and the plan says which sections are model-written.
 
+**Keyless models.** A local gateway — FreeLLMAPI, LiteLLM, Ollama, vLLM — needs no key:
+`PLANNER_AI_BASE_URL=http://127.0.0.1:31415/v1` and a list of model ids. Free endpoints fail in the
+ways free things do, so the planner is built for it:
+
+```console
+$ PLANNER_AI_BASE_URL=http://127.0.0.1:31415/v1 PLANNER_AI_MODEL=kilo,ovh,horde \
+  python3 -m planner ai --models --probe
+configured:
+  provider   openai
+  base_url   http://127.0.0.1:31415/v1
+  key        none
+models the endpoint offers:
+  · kilo-gateway/no-key
+  · ovh-ai/no-key
+  · ai-horde/slow
+  kilo-gateway/no-key   answers  1.4s  {"ok": true}
+  ovh-ai/no-key         answers  0.9s  {"ok": true}
+  ai-horde/slow         fails    30.0s  model endpoint returned 504
+verdict: kilo-gateway/no-key answers; put it first in PLANNER_AI_MODEL.
+```
+
+Three things make a weak model usable. **A list, not a model:** each is tried in turn and the one that
+answered is promoted to the front for the rest of the process, so a 500 from the first is a slow
+request, not a dead plan. **`PLANNER_AI_MODEL=auto`** takes the endpoint's own model list and tries
+the first few (`PLANNER_AI_ATTEMPTS`, default 4). **Twelve calls, not one:** a small model cannot
+emit a 7 000-token JSON object, but it can write the risks section. So each of the twelve is its own
+call, and a section that fails stays the framework's own wording — marked per tab in the UI, and
+counted in the version header ("9 of 12 sections written by …"). `PLANNER_AI_SECTIONED=0` forces one
+call for a strong model.
+
 **When the model is absent or fails.** The page still produces a plan: the twelve sections are
 rendered from the framework itself — every area's requirement, evidence, gate, owner and risk, in the
 order a person would read them. It is labelled `framework draft`, never presented as model output,

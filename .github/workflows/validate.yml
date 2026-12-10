@@ -58,6 +58,11 @@ jobs:
         run: python3 -m planner.extract
       - name: Engine, renderer, review, diff, CLI and web API
         run: python3 -m unittest discover -s planner/tests -t . -v
+      - name: The operator can see what model this machine has
+        run: |
+          python3 -m planner ai
+          python3 -m planner ai --json /tmp/ai.json
+          python3 -c "import json; print(json.load(open('/tmp/ai.json'))['verdict'])"
       - name: The whole loop runs headless
         run: |
           python3 -m planner plan "a marketplace where farmers sell produce to restaurants" --json /tmp/plan.json --quiet

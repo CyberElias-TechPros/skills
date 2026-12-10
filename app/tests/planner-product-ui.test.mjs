@@ -38,6 +38,16 @@ print(json.dumps({"version": {"id": "v1", "number": 1, "created_at": "2026-12-10
   "plan": plan, "composed": composed["sections"], "meta": composed["meta"],
   "questions": p.questions, "areas": p.areas}))`);
 
+const mixed = {
+  ...versionPayload,
+  version: { ...versionPayload.version, id: "mixed", number: 2 },
+  meta: { ...versionPayload.meta, source: "mixed", model: "kilo-gateway/llama", degraded: false,
+          written: ["summary", "use_cases", "scenarios"],
+          sections: Object.fromEntries(Object.keys(versionPayload.composed).map((key) =>
+            [key, ["summary", "use_cases", "scenarios"].includes(key) ? "model" : "framework"])),
+          warnings: ["risks: every configured model failed — kilo-gateway/llama: timeout"] },
+};
+
 const calls = [];
 let jobPolls = 0;
 const project = { id: "0123456789abcdefabcd", idea: "a mobile app that helps new runners train without injury",
@@ -55,9 +65,12 @@ const routes = [
     : json({ projects: calls.some((call) => call.method === "POST" && call.path === "/api/projects") ? [project] : [] })],
   [/\/api\/projects\/[^/]+\?action=generate$/, () => json({ job: { id: "job1" }, model_requested: false, reason: "" })],
   [/\/api\/jobs\/job1$/, () => { jobPolls += 1; return json({ job: { id: "job1", status: "done", stage: "finished", version_id: "v1" } }); }],
-  [/\/api\/projects\/[^/]+$/, () => json({ project, versions: [{ id: "v1", number: 1, created_at: "2026-12-10T10:00:00+00:00", meta: "{}" }], latest: null })],
+  [/\/api\/projects\/[^/]+$/, () => json({ project, versions: [
+      { id: "v1", number: 1, created_at: "2026-12-10T10:00:00+00:00", meta: "{}" },
+      { id: "mixed", number: 2, created_at: "2026-12-10T11:00:00+00:00", meta: "{}" }], latest: null })],
   [/\/api\/versions\/v1\/markdown$/, () => json({ markdown: "# Plan\n\nbody" })],
   [/\/api\/versions\/v1$/, () => json(versionPayload)],
+  [/\/api\/versions\/mixed$/, () => json(mixed)],
 ];
 
 const dom = new JSDOM(readFileSync(resolve(web, "index.html"), "utf-8"), {
@@ -112,6 +125,22 @@ window.document.querySelector('.snav button[data-section="framework"]').click();
 check("framework map lists areas", window.document.querySelectorAll("#section-body table").length >= 5);
 window.document.querySelector('.snav button[data-section="gates"]').click();
 check("gates tab shows the eight gates", (window.document.querySelector("#section-body").textContent.match(/G[0-7] ·/g) || []).length >= 4);
+
+// A partly written plan says which sections the model wrote and which it did not.
+const mixedButton = window.document.querySelector('.versions button[data-id="mixed"]');
+check("the sidebar lists both versions", Boolean(mixedButton));
+mixedButton.click();
+await tick(200);
+const mixedText = window.document.body.textContent;
+check("a partly written plan says so", mixedText.includes("Partly written: 3 of 12 sections"), mixedText.slice(0, 200));
+check("the banner carries the model's failure", mixedText.includes("every configured model failed"));
+check("sections the model did not write are marked", window.document.querySelectorAll(".snav button.draft").length === 9);
+window.document.querySelector('.snav button[data-section="risks"]').click();
+check("a draft section says whose wording it is",
+  window.document.querySelector("#section-body").textContent.includes("The model did not write this section"));
+window.document.querySelector('.snav button[data-section="use_cases"]').click();
+check("a model-written section does not carry the note",
+  !window.document.querySelector("#section-body").textContent.includes("The model did not write this section"));
 
 // The pricing page must be explicit that payments are a web thing.
 window.location.hash = "#/pricing";

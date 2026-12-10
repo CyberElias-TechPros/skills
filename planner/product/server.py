@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from planner import VERSION
-from planner.ai import Model, ModelError
+from planner.ai import Model, ModelError, load
 from planner.compose import SECTIONS, compose, render_document
 from planner.diff import diff, render_diff
 from planner.engine import Planner
@@ -57,7 +57,7 @@ class HttpError(Exception):
 class App:
     def __init__(self, store: Store, model: Optional[Model] = None):
         self.store = store
-        self.model = model if model is not None else Model.from_env()
+        self.model = model if model is not None else load()
         self.planner = Planner()
         self.limiter = auth.RateLimiter()
 
@@ -71,8 +71,19 @@ class App:
                 "subscription": {"status": user.get("subscription_status") or "",
                                  "current_period_end": user.get("current_period_end") or ""}}
 
+    def model_config(self) -> dict:
+        """What a client may know. Not the endpoint URL, not the key, never either."""
+        described = self.model.describe()
+        auto = bool(described.get("auto"))
+        names = described.get("models") or ([] if auto else
+                                            ([described["model"]] if described.get("model") else []))
+        return {"available": described["available"], "provider": described["provider"],
+                "model": described["model"], "models": names, "auto": auto,
+                "sectioned": bool(described.get("sectioned")),
+                "multi": len(names) > 1 or bool(described.get("auto"))}
+
     def config(self) -> dict:
-        return {"version": VERSION, "model": self.model.describe(), "billing": billing.config(),
+        return {"version": VERSION, "model": self.model_config(), "billing": billing.config(),
                 "plans": billing.public_plans(), "sections": SECTIONS,
                 "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS}}
 
@@ -292,7 +303,7 @@ class App:
                 meta.setdefault("degraded", True)
             stage("saving", "storing version")
             version = self.store.add_version(project["id"], plan, composed["sections"], meta, answers)
-            if meta.get("source") == "model":
+            if meta.get("source") in ("model", "mixed"):
                 user = self.store.user(user_id)
                 if user:
                     auth.spend_credit(self.store, user)
@@ -506,7 +517,9 @@ class Handler(BaseHTTPRequestHandler):
         except billing.BillingError as error:
             self._json(400, {"error": str(error)})
         except ModelError as error:
-            self._json(502, {"error": f"the model could not answer: {error}".replace(str(self.app.model.key), "[redacted]")})
+            key = str(getattr(self.app.model, "key", "") or "")
+            message = f"the model could not answer: {error}"
+            self._json(502, {"error": message.replace(key, "[redacted]") if key else message})
         except Exception:  # noqa: BLE001
             traceback.print_exc()
             self._json(500, {"error": "something broke on the server; the log has the detail"})

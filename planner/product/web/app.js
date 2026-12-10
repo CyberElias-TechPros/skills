@@ -375,13 +375,23 @@
     if (!state.data) return;
     const { version, composed, meta, plan } = state.data;
     const warnings = (meta.warnings || []).filter(Boolean);
-    const banner = meta.degraded
-      ? `<div class="banner">${meta.source === "model" ? "Composed with warnings." : "This is a framework draft, not AI prose."}
+    const written = (meta.written || []).length;
+    const provenance = meta.sections || {};
+    const composed_by_model = meta.source === "model" || meta.source === "mixed";
+    const headline = meta.source === "mixed"
+      ? `Partly written: ${written} of ${Object.keys(provenance).length || 12} sections came from ${esc(meta.model || "a model")}. The rest is the framework's own wording.`
+      : meta.source === "model"
+        ? "Written by the model, inside the framework's plan."
+        : "This is a framework draft, not AI prose.";
+    const banner = (meta.degraded || meta.source === "mixed" || (composed_by_model && warnings.length))
+      ? `<div class="banner">${headline}
            ${meta.reason ? esc(meta.reason) : ""} ${warnings.length ? `<details style="margin-top:6px"><summary>${warnings.length} note${warnings.length > 1 ? "s" : ""}</summary>${list(warnings)}</details>` : ""}</div>`
       : "";
     const source = meta.source === "model"
       ? `written by ${esc(meta.model)}`
-      : "framework draft";
+      : meta.source === "mixed"
+        ? `${written}/${Object.keys(provenance).length || 12} sections written by ${esc(meta.model || "the model")}`
+        : "framework draft";
     root.innerHTML = chrome(`
       <div class="app">
         <aside class="side">
@@ -406,8 +416,8 @@
             </div>
           </div>
           ${banner}
-          <div class="snav">${sectionNav()}</div>
-          <div id="section-body">${renderSection()}</div>
+          <div class="snav">${sectionNav(provenance)}</div>
+          <div id="section-body">${sectionNote(provenance)}${renderSection()}</div>
         </main>
       </div>`);
   }
@@ -417,9 +427,20 @@
     ["system", "System"], ["risks", "Risks"], ["delivery", "Delivery"], ["metrics", "Metrics"],
     ["framework", "Framework map"], ["gates", "Gates & review"], ["export", "Export"]];
 
-  function sectionNav() {
-    return SECTION_LABELS.map(([key, label]) =>
-      `<button data-action="section" data-section="${key}" aria-current="${state.section === key}">${label}</button>`).join("");
+  function sectionNav(provenance = {}) {
+    return SECTION_LABELS.map(([key, label]) => {
+      // A section the model did not write is marked, quietly: the tab still opens it.
+      const draft = provenance[key] === "framework" && Object.values(provenance).includes("model");
+      return `<button data-action="section" data-section="${key}" aria-current="${state.section === key}"
+               class="${draft ? "draft" : ""}" title="${draft ? "Written by the framework, not the model" : ""}">${label}${draft ? '<sup title="framework draft">·</sup>' : ""}</button>`;
+    }).join("");
+  }
+
+  function sectionNote(provenance = {}) {
+    if (state.section === "framework" || state.section === "gates" || state.section === "export") return "";
+    if (provenance[state.section] !== "framework") return "";
+    if (!Object.values(provenance).includes("model")) return "";
+    return `<p class="form-note" style="margin:0 0 12px">The model did not write this section — this is the framework's own wording, from the areas, evidence and gates in the plan.</p>`;
   }
 
   // ── section renderers ──────────────────────────────────────
@@ -766,7 +787,8 @@
       state.section = node.dataset.section;
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
-      document.getElementById("section-body").innerHTML = renderSection();
+      document.getElementById("section-body").innerHTML =
+        sectionNote(state.data?.meta?.sections || {}) + renderSection();
     },
     area: (node) => showArea(node.dataset.area),
     "download-md": async () => {

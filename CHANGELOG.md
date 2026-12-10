@@ -18,6 +18,17 @@ The engine was a thing you ran. This is a thing you sign into.
   delivery, metrics, summary) *inside* the deterministic plan, under a grounding prompt that forbids
   market sizes, competitor names, prices, invented dates and legal conclusions. Framework drafts stay
   available with no key at all, are labelled as such, and say why; a failed call spends no credit.
+- **Keyless model chains** — a local gateway (FreeLLMAPI, LiteLLM, Ollama, vLLM) needs no key at all:
+  `PLANNER_AI_BASE_URL` plus a comma-separated `PLANNER_AI_MODEL`, or `auto` to take the endpoint's
+  own list. Each model is tried in turn; the one that answers is promoted for the rest of the process;
+  a broken one costs a request, not the plan.
+- **Section-by-section composition** — on a chain, the twelve sections are twelve calls, because a
+  free model can write one section and cannot emit a 7 000-token object. Failures are per section: the
+  framework's wording stays, the tab is marked, and the header counts what the model wrote
+  (`meta.source` is now `model`, `mixed` or `framework`; `meta.sections` carries the provenance of
+  each one).
+- **`planner ai`** — what this machine would use, the models the endpoint offers, and `--probe` to see
+  which actually answer, with timings and the verdict. Exits 1 when nothing answers.
 - **`compose_plan` MCP tool** — the same twelve sections over MCP, from the server's own
   `PLANNER_AI_*`, falling back to a labelled framework draft.
 - **Accounts and entitlements** — pbkdf2 passwords, hashed session tokens in `HttpOnly; SameSite=Lax`
@@ -28,10 +39,11 @@ The engine was a thing you ran. This is a thing you sign into.
 - **A real page** — no build step: landing, sign-in, projects, composer with 12 optional questions, a
   progress-polled generation, fifteen tabs per version (twelve sections plus framework map, gates and
   export), review-register download, diff download, pricing, upgrade.
-- **55 new tests** — 27 HTTP-level product tests (`planner/tests/test_product.py`) covering auth,
+- **Tests** — 27 HTTP-level product tests (`planner/tests/test_product.py`) covering auth,
   access control, the job queue, versions, review, a fake model including malformed output, credits
-  and signed/unsigned webhooks; and 26 jsdom checks (`app/tests/planner-product-ui.test.mjs`) that
-  render every tab from real engine payloads.
+  and signed/unsigned webhooks; 17 for model access (`planner/tests/test_ai.py`) against a real
+  OpenAI-shaped server that fails, lies and comes back empty; and 33 jsdom checks
+  (`app/tests/planner-product-ui.test.mjs`) that render every tab from real engine payloads.
 
 ### Changed
 

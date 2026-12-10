@@ -44261,7 +44261,7 @@
       ".mjs": 4,
       ".py": 2
     },
-    "loc": 6025,
+    "loc": 6054,
     "hits": [
       {
         "rule": "eval",
@@ -44288,7 +44288,7 @@
         "severity": "medium",
         "surface": "code",
         "file": "tests/planner-product-ui.test.mjs",
-        "line": 78,
+        "line": 91,
         "match": "eval(",
         "note": "eval/exec of a string",
         "line_text": "window.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
@@ -44316,12 +44316,12 @@
   },
   "planner": {
     "files": {
-      ".py": 22,
+      ".py": 23,
       ".md": 1,
       ".json": 2,
       ".js": 3
     },
-    "loc": 8607,
+    "loc": 9404,
     "hits": [],
     "code_by_severity": {},
     "doc_by_severity": {},

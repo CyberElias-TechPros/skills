@@ -139,6 +139,8 @@ label { display: block; font-family: var(--mono); font-size: 10.5px; letter-spac
 .snav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 20px; scrollbar-width: thin; }
 .snav button { border: 0; background: transparent; font-size: 13px; color: var(--ink-soft); padding: 7px 11px; border-radius: 8px; white-space: nowrap; }
 .snav button[aria-current="true"] { background: var(--ink); color: var(--paper); }
+.snav button.draft { color: var(--ink-faint); font-style: italic; }
+.snav button.draft sup { color: var(--accent); font-style: normal; }
 
 /* sections */
 .section { margin-bottom: 34px; }
