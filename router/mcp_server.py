@@ -76,6 +76,32 @@ TOOLS: List[Dict[str, Any]] = [
         },
     },
     {
+        "name": "review_plan",
+        "description": ("Review a saved plan against evidence, using the framework's E/D/O/X rubric: "
+                        "which gates open, which are blocked and why. Enforces linkable evidence, dated "
+                        "unknowns, no self-signing after G2, and expiring waivers."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "plan": {"type": "object", "description": "A plan object as returned by plan_app (format=json)."},
+                "register": {"type": "object", "description": "Evidence register: {items: {'G0/Problem': {...}}, gates, waivers}."},
+                "today": {"type": "string", "description": "Review as of this date (YYYY-MM-DD)."},
+                "format": {"type": "string", "enum": ["summary", "markdown", "json"], "default": "summary"},
+            },
+            "required": ["plan"],
+        },
+    },
+    {
+        "name": "diff_plans",
+        "description": "Exactly what changed between two plans: tiers, scope in and out, questions resolved, ownership.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"old": {"type": "object"}, "new": {"type": "object"},
+                           "format": {"type": "string", "enum": ["markdown", "json"], "default": "markdown"}},
+            "required": ["old", "new"],
+        },
+    },
+    {
         "name": "catalogue_status",
         "description": "How fresh and how complete the catalogue is: row counts, verification date, gaps in the data.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -115,6 +141,10 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return _content(json.dumps(result.as_dict(), indent=2))
     if name == "plan_app":
         return _plan_app(args)
+    if name == "review_plan":
+        return _review_plan(args)
+    if name == "diff_plans":
+        return _diff_plans(args)
     if name == "catalogue_status":
         return _content(json.dumps({"rows": len(cat.rows),
                                     "unique": len({r.slug for r in cat.rows}),
@@ -164,6 +194,32 @@ def _plan_app(args: Dict[str, Any]) -> Dict[str, Any]:
                  "full document."),
     }
     return _content(json.dumps(digest, indent=2))
+
+
+def _review_plan(args: Dict[str, Any]) -> Dict[str, Any]:
+    from planner.review import render_review, review
+
+    plan = args.get("plan")
+    if not isinstance(plan, dict) or "gates" not in plan:
+        return {"content": [{"type": "text", "text": "plan must be a plan object with gates"}], "isError": True}
+    result = review(plan, args.get("register") or {}, today=args.get("today"))
+    if args.get("format", "summary") == "markdown":
+        return _content(render_review(result))
+    return _content(json.dumps(result if args.get("format") == "json" else {
+        "summary": result["summary"], "blockers": result["blockers"][:12], "notes": result["notes"]}, indent=2))
+
+
+def _diff_plans(args: Dict[str, Any]) -> Dict[str, Any]:
+    from planner.diff import diff, render_diff
+    from planner.engine import Planner
+
+    old, new = args.get("old"), args.get("new")
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return {"content": [{"type": "text", "text": "old and new must be plan objects"}], "isError": True}
+    result = diff(old, new)
+    if args.get("format", "markdown") == "json":
+        return _content(json.dumps(result, indent=2))
+    return _content(render_diff(result, Planner().areas))
 
 
 def handle(request: Dict[str, Any]) -> Dict[str, Any] | None:

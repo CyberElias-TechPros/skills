@@ -4,6 +4,26 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the plan becomes a living artefact
+
+A generated plan is a document; a reviewed plan is a decision record. This release adds the loop.
+
+### Added
+
+- **`planner review`** (`planner/review.py`) — reviews a saved plan against an evidence register using
+  the rubric in `GATES.md`: every item is E / D / O / X, a gate opens when nothing is X and no O item
+  is critical. Enforces linkable evidence (an artefact with no date is X), dated unknowns, no
+  self-signing after G2, expiring waivers (an expired one *fails* the gate), and stale evidence
+  (older than 180 days) as a dated condition. `--template` writes the empty register to fill in;
+  `--today` makes a review reproducible.
+- **`planner diff`** (`planner/diff.py`) — exactly what changed between two saved plans: tiers with
+  their reasons, areas in and out of scope, questions resolved or opened, ownership shifts, gate
+  evidence added or removed. Two identical plans say "nothing changed", which is the point of a
+  deterministic planner.
+- **MCP tools** `review_plan` and `diff_plans` — an agent can hold a plan to its own evidence.
+- **21 tests** — 14 for the review rubric, 7 for the diff; and the CI planner job now runs the whole
+  loop headless (plan → register → review → diff).
+
 ## 1.2.0 — 2026-12-10
 
 The knowledge base becomes a tool: describe an app, get the plan it implies.

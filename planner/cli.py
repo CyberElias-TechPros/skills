@@ -13,8 +13,10 @@ import sys
 from typing import Dict, List
 
 from planner import VERSION
+from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.render import render, summary
+from planner.review import register_template, render_review, review
 
 
 def _load_answers(planner: Planner, path: str | None, pairs: List[str]) -> Dict[str, str]:
@@ -47,6 +49,19 @@ def _validate(planner: Planner, answers: Dict[str, str]) -> None:
             problems.append(f"{key}={value!r} is not an option; choose one of {', '.join(allowed)}")
     if problems:
         raise SystemExit("\n".join(problems))
+
+
+def _read_json(path: str) -> dict:
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise SystemExit(f"{path}: expected a JSON object")
+    return data
+
+
+def _write(path: str, text: str) -> None:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
 
 
 def _command_questions(planner: Planner, idea: str) -> int:
@@ -121,6 +136,21 @@ def main(argv: List[str] | None = None) -> int:
     explain.add_argument("idea")
     explain.add_argument("--answers")
     explain.add_argument("--set", action="append", metavar="Q=V")
+    review_parser = sub.add_parser("review", help="review a saved plan against evidence")
+    review_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
+    review_parser.add_argument("--register", help="evidence register JSON")
+    review_parser.add_argument("--template", action="store_true",
+                               help="print an empty register for this plan and exit")
+    review_parser.add_argument("--today", help="review as of this date (YYYY-MM-DD), for reproducibility")
+    review_parser.add_argument("--md", help="write the review here (default: stdout)")
+    review_parser.add_argument("--json", dest="json_path", help="write the review data here")
+
+    diff_parser = sub.add_parser("diff", help="what changed between two saved plans")
+    diff_parser.add_argument("old", help="earlier plan JSON")
+    diff_parser.add_argument("new", help="later plan JSON")
+    diff_parser.add_argument("--md", help="write the diff here (default: stdout)")
+    diff_parser.add_argument("--json", dest="json_path", help="write the diff data here")
+
     serve_parser = sub.add_parser("serve", help="serve the browser UI")
     serve_parser.add_argument("--port", type=int, default=8090)
     serve_parser.add_argument("--host", default="0.0.0.0")
@@ -135,6 +165,43 @@ def main(argv: List[str] | None = None) -> int:
         return _command_classify(planner, args.idea)
     if args.command == "explain":
         return _command_explain(planner, args.idea, answers, args.area)
+    if args.command == "review":
+        plan_data = _read_json(args.plan)
+        if args.template:
+            sys.stdout.write(json.dumps(register_template(plan_data), indent=2) + "\n")
+            return 0
+        register = _read_json(args.register) if args.register else {}
+        result = review(plan_data, register, today=args.today)
+        document = render_review(result)
+        if args.md:
+            _write(args.md, document + "\n")
+        else:
+            sys.stdout.write(document + "\n")
+        if args.json_path:
+            _write(args.json_path, json.dumps(result, indent=2) + "\n")
+        if args.md:
+            s = result["summary"]
+            print(f"{s['pass']} open · {s['conditions']} with conditions · {s['blocked']} blocked · "
+                  f"{s['failed']} failed — first gate not open: {s['first_gate_not_open'] or 'none'}")
+            print(f"review written to {args.md}")
+        return 0
+
+    if args.command == "diff":
+        old, new = _read_json(args.old), _read_json(args.new)
+        result = diff(old, new, old_label=args.old, new_label=args.new)
+        document = render_diff(result, planner.areas)
+        if args.md:
+            _write(args.md, document + "\n")
+        else:
+            sys.stdout.write(document + "\n")
+        if args.json_path:
+            _write(args.json_path, json.dumps(result, indent=2) + "\n")
+        if args.md:
+            moved = len(result["scope"]["all_moves"])
+            print(("no change" if result["identical"] else f"{moved} area state change(s)")
+                  + f" — diff written to {args.md}")
+        return 0
+
     if args.command == "serve":
         from planner.web.server import serve
         serve(args.port, args.host)

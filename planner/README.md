@@ -98,6 +98,55 @@ $ python3 -m planner questions "a mobile game for children"
 Answers are validated: an unknown question id or a value that is not an option is an error, not a
 silent default. The API, the CLI and the MCP tool all reject them the same way.
 
+## The plan is the beginning, not the deliverable
+
+A plan that is generated once and framed is a document nobody opens twice. So the plan is a file you
+keep, review and re-generate:
+
+```console
+$ python3 -m planner plan "a marketplace where farmers sell produce" --json plan.json
+$ python3 -m planner review plan.json --template > register.json     # every item this plan is judged on
+$ $EDITOR register.json                                             # what is true, with artefacts and dates
+$ python3 -m planner review plan.json --register register.json --md review.md
+0 open · 1 with conditions · 7 blocked · 0 failed — first gate not open: G1
+$ python3 -m planner plan "…" --json next.json --set scale=millions
+$ python3 -m planner diff plan.json next.json
+```
+
+**Review** applies the rubric in `app-planning/GATES.md` instead of a score: each required item is
+**E** evidenced, **D** decided but not verified, **O** open with an owner and a date, or **X** absent.
+A gate opens when nothing is X and no O item is on the critical path. Four rules from that document
+are enforced literally, because they are the ones a meeting erodes first:
+
+| Rule | What the reviewer does |
+|---|---|
+| Evidence must be linkable | an artefact with no date is X, not E; an evidence date in the future is refused |
+| Unknown is allowed, undated unknown is not | an O item without an owner *and* a date is X |
+| Self-signing only at G0–G2 | G3 onward cannot pass without a reviewer who did not build it |
+| Conditions expire | an expired waiver fails the gate and says so first |
+
+Evidence older than 180 days still counts, but opens the gate *with a condition* to re-confirm — the
+framework's own rule that a passed gate is not a permanent state.
+
+```json
+{
+  "items": {
+    "G0/Problem": {"state": "E", "artefact": "Interview themes, 12 interviews", "url": "https://…",
+                   "date": "2026-12-08", "owner": "PM", "critical": false}
+  },
+  "gates": {"G3": {"reviewer": "Ada (did not build it)", "reviewed_on": "2026-12-09"}},
+  "waivers": [{"gate": "G3", "item": "Privacy", "gap": "no DPIA yet", "why": "pilot, no production data",
+               "control": "read-only sandbox", "owner": "DPO", "closes": "2027-01-15"}]
+}
+```
+
+**Diff** compares two saved plans exactly — plans are deterministic, so a tier that moved is a
+decision that changed, not a model's mood. It reports tiers with their reasons, areas that entered or
+left scope, questions resolved or opened, ownership shifts, and gate evidence added or dropped.
+
+Both are also MCP tools (`review_plan`, `diff_plans`), so an agent can hold a plan to its own evidence
+mid-task.
+
 ## Browser UI
 
 ```console
@@ -137,11 +186,14 @@ route fails CI without a headless browser.
 ## Tests
 
 ```console
-$ python3 -m unittest planner.tests.test_planner planner.tests.test_web
+$ python3 -m unittest discover -s planner/tests -t .
 $ python3 -m unittest router.tests.test_router        # includes the plan_app MCP tool
 ```
 
-The planner suite checks the inputs as hard as the output: every rule points at a real area, question
+The suite covers four things: the **engine** (classification, tiers, applicability, gates, roles),
+**review** (every E/D/O/X rule and every expiry), **diff** (scope, tiers, questions, ownership), and
+the **surface** (CLI, HTTP API, MCP tool, rendered document). It checks the inputs as hard as the
+output: every rule points at a real area, question
 and source; every synonym points at a real archetype; every area lands in exactly one state; every
 required area has a reason; gates never mention out-of-scope areas; tiers stay in range; unknown
 answers are rejected; the same idea plans identically twice; the rendered document contains no

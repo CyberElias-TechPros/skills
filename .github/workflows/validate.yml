@@ -56,10 +56,15 @@ jobs:
           python-version: "3.12"
       - name: Source documents still parse
         run: python3 -m planner.extract
-      - name: Engine, renderer, CLI and web API
-        run: python3 -m unittest planner.tests.test_planner planner.tests.test_web -v
-      - name: A plan can be written without a display
-        run: python3 -m planner plan "a marketplace where farmers sell produce to restaurants" --json /tmp/plan.json --quiet
+      - name: Engine, renderer, review, diff, CLI and web API
+        run: python3 -m unittest discover -s planner/tests -t . -v
+      - name: The whole loop runs headless
+        run: |
+          python3 -m planner plan "a marketplace where farmers sell produce to restaurants" --json /tmp/plan.json --quiet
+          python3 -m planner review /tmp/plan.json --template > /tmp/register.json
+          python3 -m planner review /tmp/plan.json --register /tmp/register.json --md /tmp/review.md
+          python3 -m planner diff /tmp/plan.json /tmp/plan.json --md /tmp/diff.md
+          grep -q "Gate review" /tmp/review.md && grep -q "Nothing changed" /tmp/diff.md
 
   app:
     name: offline app bundle and JS tests
