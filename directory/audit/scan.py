@@ -103,14 +103,23 @@ def scan_repo(root):
             "doc_by_severity": dict(Counter(h["severity"] for h in doc)),
             "by_rule": dict(Counter(h["rule"] for h in hits))}
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+
 if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    fail_on_high = "--fail-on-high-code" in sys.argv
     try:
-        out = json.load(open("scan-result.json"))
+        out = json.load(open(os.path.join(HERE, "scan-result.json")))
     except Exception:
         out = {}
-    for root in sys.argv[1:]:
+    failed = False
+    for root in args:
         name = os.path.basename(os.path.abspath(root))
         out[name] = scan_repo(root)
         r = out[name]
         print(f"{name:45} loc={r['loc']:7} code={r['code_by_severity']} doc={r['doc_by_severity']}")
-    json.dump(out, open("scan-result.json","w"), indent=2)
+        if r["code_by_severity"].get("high"):
+            failed = True
+    json.dump(out, open(os.path.join(HERE, "scan-result.json"), "w"), indent=2)
+    if fail_on_high and failed:
+        sys.exit(1)

@@ -55,7 +55,7 @@ Every pack holds twenty slots. Where a pack lists one repository twice — or wh
 | Archived | 8 |
 | Rows that are packaged agent skills | 31 |
 
-**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — `SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned and statically scanned (7.1M lines, 18 rules, plus `ruff --select S`). What came out: one substantive finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed, and no dependency advisory check was possible offline.
+**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — `SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned and statically scanned (7.1M lines, 18 rules, plus `ruff --select S` and `eslint-plugin-security` over 1,758 JavaScript files). What came out: one substantive finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed, and no dependency advisory check was possible offline.
 
 Stars, licences, last-push dates and archived flags are **API reads on 2026-12-10**, not estimates. They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this more than a quarter after that date, re-run it before you rely on a number.
 
@@ -74,7 +74,8 @@ Stars, licences, last-push dates and archived flags are **API reads on 2026-12-1
 | [`registry.csv`](registry.csv) | The fourteen-field schema from the brief, plus a `skill_files` evidence column |
 | [`verification.csv`](verification.csv) | The raw API facts behind every row, with the date |
 | [`skillscan.json`](skillscan.json) | `SKILL.md` file counts per agent-skill repository, read from the git tree |
-| [`audit/`](audit/README.md) | Hygiene for all 267 repositories, a static scan of 27 agent-skill repositories, and the findings |
+| [`audit/`](audit/README.md) | Hygiene for all 267 repositories; a static scan, `ruff` and `eslint` over 27 agent-skill repositories; the findings |
+| [`tests/`](tests/test_integrity.py) | 17 offline tests: pack sizes, verification, schema, links, audit coverage. Runs in CI |
 | [`PLATFORM.md`](PLATFORM.md) | What it would take to turn this into a live intelligence platform |
 | [`catalogue.py`](catalogue.py) · [`verify.py`](verify.py) · [`build.py`](build.py) | The directory is generated, not typed — reproduce it with these |
 

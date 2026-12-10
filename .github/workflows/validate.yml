@@ -1,0 +1,26 @@
+name: validate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    name: generated artifacts are consistent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline integrity tests
+        working-directory: directory
+        run: python3 -m unittest discover -s tests -v
+      - name: Generators compile
+        run: python3 -m py_compile directory/*.py directory/audit/*.py
+      - name: No high-severity pattern in this repository's own code
+        run: python3 directory/audit/scan.py directory --fail-on-high-code

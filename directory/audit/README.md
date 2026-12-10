@@ -6,8 +6,9 @@ repository you intend to install.
 | Pass | Scope | Method | Output |
 |---|---|---|---|
 | Repository hygiene | all 267 repositories | GitHub contents API: `SECURITY.md`, dependabot config, CI workflow count, lockfile | [`hygiene.csv`](hygiene.csv) |
-| Static risk scan | 25 agent-skill repositories, 6.97M lines | pattern rules over `.sh/.py/.js/.ts/.yml/.json/.md`, offline | [`scan-result.json`](scan-result.json), [`results.csv`](results.csv) |
-| Lint and security lint | the same 25, Python only | `ruff check --select S` (flake8-bandit rules) and `--select E,F,W` | [`ruff.json`](ruff.json) |
+| Static risk scan | 27 agent-skill repositories, 7.1M lines | 18 pattern rules over `.sh/.py/.js/.ts/.yml/.json/.md`, offline | [`scan-result.json`](scan-result.json), [`results.csv`](results.csv) |
+| Python lint | the same 27, Python only | `ruff check --select S` (flake8-bandit rules) and `--select E,F,W` | [`ruff.json`](ruff.json) |
+| JavaScript lint | the same 27, 1,758 files | `eslint` 9 with `eslint-plugin-security` (flat config) | [`eslint.json`](eslint.json) |
 
 The method follows [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) as far as an
 offline, single-agent run allows: reconnaissance, source-first evidence, and a finding only where a principal, a resource
@@ -20,8 +21,9 @@ dependencies — which matches what the review found.
 ```bash
 python3 audit/hygiene.py                       # 267 repos, ~40 s, needs gh auth
 git clone --depth 1 https://github.com/<owner>/<repo> /tmp/skillsrc/<owner>__<repo>
-python3 audit/scan.py /tmp/skillsrc/*          # writes scan-result.json
-ruff check <checkout> --select S --statistics  # writes nothing; save the counts to ruff.json
+python3 audit/scan.py /tmp/skillsrc/*          # merges into scan-result.json
+ruff check <checkout> --select S --statistics  # counts saved to ruff.json
+npx eslint --config eslint.config.mjs --format json <checkout>   # counts saved to eslint.json
 python3 audit/report.py                        # writes results.csv
 ```
 
@@ -44,14 +46,18 @@ That classification is mechanical and written down so a reader can disagree with
 score. It is also why the headline number (12 code-level highs across 25 repositories) is small: most of what a naive
 grep finds in this corpus is security tooling doing its job.
 
+`scan.py` also takes `--fail-on-high-code`, which exits non-zero when the *code* surface has a high-severity hit. That is
+what the CI workflow runs against this repository, so a documentation example that says `curl … | sh` does not fail the
+build, but a script that does it will.
+
 ## What this audit does **not** do
 
 - **No execution.** Nothing was installed or run. A finding here is a lead from source, not a reproduction.
 - **No dependency advisories.** No OSV or `npm audit` pass: that needs network access to advisory services this
   environment does not have. Lockfile presence is recorded; whether those locks are clean is not.
-- **No JavaScript or TypeScript security lint.** The `S` rules cover Python. Twenty of these repositories are mostly
-  JavaScript; their JS was pattern-scanned only.
+- **No TypeScript security lint.** The JavaScript pass parses `.js/.mjs/.cjs` with espree; 66 `.ts` files fail to
+  parse and are counted as parse errors, not as findings. Their JS was also pattern-scanned.
 - **No judgement about intent.** A skill that installs a cron entry is doing what it says. The question the audit
   answers is "what does this touch", not "should it".
-- **No coverage of the other 242 repositories**, beyond the four hygiene facts. Scanning 6.97M lines took 100 seconds;
+- **No coverage of the other 240 repositories**, beyond the four hygiene facts. Scanning 7.1M lines took 100 seconds;
   scanning kubernetes or tensorflow with the same rules would add noise, not signal.

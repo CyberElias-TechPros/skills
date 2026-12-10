@@ -43993,5 +43993,212 @@
       "shell-true": 5,
       "cloud-credentials": 2
     }
+  },
+  "directory": {
+    "files": {
+      ".py": 6,
+      ".json": 4,
+      ".md": 21
+    },
+    "loc": 3732,
+    "hits": [
+      {
+        "rule": "shell-true",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/README.md",
+        "line": 31,
+        "match": "shell=True",
+        "note": "subprocess with shell=True",
+        "line_text": "credential paths, keychain access, persistence hooks, TLS verification off, `.env` reads, token reads, `shell=True`,"
+      },
+      {
+        "rule": "sudo",
+        "severity": "low",
+        "surface": "doc",
+        "file": "audit/README.md",
+        "line": 32,
+        "match": "sudo",
+        "note": "requires sudo",
+        "line_text": "`os.system`, `eval`/`exec`, world-writable `chmod`, `sudo`, history or hook bypass, child processes, outbound POSTs."
+      },
+      {
+        "rule": "shell-pipe-exec",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 34,
+        "match": "curl * | sh",
+        "note": "downloads and pipes straight into a shell",
+        "line_text": "\"Bash(curl * | sh)\","
+      },
+      {
+        "rule": "shell-pipe-exec",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 64,
+        "match": "curl \u2026 \\| sh",
+        "note": "downloads and pipes straight into a shell",
+        "line_text": "| pipe a download into a shell | 52 | `curl \u2026 \\| sh` as the standard install path |"
+      },
+      {
+        "rule": "ssh-key-access",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 35,
+        "match": "id_rsa",
+        "note": "touches SSH private keys",
+        "line_text": "\"Read(//**/id_rsa*)\","
+      },
+      {
+        "rule": "ssh-key-access",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 44,
+        "match": "id_rsa",
+        "note": "touches SSH private keys",
+        "line_text": "`**/id_rsa*`."
+      },
+      {
+        "rule": "ssh-key-access",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 53,
+        "match": ".ssh/id_rsa",
+        "note": "touches SSH private keys",
+        "line_text": "| `anthropics/skills` | `build-report-lite.mjs:28`, `runner-scaffold.mjs:112` | comments in code that deliberately refuses to follow a symlink to `~/.ssh/id_rsa` |"
+      },
+      {
+        "rule": "ssh-key-access",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 68,
+        "match": ".ssh/id_rsa",
+        "note": "touches SSH private keys",
+        "line_text": "| touch SSH keys | 13 | `.ssh/id_rsa`, `authorized_keys` in setup guides |"
+      },
+      {
+        "rule": "cloud-credentials",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 67,
+        "match": ".kube/config",
+        "note": "reads cloud or registry credentials",
+        "line_text": "| read cloud credentials | 14 | `.kube/config`, `.aws/credentials` in examples |"
+      },
+      {
+        "rule": "cloud-credentials",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 67,
+        "match": ".aws/credentials",
+        "note": "reads cloud or registry credentials",
+        "line_text": "| read cloud credentials | 14 | `.kube/config`, `.aws/credentials` in examples |"
+      },
+      {
+        "rule": "persistence",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 65,
+        "match": "LaunchAgents",
+        "note": "installs persistence hooks",
+        "line_text": "| install persistence | 22 | crontab and LaunchAgents as part of setup |"
+      },
+      {
+        "rule": "token-read",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 81,
+        "match": "GITHUB_TOKEN",
+        "note": "reads VCS tokens or credentials",
+        "line_text": "| token reads | 125 | `GITHUB_TOKEN` and `gh auth token` in automation scripts |"
+      },
+      {
+        "rule": "token-read",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 81,
+        "match": "gh auth token",
+        "note": "reads VCS tokens or credentials",
+        "line_text": "| token reads | 125 | `GITHUB_TOKEN` and `gh auth token` in automation scripts |"
+      },
+      {
+        "rule": "shell-true",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 82,
+        "match": "shell=True",
+        "note": "subprocess with shell=True",
+        "line_text": "| `shell=True` | 30 | mostly tooling that builds shell command lines |"
+      },
+      {
+        "rule": "shell-true",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 92,
+        "match": "shell=True",
+        "note": "subprocess with shell=True",
+        "line_text": "| `Jeffallan/claude-skills` | 239 | 21 | 3 `shell=True` \u2014 review before installing |"
+      },
+      {
+        "rule": "shell-true",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 107,
+        "match": "shell=True",
+        "note": "subprocess with shell=True",
+        "line_text": "pattern hits, and 8 low-severity `bandit` notes for `subprocess` use with an argument list \u2014 no `shell=True` anywhere. Two real defects came out of the review:"
+      },
+      {
+        "rule": "eval",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 89,
+        "match": "exec(",
+        "note": "eval/exec of a string",
+        "line_text": "| `K-Dense-AI/scientific-agent-skills` | 4,015 | 9,405 | 3,698 are `assert`; 163 subprocess calls; **28 `exec()` builtins** |"
+      },
+      {
+        "rule": "chmod-777",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 83,
+        "match": "chmod 777",
+        "note": "world-writable permissions",
+        "line_text": "| `.env` reads, `os.system`, `chmod 777` | 5 | isolated instances |"
+      }
+    ],
+    "code_by_severity": {},
+    "doc_by_severity": {
+      "medium": 8,
+      "low": 1,
+      "high": 9
+    },
+    "by_rule": {
+      "shell-true": 4,
+      "sudo": 1,
+      "shell-pipe-exec": 2,
+      "ssh-key-access": 4,
+      "cloud-credentials": 2,
+      "persistence": 1,
+      "token-read": 2,
+      "eval": 1,
+      "chmod-777": 1
+    }
   }
 }

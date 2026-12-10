@@ -60,3 +60,5 @@ no security review claimed, and every pack names its own gaps rather than paddin
 | [`directory/PLATFORM.md`](directory/PLATFORM.md) | The intelligence-platform recommendation, designed |
 
 Regenerate the whole tree with `cd directory && python3 verify.py && python3 build.py` (needs `gh` auth).
+Seventeen offline integrity tests guard the output and run in CI ([`.github/workflows/validate.yml`](.github/workflows/validate.yml));
+[`SECURITY.md`](SECURITY.md) states what is in scope in this repository and what is not.
