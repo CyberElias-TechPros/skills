@@ -45,8 +45,8 @@ Every hit is classified before it counts:
 | `executes` | none of the above | code that would actually run it |
 
 That classification is mechanical and written down so a reader can disagree with a row rather than having to trust a
-score. It is also why the headline number (12 code-level highs across 25 repositories) is small: most of what a naive
-grep finds in this corpus is security tooling doing its job.
+score. It is also why the headline number — **one** high-severity code hit across 27 repositories, and 14 before
+triage — is small: most of what a naive grep finds in this corpus is security tooling doing its job.
 
 `scan.py` also takes `--fail-on-high-code`, which exits non-zero when the *code* surface has a high-severity hit. That is
 what the CI workflow runs against this repository, so a documentation example that says `curl … | sh` does not fail the

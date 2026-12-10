@@ -21,7 +21,7 @@ ending in a dated table of twenty maintained repositories. Everything here is ge
 | `security` | SEC-20 | Threat modelling, secure review, abuse testing |
 | `privacy-legal-compliance` | PRIV-20 | Personal data, GDPR and NDPA 2023, retention |
 | `testing-qa` | QA-20 | Risk-based testing, automation, releases |
-| `devops-sre` | DEVOPS-20 | CI/CD, reliability, operations |
+| `devops-sre` | SRE-20 | CI/CD, reliability, operations |
 | `marketing-growth` | GROWTH-20 | Acquisition, conversion, retention |
 | `customer-support-writing` | SUPPORT-20 | Support operations and documentation |
 

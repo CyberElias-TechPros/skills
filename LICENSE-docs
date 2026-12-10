@@ -17,7 +17,7 @@ Where this summary and the legal code differ, the legal code governs.
 | `skills/` | The thirteen master domain skills and the vendored source skills' *arrangement* (the vendored files themselves keep their own MIT licences — see `THIRD-PARTY-NOTICES.md`) |
 | `directory/` | Packs, index, reports, snapshots, and the CSV catalogue data |
 | `plugin/skills/` | Generated pack skills |
-| `router/README.md`, `README.md`, `SECURITY.md`, `docs/` | Explanatory text |
+| `router/`, `plugin/README.md`, `README.md`, `SECURITY.md`, `CHANGELOG.md` | Explanatory text |
 
 The Python and JavaScript in `router/`, `tools/`, `bin/`, `directory/*.py` and
 `directory/audit/*.py` is under the MIT licence in `LICENSE`.
