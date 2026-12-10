@@ -37,12 +37,19 @@ network, no keys:
 **As a package** — `pip install .` gives you `skillrouter` and `skillrouter-mcp`. Or no install at
 all: `./bin/skillrouter ask "wcag audit for procurement"`.
 
+**As an Android app** — the same catalogue offline on a phone: search, the 14 packs, 53 roles, the
+72-area plan with progress, and the capability audit. A PWA you can install from the browser, and a
+Capacitor project that builds a real APK. Download the debug APK from the latest
+[`android` workflow run](../../actions/workflows/android.yml), or see
+[`app/README.md`](app/README.md) to build one.
+
 → Full usage, ranking method and limits: [`router/README.md`](router/README.md).
 
 ## What is in here
 
 | Path | What it is |
 |---|---|
+| [`app/`](app/README.md) | The Android app and PWA: offline search, packs, roles, the 72-area plan, the audit |
 | [`router/`](router/README.md) | `skillrouter` — CLI + MCP server over the catalogue: ask, role, pack, audit, report, doctor |
 | [`plugin/`](plugin/README.md) | The installable skill pack: 13 skills + `/skills-directory:ask`, generated and checked in CI |
 | [`directory/`](directory/README.md) | The catalogue: 13 packs × 20 rows + 20 agent skills, 53 roles, 1,060 assignments, verification pipeline, security audit |
@@ -77,10 +84,12 @@ python3 tools/build_plugin.py                            # rebuild plugin skills
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 30 tests: determinism, MCP, plugin freshness
+python3 -m unittest discover -s app/tests -t .     #  8 tests: the app bundle against the CSVs
+cd app && npm test                                 # 14 ranking-parity + 26 jsdom UI checks
 ```
 
-CI runs both suites, checks the generated artefacts are current, and fails on a high-severity
-pattern in this repository's own code: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
+CI runs every suite, checks the generated artefacts are current, fails on a high-severity
+pattern in this repository's own code, and builds the Android APK: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
 A second workflow re-runs the whole verification **quarterly** and opens a pull request with the
 diff: [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml). The loop is scheduled rather
 than promised.

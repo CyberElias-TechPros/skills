@@ -12,6 +12,7 @@ repositories. Two of those three things can hurt you if you use them without thi
 | `directory/` | Links, metadata and generated catalogues | A listing is not an endorsement. No repository in it was executed. See `directory/audit/FINDINGS.md` for what was and was not checked. |
 | `router/` | A CLI and an MCP server over that catalogue | Reads the committed CSV files, prints text. No network calls, no writes except `report --write` into its own data directory. |
 | `plugin/` | Generated skill text | The same prose as `skills/`, with a dated table appended. Installing it gives an agent instructions, not code execution. |
+| `app/` | An offline Android app and PWA over the catalogue | No network calls, no accounts, no analytics. Data is the committed bundle; user state is `localStorage`. Links open in the browser. |
 
 ## Reporting a vulnerability
 
@@ -41,7 +42,7 @@ Useful to know before you report:
 
 ## Scope
 
-In scope: the generator scripts, `router/`, the CI workflow, anything that could make a published claim false. For the
+In scope: the generator scripts, `router/`, `app/`, the CI workflows, anything that could make a published claim false. In the app, the sharp edges are HTML injection through catalogue text (every rendered string is escaped) and the service worker's cache scope. For the
 router specifically: a path or CSV-injection bug, a tool call that reaches the network, or a ranking that silently
 misrepresents a row's licence, date or maintenance state.
 

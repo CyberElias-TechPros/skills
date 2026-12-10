@@ -23,7 +23,7 @@ jobs:
       - name: Generators compile
         run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py
       - name: No high-severity pattern in this repository's own code
-        run: python3 directory/audit/scan.py directory router tools --fail-on-high-code
+        run: python3 directory/audit/scan.py directory router tools app --fail-on-high-code
 
   router:
     name: router, plugin and packaged data
