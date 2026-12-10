@@ -8,7 +8,7 @@ real APK.
 |---|---|
 | Package | `com.cyberelias.skills` |
 | Android | minSdk 22, target/compile 34, AGP 8.2.1, Gradle 8.2.1 |
-| Size | 3.3 MB debug APK (data bundle 189 KB, no network calls at runtime) |
+| Size | 3.5 MB debug APK (data bundle 189 KB, no network calls at runtime) |
 | Dependencies | none at runtime — vanilla ES modules; jsdom only for tests |
 
 ## Install it
@@ -22,9 +22,9 @@ python3 -m http.server 8080 --directory app     # http://localhost:8080
 
 Chrome installs it as a WebAPK: own icon, standalone window, offline via the service worker.
 
-**As an APK.** CI builds it on every push that touches `app/`; download the
-`skills-directory-debug-apk` artifact from the latest run of the `android` workflow. To build
-locally you need JDK 17 + Android SDK 34:
+**As an APK.** Download `skills-directory-<version>.apk` from the
+[latest release](../../releases/latest), or take the `skills-directory-debug-apk` artifact from any
+`android` workflow run. To build locally you need JDK 17 + Android SDK 34:
 
 ```console
 cd app
@@ -35,7 +35,16 @@ npm run android:build            # → app/android/app/build/outputs/apk/debug/a
 ```
 
 Release signing is deliberately not automated here — add a keystore via GitHub secrets and a
-`release` build type if you want a Play Store upload.
+`release` build type if you want a Play Store upload. Debug builds are signed with the standard
+debug key, which is why Android warns about unknown sources when you install one.
+
+**Releasing.** Pushing a tag that starts with `v` builds the APK and uploads it to the matching
+GitHub release, creating the release first if the tag arrives before it. If the tag was made in
+the web UI and no workflow ran, dispatch it directly:
+
+```console
+gh workflow run android.yml -f tag=v1.1.0
+```
 
 ## What it does
 

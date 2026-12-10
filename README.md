@@ -39,9 +39,8 @@ all: `./bin/skillrouter ask "wcag audit for procurement"`.
 
 **As an Android app** — the same catalogue offline on a phone: search, the 14 packs, 53 roles, the
 72-area plan with progress, and the capability audit. A PWA you can install from the browser, and a
-Capacitor project that builds a real APK. Download the debug APK from the latest
-[`android` workflow run](../../actions/workflows/android.yml), or see
-[`app/README.md`](app/README.md) to build one.
+Capacitor project that builds a real APK. Download the APK from the
+[latest release](../../releases/latest), or see [`app/README.md`](app/README.md) to build one.
 
 → Full usage, ranking method and limits: [`router/README.md`](router/README.md).
 
