@@ -1,0 +1,54 @@
+role_id,role,family,primary_pack,primary_domain,secondary_pack,secondary_domain,core_repositories,adjacent_repositories
+A1,Founder,A — Product and strategy,PD-20,Product discovery,GROWTH-20,Marketing and growth,20,20
+A2,Product Manager,A — Product and strategy,PD-20,Product discovery,DATA-20,Data and analytics,20,20
+A3,Product Strategist,A — Product and strategy,PD-20,Product discovery,GROWTH-20,Marketing and growth,20,20
+A4,Product Researcher,A — Product and strategy,PD-20,Product discovery,DATA-20,Data and analytics,20,20
+A5,Service Designer,A — Product and strategy,UX-20,UX/UI design,PD-20,Product discovery,20,20
+A6,Product Analyst,A — Product and strategy,DATA-20,Data and analytics,PD-20,Product discovery,20,20
+A7,Technical Writer,A — Product and strategy,SUPPORT-20,Customer support and writing,BE-20,Backend and APIs,20,20
+A8,Localisation Specialist,A — Product and strategy,SUPPORT-20,Customer support and writing,UX-20,UX/UI design,20,20
+B1,UX Designer,B — Design and content,UX-20,UX/UI design,PD-20,Product discovery,20,20
+B2,UI Designer,B — Design and content,UX-20,UX/UI design,FE-20,Frontend engineering,20,20
+B3,Design System Engineer,B — Design and content,UX-20,UX/UI design,FE-20,Frontend engineering,20,20
+B4,Accessibility Specialist,B — Design and content,A11Y-20,Accessibility,UX-20,UX/UI design,20,20
+B5,Content Designer,B — Design and content,SUPPORT-20,Customer support and writing,UX-20,UX/UI design,20,20
+B6,Prototyper,B — Design and content,UX-20,UX/UI design,FE-20,Frontend engineering,20,20
+C1,Frontend Engineer,C — Engineering,FE-20,Frontend engineering,UX-20,UX/UI design,20,20
+C2,Backend Engineer,C — Engineering,BE-20,Backend and APIs,SEC-20,Security,20,20
+C3,Mobile Engineer,C — Engineering,FE-20,Frontend engineering,QA-20,Testing and QA,20,20
+C4,Full-stack Engineer,C — Engineering,BE-20,Backend and APIs,FE-20,Frontend engineering,20,20
+C5,Software Architect,C — Engineering,BE-20,Backend and APIs,SRE-20,DevOps and SRE,20,20
+C6,Data Engineer,C — Engineering,DATA-20,Data and analytics,BE-20,Backend and APIs,20,20
+C7,ML Engineer,C — Engineering,AI-20,AI/ML engineering,DATA-20,Data and analytics,20,20
+C8,SRE Engineer,C — Engineering,SRE-20,DevOps and SRE,SEC-20,Security,20,20
+C9,Security Engineer,C — Engineering,SEC-20,Security,PRIV-20,"Privacy, legal and compliance",20,20
+C10,QA Engineer,C — Engineering,QA-20,Testing and QA,A11Y-20,Accessibility,20,20
+C11,Performance Engineer,C — Engineering,SRE-20,DevOps and SRE,FE-20,Frontend engineering,20,20
+C12,Embedded Engineer,C — Engineering,BE-20,Backend and APIs,SEC-20,Security,20,20
+L1,Privacy Specialist,"L — Risk, legal and compliance",PRIV-20,"Privacy, legal and compliance",SEC-20,Security,20,20
+L2,Legal Counsel,"L — Risk, legal and compliance",PRIV-20,"Privacy, legal and compliance",SUPPORT-20,Customer support and writing,20,20
+L3,Compliance Specialist,"L — Risk, legal and compliance",PRIV-20,"Privacy, legal and compliance",SEC-20,Security,20,20
+L4,Trust & Safety Specialist,"L — Risk, legal and compliance",SEC-20,Security,PRIV-20,"Privacy, legal and compliance",20,20
+L5,Fraud Specialist,"L — Risk, legal and compliance",SEC-20,Security,DATA-20,Data and analytics,20,20
+L6,Clinical Safety Specialist,"L — Risk, legal and compliance",PRIV-20,"Privacy, legal and compliance",QA-20,Testing and QA,20,20
+L7,Quality & Regulatory Specialist,"L — Risk, legal and compliance",QA-20,Testing and QA,PRIV-20,"Privacy, legal and compliance",20,20
+E1,Delivery Lead,E — Delivery and operations,PD-20,Product discovery,SRE-20,DevOps and SRE,20,20
+E2,Project Manager,E — Delivery and operations,PD-20,Product discovery,SUPPORT-20,Customer support and writing,20,20
+E3,Customer Support Specialist,E — Delivery and operations,SUPPORT-20,Customer support and writing,DATA-20,Data and analytics,20,20
+E4,Incident Commander,E — Delivery and operations,SRE-20,DevOps and SRE,SEC-20,Security,20,20
+E5,IT Operations Specialist,E — Delivery and operations,SRE-20,DevOps and SRE,SEC-20,Security,20,20
+E6,Procurement Specialist,E — Delivery and operations,PD-20,Product discovery,PRIV-20,"Privacy, legal and compliance",20,20
+F1,Finance Specialist,F — Commercial and customer,DATA-20,Data and analytics,PD-20,Product discovery,20,20
+F2,Pricing Specialist,F — Commercial and customer,DATA-20,Data and analytics,PD-20,Product discovery,20,20
+F3,Sales Specialist,F — Commercial and customer,GROWTH-20,Marketing and growth,SUPPORT-20,Customer support and writing,20,20
+F4,Customer Success Manager,F — Commercial and customer,SUPPORT-20,Customer support and writing,GROWTH-20,Marketing and growth,20,20
+F5,Growth Specialist,F — Commercial and customer,GROWTH-20,Marketing and growth,DATA-20,Data and analytics,20,20
+F6,Partnerships Specialist,F — Commercial and customer,GROWTH-20,Marketing and growth,PD-20,Product discovery,20,20
+G1,Data Steward,G — Data,PRIV-20,"Privacy, legal and compliance",DATA-20,Data and analytics,20,20
+G2,Data Scientist,G — Data,DATA-20,Data and analytics,AI-20,AI/ML engineering,20,20
+G3,Business Intelligence Specialist,G — Data,DATA-20,Data and analytics,PD-20,Product discovery,20,20
+H1,Domain Expert,H — Specialist and assurance,PD-20,Product discovery,DATA-20,Data and analytics,20,20
+H2,Penetration Tester,H — Specialist and assurance,SEC-20,Security,QA-20,Testing and QA,20,20
+H3,Accessibility Auditor,H — Specialist and assurance,A11Y-20,Accessibility,QA-20,Testing and QA,20,20
+H4,Certification Body,H — Specialist and assurance,PRIV-20,"Privacy, legal and compliance",QA-20,Testing and QA,20,20
+H5,Fractional Executive,H — Specialist and assurance,PD-20,Product discovery,GROWTH-20,Marketing and growth,20,20
