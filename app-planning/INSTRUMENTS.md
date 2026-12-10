@@ -112,6 +112,23 @@ secret manager · infrastructure as code · backup and restore tooling · on-cal
 
 Tooling is not planning. But a plan nobody can find, measure or roll back is a rumour.
 
+### The capability coverage audit
+
+One instrument in this list is executable. `skillrouter audit` takes the area IDs you scoped from
+[`MASTER.md`](MASTER.md) — or the role IDs of the people actually on the team — and returns which of
+the thirteen capability domains they engage, which repositories would open each one, and which domains
+have nobody accountable.
+
+```console
+$ ./bin/skillrouter audit --roles A2,C9,L1 --areas S1
+**5 of 13 domains engaged, 8 uncovered.**
+```
+
+Why it is an instrument and not a dashboard: it produces a decision, not a number. An uncovered domain
+is either a role you engage, a risk you accept in writing, or a scope you cut. The report names the
+roles that would own the gap so the conversation has a subject; it cannot know whether the gap matters,
+because that depends on the profile in [`PROFILING.md`](PROFILING.md), which only you can fill in.
+
 ---
 
 ## Named frameworks: worth it, or theatre

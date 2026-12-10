@@ -1,0 +1,20 @@
+{
+  "name": "skills-directory",
+  "version": "1.0.0",
+  "description": "Thirteen capability skills (discovery, design, engineering, security, privacy, delivery) each ending in a dated pack of twenty maintained repositories.",
+  "author": {
+    "name": "CyberElias TechPros",
+    "url": "https://github.com/CyberElias-TechPros/skills"
+  },
+  "homepage": "https://github.com/CyberElias-TechPros/skills",
+  "repository": "https://github.com/CyberElias-TechPros/skills",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "skills",
+    "playbook",
+    "engineering",
+    "security",
+    "privacy",
+    "accessibility"
+  ]
+}

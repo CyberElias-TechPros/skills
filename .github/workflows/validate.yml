@@ -21,6 +21,38 @@ jobs:
         working-directory: directory
         run: python3 -m unittest discover -s tests -v
       - name: Generators compile
-        run: python3 -m py_compile directory/*.py directory/audit/*.py
+        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py
       - name: No high-severity pattern in this repository's own code
-        run: python3 directory/audit/scan.py directory --fail-on-high-code
+        run: python3 directory/audit/scan.py directory router tools --fail-on-high-code
+
+  router:
+    name: router, plugin and packaged data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Router tests
+        run: python3 -m unittest discover -s router/tests -v
+      - name: Packaged catalogue matches directory/
+        run: python3 -m router.sync_data --check
+      - name: Plugin skills are regenerated
+        run: python3 tools/build_plugin.py --check
+      - name: Data the router reads is complete
+        run: ./bin/skillrouter doctor
+      - name: Package installs and answers from anywhere
+        run: |
+          python3 -m pip install --quiet .
+          cd /tmp && skillrouter ask "dependency scanning" -n 1 && skillrouter doctor
+
+  plugin-json:
+    name: plugin manifests are valid JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse every manifest
+        run: python3 tools/check_manifests.py

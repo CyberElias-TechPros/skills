@@ -619,7 +619,7 @@ def write_readme(reg):
               "## What is in this directory", "",
               "| File | What it is |", "|---|---|",
               "| [`README.md`](README.md) | This index, the method, and the qualification |",
-             "| [`INDEX.md`](INDEX.md) | The router: 35 questions → the two to four repositories that answer each |",
+             f"| [`INDEX.md`](INDEX.md) | The router: {len(ROUTES)} questions → the two to four repositories that answer each |",
               "| [`ACCEPTANCE.md`](ACCEPTANCE.md) | The five gates, the six-type taxonomy, and what is *not* checked |",
               "| [`domains/`](domains/) | Thirteen packs, twenty rows each, one row per repository |",
               "| [`roles/README.md`](roles/README.md) | The 53 roles, their packs, and the 50-vs-53 reconciliation |",
@@ -659,7 +659,10 @@ def write_readme(reg):
               "- **If you own a role**, open [`roles/README.md`](roles/README.md), read your twenty, then read the adjacent "
               "pack at the boundary you actually own.",
               "- **If you are building tooling**, take [`registry.csv`](registry.csv) and [`PLATFORM.md`](PLATFORM.md). The "
-              "schema is designed to be the seed of a live system, not a spreadsheet.", "",
+              "schema is designed to be the seed of a live system, not a spreadsheet.",
+              "- **If you want to query it instead of reading it**, use [`skillrouter`](../router/README.md): "
+              "`./bin/skillrouter ask \"…\"` on the command line, or `python3 -m router.mcp_server` as an MCP server "
+              "for a coding agent. Same data, dated the same day.", "",
               "## What this directory is not", "",
               "- Not a security review. Nothing here is endorsed as safe to run.",
               "- Not exhaustive. Twenty is a budget, not a claim of completeness; every pack names what it is missing.",

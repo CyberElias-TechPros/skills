@@ -10,6 +10,8 @@ repositories. Two of those three things can hurt you if you use them without thi
 | `app-planning/` | Documents and templates | Prose. Read it and disagree with it. |
 | `skills/` | 103 skill files copied verbatim from 15 MIT-licensed sources | Third-party text. Provenance in `sources/registry.csv`; the copyright notices are in `THIRD-PARTY-NOTICES.md`. The copy is faithful, not vetted. |
 | `directory/` | Links, metadata and generated catalogues | A listing is not an endorsement. No repository in it was executed. See `directory/audit/FINDINGS.md` for what was and was not checked. |
+| `router/` | A CLI and an MCP server over that catalogue | Reads the committed CSV files, prints text. No network calls, no writes except `report --write` into its own data directory. |
+| `plugin/` | Generated skill text | The same prose as `skills/`, with a dated table appended. Installing it gives an agent instructions, not code execution. |
 
 ## Reporting a vulnerability
 
@@ -39,7 +41,9 @@ Useful to know before you report:
 
 ## Scope
 
-In scope: the generator scripts, the CI workflow, anything that could make a published claim false.
+In scope: the generator scripts, `router/`, the CI workflow, anything that could make a published claim false. For the
+router specifically: a path or CSV-injection bug, a tool call that reaches the network, or a ranking that silently
+misrepresents a row's licence, date or maintenance state.
 
 Out of scope: the security of third-party repositories listed in the directory; the legal sufficiency of anything in
 `app-planning/`; and the accuracy of licence data, which is read from the GitHub API and can be wrong.

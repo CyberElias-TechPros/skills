@@ -1,0 +1,40 @@
+# Documentation and data licence — CC BY 4.0
+
+The prose, playbooks, skill content and catalogue data in this repository are
+licensed under the **Creative Commons Attribution 4.0 International License
+(CC BY 4.0)**.
+
+- Canonical licence deed: <https://creativecommons.org/licenses/by/4.0/>
+- Canonical legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
+
+Where this summary and the legal code differ, the legal code governs.
+
+## What this covers
+
+| Path | Content |
+|---|---|
+| `app-planning/` | The 72-area planning system, profiling, assessment, gates, registers, checklists, standards, roles, templates |
+| `skills/` | The thirteen master domain skills and the vendored source skills' *arrangement* (the vendored files themselves keep their own MIT licences — see `THIRD-PARTY-NOTICES.md`) |
+| `directory/` | Packs, index, reports, snapshots, and the CSV catalogue data |
+| `plugin/skills/` | Generated pack skills |
+| `router/README.md`, `README.md`, `SECURITY.md`, `docs/` | Explanatory text |
+
+The Python and JavaScript in `router/`, `tools/`, `bin/`, `directory/*.py` and
+`directory/audit/*.py` is under the MIT licence in `LICENSE`.
+
+## Attribution, concretely
+
+If you reuse this material, credit it as:
+
+> CyberElias TechPros, *skills — App Planning Master System and GitHub skills
+> directory*, https://github.com/CyberElias-TechPros/skills (CC BY 4.0),
+> verified 2026-12-10.
+
+Two things worth keeping when you remix:
+
+1. **The date.** The catalogue's value is that its rows were checked on a known
+   date. A copy without the date is a copy that will silently rot.
+2. **The qualification.** Every listing is a link and a metadata reading, not an
+   endorsement, and nothing in this repository was executed against your code.
+
+You may add a `NOTICE` or keep this file intact; you do not need to ask.

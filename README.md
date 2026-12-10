@@ -1,64 +1,100 @@
 # skills
 
-Reusable playbooks for planning and building software.
+**A dated answer to "which repository should I actually open?"** — as a plugin your agent can install,
+an MCP server it can query mid-task, and a catalogue you can read.
 
-## `app-planning` — the App Planning Master System
+Most "awesome" lists are unranked, undated and unlinted. This one is 267 repositories, twenty per
+capability domain, each row checked against the GitHub API on **2026-12-10** for licence, last push
+and archived status, with the misses named instead of padded. Around it: a 72-area planning system,
+53 professional roles, and a static security pass whose limits are written down.
 
-A six-layer, 72-area planning system for any app, in any industry, at any scale.
+```console
+$ skillrouter ask "load testing a checkout flow" -n 3 --licence permissive
+1. gatling/gatling          Apache-2.0 · active · verified 2026-12-10
+2. apache/jmeter            Apache-2.0 · active
+3. locustio/locust          MIT · active
+```
 
-| File | What it is |
-| --- | --- |
-| [`SKILL.md`](app-planning/SKILL.md) | Entry point: how to run the system end to end, layer map, operating principles |
-| [`MASTER.md`](app-planning/MASTER.md) | The master framework — 72 areas × nine fields (purpose, requirement, options, dependencies, risks, owner, evidence, acceptance, lifecycle) |
-| [`PROFILING.md`](app-planning/PROFILING.md) | The profiling system — 20 dimensions, three independent scales (complexity, assurance, purpose depth), weights per tier, profile card, worked examples, hybrid rule |
-| [`ARCHETYPES.md`](app-planning/ARCHETYPES.md) + [`profiles/atlas.csv`](app-planning/profiles/atlas.csv) | 85 software archetypes in six families — tiers, deep areas, classic failure mode per type, eight deep dives, and an atlas of 57 further forms |
-| [`ASSESSMENT.md`](app-planning/ASSESSMENT.md) | Discovery instrument — 28 profile questions, trigger rules for conditional areas, a 16-source engine for finding unknown requirements, tailoring by team/model/industry/stage |
-| [`GATES.md`](app-planning/GATES.md) | G0–G7 stage gates with required evidence, reviewer questions, failure conditions, waivers |
-| [`REGISTERS.md`](app-planning/REGISTERS.md) | Ten registers, a shared ID scheme, and the assumption → decision → requirement → evidence chain |
-| [`CHECKLISTS.md`](app-planning/CHECKLISTS.md) | Eight specialist verification passes: product, engineering, data, security, legal, finance, delivery, operations |
-| [`templates/`](app-planning/templates/) | Brief, PR/FAQ, specification, architecture description, ADR, threat model, test plan, launch checklist, runbook, retirement plan |
-| [`registers/`](app-planning/registers/) | Blank CSV registers, usable in a spreadsheet, database or issue tracker |
-| [`roles/`](app-planning/roles/README.md) | 53 roles in eight families — skills, four-level depth ladders, decision rights, failure modes, hiring signals; generated 72-area ownership matrix; necessity by stage; symptom → missing role diagnostic |
-| [`STANDARDS.md`](app-planning/STANDARDS.md) | Which real standards govern each domain, which bind a small team, and what no standard covers |
-| [`INSTRUMENTS.md`](app-planning/INSTRUMENTS.md) | Everything beyond the checklist: documents, methods, models, forums, contracts, framework scorecard |
+## Install
 
-## `skills/` — curated AI skills
+**As a Claude Code plugin** — thirteen capability skills, each ending in a dated pack of twenty
+repositories:
 
-Thirteen domain skills, each a master synthesis of the best public agent skills, with **103 source
-skills vendored verbatim** from 15 MIT-licensed repositories beside them.
+```console
+/plugin marketplace add CyberElias-TechPros/skills
+/plugin install skills-directory
+```
 
-| Domain | Sources |
-| --- | --- |
-| product-discovery · ux-ui-design · accessibility | 10 · 8 · 10 |
-| frontend-engineering · backend-and-apis · data-and-analytics | 8 · 8 · 8 |
-| ai-ml-engineering · security · privacy-legal-compliance | 8 · 8 · 5 |
-| testing-qa · devops-sre · marketing-growth · customer-support-writing | 7 · 8 · 8 · 7 |
+**As an MCP server** — so an agent asks instead of guessing a library. Standard library only, no
+network, no keys:
 
-Start at **[`skills/README.md`](skills/README.md)** for the index and curation method, or go straight
-to a domain's `SKILL.md`. Provenance for every copied file is in
-[`sources/registry.csv`](sources/registry.csv); licensing in
-[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+```json
+{"mcpServers": {"skillrouter": {
+  "command": "python3", "args": ["-m", "router.mcp_server"],
+  "cwd": "/absolute/path/to/this/repo"}}}
+```
 
-## `directory/` — GitHub skills and professional capability directory
+**As a package** — `pip install .` gives you `skillrouter` and `skillrouter-mcp`. Or no install at
+all: `./bin/skillrouter ask "wcag audit for procurement"`.
 
-Thirteen capability packs of twenty repositories each, fifty-three professional roles mapped onto those
-packs, and twenty dedicated agent-skill repositories — **280 slots, 267 unique repositories, every row
-verified against the GitHub API on 2026-12-10** with stars, licence, last push and archived status.
+→ Full usage, ranking method and limits: [`router/README.md`](router/README.md).
 
-It is a discovery catalogue, not an installation manifest: links and metadata only, nothing vendored,
-no security review claimed, and every pack names its own gaps rather than padding to twenty.
+## What is in here
 
-| File | What it holds |
-| --- | --- |
-| [`directory/README.md`](directory/README.md) | Index, method, verification results, the qualification |
-| [`directory/INDEX.md`](directory/INDEX.md) | Router: 35 questions → the two to four repositories that answer each |
-| [`directory/audit/FINDINGS.md`](directory/audit/FINDINGS.md) | Security and code-quality pass: hygiene for all 267 repositories, static scan of 27 agent-skill repositories |
-| [`directory/domains/`](directory/domains/) | 13 packs × 20 repositories, typed and dated |
-| [`directory/roles/`](directory/roles/README.md) | 53 roles → packs, plus 1,060 role-to-repository assignments as CSV |
-| [`directory/agent-skills.md`](directory/agent-skills.md) | Part III: twenty agent-skill repositories and how to vet one |
-| [`directory/registry.csv`](directory/registry.csv) | 14-field metadata schema, one row per repository |
-| [`directory/PLATFORM.md`](directory/PLATFORM.md) | The intelligence-platform recommendation, designed |
+| Path | What it is |
+|---|---|
+| [`router/`](router/README.md) | `skillrouter` — CLI + MCP server over the catalogue: ask, role, pack, audit, report, doctor |
+| [`plugin/`](plugin/README.md) | The installable skill pack: 13 skills + `/skills-directory:ask`, generated and checked in CI |
+| [`directory/`](directory/README.md) | The catalogue: 13 packs × 20 rows + 20 agent skills, 53 roles, 1,060 assignments, verification pipeline, security audit |
+| [`app-planning/`](app-planning/SKILL.md) | The App Planning Master System: 72 areas, profiling for 85 archetypes, assessment instrument, stage gates, registers, checklists, 53 roles, standards, instruments |
+| [`skills/`](skills/README.md) | 13 master domain skills, synthesised from 103 vendored source skills |
+| [`sources/`](sources/registry.csv) · [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | Provenance and licensing for every copied file |
+| [`SECURITY.md`](SECURITY.md) | What is in scope here, what is not, and how to report a problem |
 
-Regenerate the whole tree with `cd directory && python3 verify.py && python3 build.py` (needs `gh` auth).
-Seventeen offline integrity tests guard the output and run in CI ([`.github/workflows/validate.yml`](.github/workflows/validate.yml));
-[`SECURITY.md`](SECURITY.md) states what is in scope in this repository and what is not.
+## Why this and not a list
+
+Three things that are expensive to fake, and are checked by the test suite on every push:
+
+1. **The date travels with the claim.** Every pack skill, report and CLI answer carries the
+   verification date. `skillrouter report` diffs today's facts against the last snapshot, so drift —
+   archived projects, licence changes, stall-outs — is visible instead of accumulating.
+2. **Gaps are named.** Each pack states where it is short. Where a licence is `NOASSERTION` or absent,
+   the row says so rather than implying permission.
+3. **The audit says what it did not do.** `directory/audit/FINDINGS.md` reports 7.1M lines scanned
+   across 27 repositories, 22,822 ESLint findings and 1,295 production dependencies with zero known
+   advisories — and states plainly that *existence evidence is not safety evidence*, and that Python
+   advisories could not be checked offline.
+
+## Regenerate and verify
+
+```console
+cd directory && python3 verify.py && python3 build.py   # needs gh auth: hits the GitHub API
+cd .. && python3 -m router.sync_data                     # copy into the package
+python3 tools/build_plugin.py                            # rebuild plugin skills
+./bin/skillrouter report --write                         # dated report + snapshot
+```
+
+```console
+python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
+python3 -m unittest discover -s router/tests       # 29 tests: determinism, MCP, plugin freshness
+```
+
+CI runs both suites, checks the generated artefacts are current, and fails on a high-severity
+pattern in this repository's own code: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
+
+## Licence
+
+- **Code** (`router/`, `tools/`, `bin/`, scripts) — MIT, see [`LICENSE`](LICENSE).
+- **Documents, skills and catalogue data** — CC BY 4.0, see [`LICENSE-docs`](LICENSE-docs).
+- **Third-party** — the 103 vendored source skills keep their MIT licences, and every linked
+  repository keeps its own; see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+If you reuse the catalogue, keep the date and the qualification with it. A copy without them is a
+copy that will quietly become wrong.
+
+## Scope, plainly
+
+This is a **discovery and planning** repository. It does not install anything, it does not vouch for
+the security of anything it links to, and its privacy content is engineering guidance, not legal
+advice — it names GDPR and the Nigeria Data Protection Act 2023 as the regimes it reasons about, but
+a lawyer decides what applies to you.

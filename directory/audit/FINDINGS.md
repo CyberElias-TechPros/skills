@@ -164,6 +164,19 @@ pattern hits, and 8 low-severity `bandit` notes for `subprocess` use with an arg
 Neither is a security incident. Both are the class of defect a review finds and a test does not, because the input is
 third-party text.
 
+## The router's own code, same treatment
+
+`router/` (1,413 lines) and `tools/` (150 lines) — the CLI, the MCP server, the audit and the report generator — were
+run through the same 18-rule scan: **0 hits at any severity**, and `scan.py --fail-on-high-code` exits 0, which is now a
+CI step rather than a one-off.
+
+Two properties matter more than a clean scan, and both are tested in `router/tests/`:
+
+- **No network.** Every answer comes from the committed CSV files. The only process that touches the GitHub API is
+  `directory/verify.py`, and it runs deliberately, not as a side effect of a query.
+- **No fabricated result.** An empty result is returned as an empty result; `test_unknown_question_returns_nothing_rather_than_a_guess`
+  fails the build if that ever changes. `doctor` fails if the packaged data drifts from the verified catalogue.
+
 ## What to do with this
 
 - **Adopting a skill:** read its `SKILL.md` and `references/` for piped installs and credential paths *before* you read

@@ -1,0 +1,156 @@
+"""MCP server over stdio, so a coding agent can ask mid-task.
+
+Protocol: JSON-RPC 2.0, one message per line, newline-delimited (the stdio transport in
+MCP 2024-11-05). No dependencies, no network, no writes.
+
+    python3 -m router.mcp_server
+
+Claude Code / any MCP client config:
+
+    {"mcpServers": {"skillrouter": {"command": "python3",
+      "args": ["-m", "router.mcp_server"], "cwd": "/path/to/this/repo"}}}
+"""
+from __future__ import annotations
+
+import json
+import sys
+from typing import Any, Dict, List
+
+from . import __version__, audit as audit_mod, report as report_mod, search as search_mod
+from .data import load
+
+PROTOCOL = "2024-11-05"
+
+TOOLS: List[Dict[str, Any]] = [
+    {
+        "name": "search_repositories",
+        "description": ("Rank the curated directory against a capability question and return the few repositories "
+                        "worth opening, with licence, maintenance status and verification date. Use this instead of "
+                        "guessing a library, and instead of a web search that returns fifty links."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "What you are trying to do, in words."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+                "licence": {"type": "string", "enum": ["any", "permissive"], "default": "any"},
+                "agent_only": {"type": "boolean", "default": False,
+                               "description": "Only packaged agent skills (SKILL.md and friends)."},
+            },
+            "required": ["query"],
+        },
+    },
+    {
+        "name": "role_pack",
+        "description": "The twenty repositories assigned to one of the 53 professional roles, plus its adjacent pack.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"role_id": {"type": "string", "description": "e.g. C9, A2, L1"},
+                           "include_adjacent": {"type": "boolean", "default": False}},
+            "required": ["role_id"],
+        },
+    },
+    {
+        "name": "capability_audit",
+        "description": ("Coverage report for a scope: which of the 13 capability domains are engaged by the roles or "
+                        "areas you name, and which are left with nobody accountable."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"roles": {"type": "array", "items": {"type": "string"}},
+                           "areas": {"type": "array", "items": {"type": "string"}}},
+        },
+    },
+    {
+        "name": "catalogue_status",
+        "description": "How fresh and how complete the catalogue is: row counts, verification date, gaps in the data.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+]
+
+
+def _content(text: str) -> Dict[str, Any]:
+    return {"content": [{"type": "text", "text": text}], "isError": False}
+
+
+def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    cat = load()
+    if name == "search_repositories":
+        hits = search_mod.search(cat, args.get("query", ""), limit=int(args.get("limit", 5)),
+                                 licence=args.get("licence", "any"),
+                                 agent_only=bool(args.get("agent_only", False)))
+        if not hits:
+            return _content(f"No row in the directory answers {args.get('query')!r}. That is a real answer: "
+                            "the corpus is a curated 267 rows, not the ecosystem.")
+        payload = {"verified": cat.verified_on(), "results": [h.as_dict() for h in hits]}
+        payload["note"] = ("A listing is not an endorsement: nothing here was executed. "
+                           "Read the licence before copying code.")
+        return _content(json.dumps(payload, indent=2))
+    if name == "role_pack":
+        rows = cat.role_rows(args["role_id"], include_adjacent=bool(args.get("include_adjacent")))
+        role = cat.role(args["role_id"])
+        if not role:
+            return {"content": [{"type": "text", "text": f"unknown role_id {args['role_id']!r}; try A1, B4, C9, L1"}],
+                    "isError": True}
+        return _content(json.dumps({"role": role, "repositories": [r.slug for r in rows],
+                                    "verified": cat.verified_on()}, indent=2))
+    if name == "capability_audit":
+        result = audit_mod.run(cat, args.get("roles", []), args.get("areas", []))
+        return _content(json.dumps(result.as_dict(), indent=2))
+    if name == "catalogue_status":
+        return _content(json.dumps({"rows": len(cat.rows),
+                                    "unique": len({r.slug for r in cat.rows}),
+                                    "packs": len(cat.packs()), "roles": len(cat.roles),
+                                    "assignments": len(cat.matrix),
+                                    "verified": cat.verified_on(), "data": cat.base}, indent=2))
+    return {"content": [{"type": "text", "text": f"unknown tool {name!r}"}], "isError": True}
+
+
+def handle(request: Dict[str, Any]) -> Dict[str, Any] | None:
+    method = request.get("method")
+    rid = request.get("id")
+    if method == "initialize":
+        return {"jsonrpc": "2.0", "id": rid, "result": {
+            "protocolVersion": PROTOCOL,
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": "skillrouter", "version": __version__}}}
+    if method in ("notifications/initialized", "initialized"):
+        return None
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": rid, "result": {}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"tools": TOOLS}}
+    if method == "tools/call":
+        params = request.get("params", {})
+        try:
+            result = call_tool(params.get("name", ""), params.get("arguments", {}) or {})
+        except Exception as exc:  # never kill the server on one bad call
+            result = {"content": [{"type": "text", "text": f"error: {exc}"}], "isError": True}
+        return {"jsonrpc": "2.0", "id": rid, "result": result}
+    if method == "resources/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"resources": []}}
+    if method == "prompts/list":
+        return {"jsonrpc": "2.0", "id": rid, "result": {"prompts": []}}
+    if rid is None:
+        return None
+    return {"jsonrpc": "2.0", "id": rid,
+            "error": {"code": -32601, "message": f"method not found: {method}"}}
+
+
+def main() -> int:
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            request = json.loads(line)
+        except json.JSONDecodeError:
+            print(json.dumps({"jsonrpc": "2.0", "id": None,
+                              "error": {"code": -32700, "message": "parse error"}}), flush=True)
+            continue
+        response = handle(request)
+        if response is not None:
+            print(json.dumps(response), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

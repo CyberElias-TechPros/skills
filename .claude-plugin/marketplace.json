@@ -1,0 +1,30 @@
+{
+  "name": "skills-directory",
+  "owner": {
+    "name": "CyberElias TechPros",
+    "url": "https://github.com/CyberElias-TechPros/skills"
+  },
+  "metadata": {
+    "description": "Capability skills with dated, licence-checked repository packs.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "skills-directory",
+      "source": "./plugin",
+      "description": "Thirteen capability skills, each with a dated pack of twenty maintained repositories.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CyberElias TechPros"
+      },
+      "homepage": "https://github.com/CyberElias-TechPros/skills",
+      "license": "CC-BY-4.0",
+      "keywords": [
+        "skills",
+        "playbook",
+        "engineering",
+        "security"
+      ]
+    }
+  ]
+}
