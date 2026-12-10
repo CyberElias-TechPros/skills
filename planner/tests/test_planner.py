@@ -284,6 +284,14 @@ class Rendering(unittest.TestCase):
     def test_generated_date_is_the_date_given(self):
         self.assertIn("Generated 2026-01-01", self.document)
 
+    def test_sections_are_numbered_without_gaps(self):
+        # An idea with nothing inferred skips a section; the numbering must not open a hole.
+        bare = self.planner.plan("a thing for doing stuff with things")
+        document = render(bare, self.planner.areas, today="2026-01-01")
+        numbers = [int(match.group(1)) for match in re.finditer(r"^## (\d+) · ", document, re.MULTILINE)]
+        self.assertGreaterEqual(len(numbers), 8)
+        self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+
     def test_summary_is_one_screen(self):
         self.assertEqual(len(summary(self.plan).splitlines()), 5)
 
