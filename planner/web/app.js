@@ -11,6 +11,29 @@
   const badgeEl = $("#profile-badge");
 
   const state = { answers: {}, plan: null, lastIdea: "", questions: [], areas: {}, busy: false, seq: 0 };
+  const STORE = "app-planner/v1";
+
+  const remember = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ idea: ideaEl.value.trim(), answers: state.answers }));
+    } catch (error) {
+      /* private mode or storage full: a plan that cannot be remembered still works */
+    }
+  };
+
+  const recall = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved && typeof saved.idea === "string" && saved.idea.split(/\s+/).length >= 3) {
+        ideaEl.value = saved.idea;
+        state.answers = saved.answers && typeof saved.answers === "object" ? saved.answers : {};
+        return true;
+      }
+    } catch (error) {
+      /* ignore a corrupt entry rather than refusing to start */
+    }
+    return false;
+  };
 
   const esc = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -84,6 +107,7 @@
     const qid = select.dataset.q;
     if (select.value) state.answers[qid] = select.value;
     else delete state.answers[qid];
+    remember();
     plan({ immediate: true });
   });
 
@@ -131,6 +155,7 @@
       badgeEl.hidden = false;
       badgeEl.textContent = `${data.plan.profile.card} · ${data.plan.counts.required} areas`;
       setStatus(`Planned ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
+      remember();
       $("#download-md").disabled = false;
       $("#download-json").disabled = false;
     } catch (error) {
@@ -423,5 +448,10 @@
     });
   });
 
-  loadQuestions().catch((error) => setStatus(`Could not load questions: ${error.message}`, true));
+  const restored = recall();
+  loadQuestions()
+    .then(() => {
+      if (restored) plan({ immediate: true });
+    })
+    .catch((error) => setStatus(`Could not load questions: ${error.message}`, true));
 })();

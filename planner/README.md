@@ -110,6 +110,9 @@ the tier cards with their reasons, the labelled assumptions, every area with its
 accountable role (filterable by state and text), the gates, role load, capability gaps, risks,
 unanswered questions and the ordered first actions. Markdown and JSON download from the header.
 
+The idea and your answers stay in `localStorage`, so a reload returns to the same plan. They never
+leave the machine the server runs on.
+
 Server tests drive the same endpoints the browser does (`planner/tests/test_web.py`), so a broken
 route fails CI without a headless browser.
 

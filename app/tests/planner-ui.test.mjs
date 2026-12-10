@@ -121,6 +121,10 @@ await tick();
 await tick();
 check("re-plans when an answer changes", calls.filter((call) => call.url.endsWith("/api/plan")).length >= 2);
 
+check("remembers the idea so a reload does not lose it",
+  (() => { try { return JSON.parse(window.localStorage.getItem("app-planner/v1")).idea.startsWith("a marketplace"); }
+           catch (error) { return false; } })());
+
 // A too-short idea is refused politely, not silently.
 const before2 = calls.length;
 idea.value = "app";
