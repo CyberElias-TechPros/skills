@@ -1,0 +1,567 @@
+"""The planner product: accounts, projects, AI-composed plans, gate reviews and web-only payments.
+
+Standard library only, like the rest of this repository. One process serves the app, the API and the
+open playground at /play. Generation runs in a worker thread and reports progress through a job the
+page polls, so a slow model call never blocks the server and a reload does not lose the work.
+
+Payments are deliberately web-only: the Android shell and any native client are refused with 403, and
+the UI hides the upgrade path when it is running installed as an app.
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import os
+import re
+import threading
+import traceback
+import urllib.parse
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any, Callable, Dict, Optional, Tuple
+
+from planner import VERSION
+from planner.ai import Model, ModelError
+from planner.compose import SECTIONS, compose, render_document
+from planner.diff import diff, render_diff
+from planner.engine import Planner
+from planner.product import auth, billing
+from planner.product.db import Store, now
+from planner.review import register_template, render_review, review
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.join(HERE, "web")
+PLAYGROUND = os.path.join(os.path.dirname(HERE), "web")
+MAX_BODY = 1024 * 1024
+MAX_PROJECTS = 50
+MAX_VERSIONS = 40
+STATIC = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/styles.css": ("styles.css", "text/css; charset=utf-8"),
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    "/icon.svg": ("icon.svg", "image/svg+xml"),
+    "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+}
+PLAY_FILES = {"/play": "index.html", "/play/": "index.html", "/play/app.js": "app.js",
+              "/play/styles.css": "styles.css", "/play/favicon.svg": "favicon.svg"}
+
+
+class HttpError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+
+
+class App:
+    def __init__(self, store: Store, model: Optional[Model] = None):
+        self.store = store
+        self.model = model if model is not None else Model.from_env()
+        self.planner = Planner()
+        self.limiter = auth.RateLimiter()
+
+    # ------------------------------------------------------------------ helpers
+    def entitlements(self, user: dict) -> dict:
+        return auth.entitlements(user)
+
+    def public_user(self, user: dict) -> dict:
+        return {"id": user["id"], "email": user["email"], "tier": user["tier"],
+                "created_at": user["created_at"], "entitlements": self.entitlements(user),
+                "subscription": {"status": user.get("subscription_status") or "",
+                                 "current_period_end": user.get("current_period_end") or ""}}
+
+    def config(self) -> dict:
+        return {"version": VERSION, "model": self.model.describe(), "billing": billing.config(),
+                "plans": billing.public_plans(), "sections": SECTIONS,
+                "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS}}
+
+    # ------------------------------------------------------------------- routes
+    def route(self, method: str, path: str, query: dict, body: dict, ctx: dict) -> Tuple[int, Any]:
+        user = ctx.get("user")
+
+        if method == "GET" and path == "/api/health":
+            return 200, {"ok": True, "version": VERSION}
+        if method == "GET" and path == "/api/config":
+            return 200, self.config()
+
+        # The open playground at /play uses these two; no account, rate-limited per address.
+        if method == "GET" and path == "/api/questions":
+            return 200, {"questions": self.planner.questions}
+        if method == "POST" and path == "/api/plan":
+            if not self.limiter.allow(f"play:{ctx.get('ip','')}", 30, 600):
+                raise HttpError(429, "slow down a little")
+            from planner.web.server import _plan_payload
+            idea = str(body.get("idea") or "").strip()
+            if len(idea.split()) < 3:
+                raise HttpError(400, "describe the app in a sentence")
+            try:
+                return 200, _plan_payload(idea, self.clean_answers(body.get("answers") or {}))
+            except ValueError as error:
+                raise HttpError(400, str(error)) from None
+
+        # ---- auth
+        if method == "POST" and path == "/api/auth/register":
+            return 200, self.register(body, ctx)
+        if method == "POST" and path == "/api/auth/login":
+            return 200, self.login(body, ctx)
+        if method == "POST" and path == "/api/auth/logout":
+            if ctx.get("token"):
+                self.store.delete_session(auth.hash_token(ctx["token"]))
+            ctx["clear_cookie"] = True
+            return 200, {"ok": True}
+        if method == "GET" and path == "/api/me":
+            self.require(user)
+            return 200, {"user": self.public_user(user)}
+
+        # ---- projects
+        if method == "GET" and path == "/api/projects":
+            self.require(user)
+            return 200, {"projects": self.store.projects(user["id"])}
+        if method == "POST" and path == "/api/projects":
+            self.require(user)
+            return 200, self.create_project(user, body)
+        match = re.fullmatch(r"/api/projects/([a-f0-9]{20})/diff", path)
+        if match:
+            self.require(user)
+            project = self.store.project(match.group(1), user["id"])
+            if not project:
+                raise HttpError(404, "no such project")
+            if method != "GET":
+                raise HttpError(405, "method not allowed")
+            return 200, self.diff_versions(project, user, query)
+
+        match = re.fullmatch(r"/api/projects/([a-f0-9]{20})", path)
+        if match:
+            self.require(user)
+            return self.project_route(method, match.group(1), user, query, body)
+
+        match = re.fullmatch(r"/api/versions/([a-f0-9]{12,32})", path)
+        if match:
+            self.require(user)
+            return self.version_route(method, match.group(1), user, query, body)
+        match = re.fullmatch(r"/api/versions/([a-f0-9]{12,32})/([a-z-]+)", path)
+        if match:
+            self.require(user)
+            return self.version_subroute(method, match.group(1), match.group(2), user, query, body)
+
+        match = re.fullmatch(r"/api/jobs/([a-f0-9]{12,32})", path)
+        if match:
+            self.require(user)
+            job = self.store.job(match.group(1))
+            if not job or job["user_id"] != user["id"]:
+                raise HttpError(404, "no such job")
+            return 200, {"job": job}
+
+        # ---- billing (web only)
+        if path.startswith("/api/billing/"):
+            return self.billing_route(method, path, user, ctx, body)
+
+        raise HttpError(404, f"no route {method} {path}")
+
+    # ---------------------------------------------------------------- auth flow
+    def register(self, body: dict, ctx: dict) -> dict:
+        limit = int(os.environ.get("PLANNER_REGISTER_LIMIT", "6"))
+        if not self.limiter.allow(f"register:{ctx.get('ip','')}", limit, 3600):
+            raise HttpError(429, "too many accounts from here; try again later")
+        try:
+            email = auth.validate_email(body.get("email", ""))
+            password = auth.validate_password(body.get("password") or "")
+        except ValueError as error:
+            raise HttpError(400, str(error)) from None
+        if self.store.user_by_email(email):
+            raise HttpError(409, "that email already has an account")
+        user = self.store.create_user(email, auth.hash_password(password),
+                                      credits=int(os.environ.get("PLANNER_FREE_CREDITS", "3")))
+        self.store.event(user["id"], "signup", email)
+        return self.start_session(user, ctx)
+
+    def login(self, body: dict, ctx: dict) -> dict:
+        email = (body.get("email") or "").strip().lower()
+        key = f"login:{ctx.get('ip','')}:{email}"
+        if not self.limiter.allow(key, 10, 900):
+            raise HttpError(429, "too many attempts; wait fifteen minutes")
+        user = self.store.user_by_email(email)
+        if not user or not auth.verify_password(body.get("password") or "", user["password"]):
+            raise HttpError(401, "email or password is wrong")
+        self.limiter.reset(key)
+        self.store.event(user["id"], "login", ctx.get("ip", ""))
+        return self.start_session(user, ctx)
+
+    def start_session(self, user: dict, ctx: dict) -> dict:
+        token, hashed = auth.new_session()
+        self.store.create_session(hashed, user["id"], auth.expiry(), ctx.get("ip", ""), ctx.get("agent", ""))
+        ctx["set_cookie"] = auth.cookie_header(token, secure=ctx.get("https", False))
+        return {"user": self.public_user(user)}
+
+    def require(self, user: Optional[dict]) -> dict:
+        if not user:
+            raise HttpError(401, "sign in to continue")
+        return user
+
+    # ------------------------------------------------------------------ projects
+    def create_project(self, user: dict, body: dict) -> dict:
+        idea = (body.get("idea") or "").strip()
+        if len(idea.split()) < 3:
+            raise HttpError(400, "describe the app in a sentence: what it does and who for")
+        if len(idea) > 600:
+            raise HttpError(400, "keep the description under 600 characters")
+        if len(self.store.projects(user["id"])) >= MAX_PROJECTS:
+            raise HttpError(400, f"the limit is {MAX_PROJECTS} projects; archive one first")
+        answers = self.clean_answers(body.get("answers") or {})
+        project = self.store.create_project(user["id"], idea, answers)
+        self.store.event(user["id"], "project", project["id"])
+        return {"project": project}
+
+    def clean_answers(self, answers: Any) -> dict:
+        """Reject wrong answers loudly. A silently dropped answer is a silently wrong plan."""
+        if not isinstance(answers, dict):
+            raise HttpError(400, "answers must be an object")
+        known = {question["id"]: question for question in self.planner.questions}
+        clean = {}
+        for key, value in answers.items():
+            question = known.get(str(key))
+            if not question:
+                raise HttpError(400, f"unknown question {key!r}")
+            allowed = [option["value"] for option in question["options"]]
+            if str(value) not in allowed:
+                raise HttpError(400, f"{key}={value!r} is not an option; choose one of {', '.join(allowed)}")
+            clean[str(key)] = str(value)
+        return clean
+
+    def project_route(self, method: str, project_id: str, user: dict, query: dict, body: dict):
+        project = self.store.project(project_id, user["id"])
+        if not project:
+            raise HttpError(404, "no such project")
+        if method == "GET":
+            versions = self.store.versions(project_id)
+            latest = self.store.version(versions[0]["id"]) if versions else None
+            return 200, {"project": project, "versions": versions,
+                         "latest": self.version_summary(latest) if latest else None}
+        if method == "DELETE":
+            self.store.delete_project(project_id, user["id"])
+            return 200, {"ok": True}
+        if method == "POST":
+            action = query.get("action", "generate")
+            if action == "generate":
+                return 200, self.start_generation(project, user, body)
+            raise HttpError(400, f"unknown action {action!r}")
+        raise HttpError(405, "method not allowed")
+
+    def start_generation(self, project: dict, user: dict, body: dict) -> dict:
+        if not self.limiter.allow(f"generate:{user['id']}", 8, 600):
+            raise HttpError(429, "slow down: eight generations per ten minutes")
+        if len(self.store.versions(project["id"])) >= MAX_VERSIONS:
+            raise HttpError(400, f"this project has {MAX_VERSIONS} versions; start a new project")
+        answers = self.clean_answers(body.get("answers") if isinstance(body.get("answers"), dict)
+                                     else json.loads(project["answers"] or "{}"))
+        notes = str(body.get("notes") or "")[:2000]
+        entitlements = self.entitlements(user)
+        want_model = bool(self.model.available and body.get("use_model", True))
+        reason = ""
+        if not self.model.available:
+            reason = "no model is configured on this server, so this plan is a framework draft"
+        elif want_model and not entitlements["can_compose_with_model"]:
+            want_model = False
+            reason = "no AI credits left — this plan is a framework draft"
+        elif not want_model:
+            reason = "AI composition was switched off for this plan"
+        self.store.touch_project(project["id"], answers)
+        job = self.store.create_job(user["id"], project["id"])
+        self.store.event(user["id"], "generate", f"{project['id']} model={want_model}")
+        thread = threading.Thread(target=self.run_job,
+                                  args=(job["id"], user["id"], project, answers, notes, want_model, reason),
+                                  daemon=True)
+        thread.start()
+        return {"job": job, "model_requested": want_model, "reason": reason}
+
+    def run_job(self, job_id: str, user_id: int, project: dict, answers: dict, notes: str,
+                want_model: bool, reason: str) -> None:
+        def stage(name: str, detail: str = "") -> None:
+            self.store.update_job(job_id, status="running", stage=name, detail=detail[:300])
+
+        try:
+            stage("engine", "deciding which of the 72 areas apply")
+            plan = self.planner.plan(project["idea"], answers)
+            stage("composing", "writing the plan with " + (self.model.name if want_model else "the framework"))
+            model = self.model if want_model else None
+            composed = compose(project["idea"], plan, self.planner.areas, model, notes)
+            meta = dict(composed["meta"])
+            if reason:
+                meta["warnings"] = list(meta.get("warnings") or []) + [reason]
+                meta.setdefault("degraded", True)
+            stage("saving", "storing version")
+            version = self.store.add_version(project["id"], plan, composed["sections"], meta, answers)
+            if meta.get("source") == "model":
+                user = self.store.user(user_id)
+                if user:
+                    auth.spend_credit(self.store, user)
+            self.store.touch_project(project["id"])
+            self.store.update_job(job_id, status="done", stage="finished", version_id=version["id"],
+                                  detail=f"version {version['number']}")
+        except Exception as error:  # noqa: BLE001 - a failed job must never kill the process
+            traceback.print_exc()
+            self.store.update_job(job_id, status="error", stage="failed", error=str(error)[:400])
+
+    def diff_versions(self, project: dict, user: dict, query: dict) -> dict:
+        a, b = query.get("a", ""), query.get("b", "")
+        old, new = self.store.version(a, user["id"]), self.store.version(b, user["id"])
+        if not old or not new:
+            raise HttpError(404, "one of those versions does not exist")
+        if old["project_id"] != project["id"] or new["project_id"] != project["id"]:
+            raise HttpError(400, "those versions belong to another project")
+        result = diff(json.loads(old["plan"]), json.loads(new["plan"]),
+                      old_label=f"v{old['number']}", new_label=f"v{new['number']}")
+        return {"diff": result, "markdown": render_diff(result, self.planner.areas)}
+
+    def version_summary(self, version: Optional[dict]) -> Optional[dict]:
+        if not version:
+            return None
+        plan = json.loads(version["plan"])
+        composed = json.loads(version["composed"])
+        meta = json.loads(version["meta"] or "{}")
+        return {"id": version["id"], "number": version["number"], "created_at": version["created_at"],
+                "title": composed.get("summary", {}).get("title") or plan["idea"],
+                "one_liner": composed.get("summary", {}).get("one_liner", ""),
+                "profile": plan["profile"]["card"], "archetype": plan["archetype"]["name"],
+                "counts": plan["counts"], "source": meta.get("source"), "model": meta.get("model", ""),
+                "degraded": meta.get("degraded", False), "warnings": meta.get("warnings", []),
+                "sections": {key: key in composed and bool(composed[key]) for key in SECTIONS}}
+
+    def version_route(self, method: str, version_id: str, user: dict, query: dict, body: dict):
+        version = self.store.version(version_id, user["id"])
+        if not version:
+            raise HttpError(404, "no such plan")
+        if method == "DELETE":
+            raise HttpError(405, "versions are kept as history")
+        if method != "GET":
+            raise HttpError(405, "method not allowed")
+        plan = json.loads(version["plan"])
+        composed = json.loads(version["composed"])
+        meta = json.loads(version["meta"] or "{}")
+        return 200, {"version": {**self.version_summary(version)},
+                     "plan": plan, "composed": composed, "meta": meta,
+                     "questions": self.planner.questions,
+                     "areas": self.planner.areas}
+
+    def version_subroute(self, method: str, version_id: str, action: str, user: dict,
+                         query: dict, body: dict):
+        version = self.store.version(version_id, user["id"])
+        if not version:
+            raise HttpError(404, "no such plan")
+        plan = json.loads(version["plan"])
+        if action == "markdown" and method == "GET":
+            composed = json.loads(version["composed"])
+            meta = json.loads(version["meta"] or "{}")
+            return 200, {"markdown": render_document(plan, composed, meta, self.planner.areas)}
+        if action == "review" and method == "GET" and query.get("template") == "1":
+            return 200, {"register": register_template(plan)}
+        if action == "review" and method == "POST":
+            result = review(plan, body.get("register") or {}, today=body.get("today"))
+            return 200, {"review": result, "markdown": render_review(result)}
+        raise HttpError(404, f"no action {action}")
+
+    # ------------------------------------------------------------------- billing
+    def billing_route(self, method: str, path: str, user: Optional[dict], ctx: dict, body: dict):
+        if path == "/api/billing/plans" and method == "GET":
+            return 200, {"plans": billing.public_plans(), "billing": billing.config()}
+        if path == "/api/billing/webhook" and method == "POST":
+            return 200, self.webhook(body, ctx)
+
+        # Everything below is a purchase path: web only, by store policy and by design.
+        if ctx.get("android"):
+            raise HttpError(403, "payments are made on the web, not in the app")
+        self.require(user)
+        if path == "/api/billing/checkout" and method == "POST":
+            return 200, billing.create_checkout(user, billing.success_url(ctx["base_url"]),
+                                                billing.cancel_url(ctx["base_url"]))
+        if path == "/api/billing/portal" and method == "POST":
+            raise HttpError(501, "the Stripe billing portal is not configured on this deployment")
+        if path == "/api/billing/dev-upgrade" and method == "POST":
+            settings = billing.config()
+            if not settings["dev_upgrade"]:
+                raise HttpError(403, "test upgrades are not enabled on this deployment")
+            self.store.set_subscription(user["id"], "pro", "active (test)")
+            self.store.event(user["id"], "billing", "test upgrade")
+            return 200, {"user": self.public_user(self.store.user(user["id"]))}
+        raise HttpError(404, f"no billing route {path}")
+
+    def webhook(self, body: dict, ctx: dict) -> dict:
+        raw = ctx.get("raw_body") or b""
+        secret = (os.environ.get("STRIPE_WEBHOOK_SECRET") or "").strip()
+        try:
+            billing.verify_signature(raw, ctx.get("stripe_signature", ""), secret)
+        except billing.BillingError as error:
+            raise HttpError(400, f"signature check failed: {error}") from None
+        outcome = billing.apply_event(self.store, body)
+        return {"received": True, "outcome": outcome}
+
+
+# --------------------------------------------------------------------- HTTP layer
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "app-planner-product/" + VERSION
+    app: App = None  # type: ignore[assignment]
+
+    def log_message(self, fmt: str, *args) -> None:
+        if os.environ.get("PLANNER_QUIET") != "1":
+            print(f"{self.address_string()} {fmt % args}")
+
+    # -- responses
+    def _send(self, status: int, body: bytes, content_type: str, extra: Optional[Dict[str, str]] = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "same-origin")
+        headers = {"Cache-Control": "no-store", **(extra or {})}
+        for key, value in headers.items():
+            self.send_header(key, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, status: int, payload: Any, extra: Optional[Dict[str, str]] = None) -> None:
+        self._send(status, json.dumps(payload, ensure_ascii=False).encode(), "application/json; charset=utf-8", extra)
+
+    def _static(self, filename: str, content_type: str) -> None:
+        path = os.path.join(WEB, filename)
+        if not os.path.isfile(path):
+            return self._json(404, {"error": "not found"})
+        with open(path, "rb") as handle:
+            # The page and the worker change with the code; a browser that caches them serves a
+            # version of the app that no longer exists. Everything else may be cached briefly.
+            fresh = filename in ("sw.js", "index.html")
+            self._send(200, handle.read(), content_type,
+                       extra={"Cache-Control": "no-cache" if fresh else "public, max-age=300"})
+
+    # -- request helpers
+    def _context(self) -> dict:
+        cookies = auth.parse_cookies(self.headers.get("Cookie", ""))
+        token = cookies.get(auth.COOKIE, "")
+        user = self.app.store.session_user(auth.hash_token(token)) if token else None
+        proto = (self.headers.get("X-Forwarded-Proto") or "http").lower()
+        host = self.headers.get("Host") or "localhost"
+        return {"user": user, "token": token, "ip": self.client_address[0],
+                "agent": self.headers.get("User-Agent", "")[:200],
+                "https": proto == "https", "base_url": f"{proto}://{host}",
+                "android": "android" in (self.headers.get("X-Client") or "").lower(),
+                "origin": self.headers.get("Origin", ""), "host": host,
+                "fetch_site": (self.headers.get("Sec-Fetch-Site") or "").lower(),
+                "forwarded_host": self.headers.get("X-Forwarded-Host", ""),
+                "stripe_signature": self.headers.get("Stripe-Signature", "")}
+
+    def _body(self) -> Tuple[dict, bytes]:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > MAX_BODY:
+            raise HttpError(413, "request too large")
+        raw = self.rfile.read(length) if length else b""
+        if not raw:
+            return {}, b""
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError:
+            raise HttpError(400, "invalid JSON") from None
+        return (data if isinstance(data, dict) else {}), raw
+
+    def _same_origin(self, ctx: dict) -> bool:
+        """Session cookies are SameSite=Lax, so a cross-site form post has no cookie to abuse.
+        This is the second lock: a browser that names another site as the origin is refused,
+        even when a reverse proxy rewrote Host (we then trust X-Forwarded-Host)."""
+        if ctx.get("fetch_site") == "cross-site":
+            return False
+        origin = ctx.get("origin") or ""
+        if not origin:
+            return True  # same-origin fetch always sends Origin; absence means a scripted client
+        netloc = urllib.parse.urlparse(origin).netloc
+        allowed = {ctx["host"], ctx.get("forwarded_host") or ""}
+        allowed.update(part.strip() for part in os.environ.get("PLANNER_ALLOWED_ORIGINS", "").split(","))
+        return netloc in {value for value in allowed if value}
+
+    def _dispatch(self, method: str) -> None:
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        query = {key: values[-1] for key, values in urllib.parse.parse_qs(parsed.query).items()}
+
+        if method == "GET" and path in STATIC:
+            filename, content_type = STATIC[path]
+            return self._static(filename, content_type)
+        if method == "GET" and path in PLAY_FILES:
+            return self._playground(PLAY_FILES[path])
+
+        ctx = self._context()
+        extra: Dict[str, str] = {}
+        try:
+            if method in ("POST", "DELETE", "PUT") and not self._same_origin(ctx):
+                raise HttpError(403, "cross-origin request refused")
+            body, raw = self._body() if method in ("POST", "PUT") else ({}, b"")
+            ctx["raw_body"] = raw
+            status, payload = self.app.route(method, path, query, body, ctx)
+            if ctx.get("set_cookie"):
+                extra["Set-Cookie"] = ctx["set_cookie"]
+            if ctx.get("clear_cookie"):
+                extra["Set-Cookie"] = auth.clear_cookie()
+            self._json(status, payload, extra)
+        except HttpError as error:
+            self._json(error.status, {"error": error.message})
+        except billing.BillingError as error:
+            self._json(400, {"error": str(error)})
+        except ModelError as error:
+            self._json(502, {"error": f"the model could not answer: {error}".replace(str(self.app.model.key), "[redacted]")})
+        except Exception:  # noqa: BLE001
+            traceback.print_exc()
+            self._json(500, {"error": "something broke on the server; the log has the detail"})
+
+    def _playground(self, filename: str) -> None:
+        path = os.path.join(PLAYGROUND, filename)
+        if not os.path.isfile(path):
+            return self._json(404, {"error": "not found"})
+        with open(path, "rb") as handle:
+            body = handle.read()
+        content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+        if filename.endswith(".js"):
+            content_type = "text/javascript; charset=utf-8"
+        elif filename.endswith(".css"):
+            content_type = "text/css; charset=utf-8"
+        elif filename.endswith(".html"):
+            content_type = "text/html; charset=utf-8"
+        self._send(200, body, content_type)
+
+    def do_GET(self) -> None:  # noqa: N802
+        self._dispatch("GET")
+
+    def do_POST(self) -> None:  # noqa: N802
+        self._dispatch("POST")
+
+    def do_DELETE(self) -> None:  # noqa: N802
+        self._dispatch("DELETE")
+
+
+def serve(port: int = 8090, host: str = "0.0.0.0", db_path: Optional[str] = None,
+          model: Optional[Model] = None) -> None:  # noqa: S104 - the preview proxy needs 0.0.0.0
+    store = Store(db_path) if db_path else Store()
+    Handler.app = App(store, model)
+    httpd = ThreadingHTTPServer((host, port), Handler)
+    httpd.daemon_threads = True
+    settings = billing.config()
+    print(f"app planner on http://{host}:{port}  ·  model: "
+          f"{Handler.app.model.describe()['model'] or 'none (framework drafts)'}  ·  payments: {settings['mode']}")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        httpd.shutdown()
+
+
+def main(argv: Optional[list] = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="planner serve", description="Serve the planner product")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8090)))
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--db", default=None, help="SQLite path (default: planner-data/planner.db)")
+    args = parser.parse_args(argv)
+    serve(args.port, args.host, args.db)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

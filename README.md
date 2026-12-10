@@ -50,7 +50,17 @@ Scope:     65 required, 7 conditional, 0 deferred
 $ python3 -m planner serve --port 8090        # the same thing in a browser
 ```
 
-→ How it reasons, and what it refuses to invent: [`planner/README.md`](planner/README.md).
+**As an AI app planner** — describe the app you want to build and get the whole plan back: the model
+writes the use cases, scenarios, flows, business model, logic, data, screens, risks, delivery and
+metrics, inside the engine's frame, and never invents a fact the plan did not establish. Run
+`python3 -m planner serve`, open `:8090`, make an account, and you get three AI plans free and
+unlimited framework drafts. Accounts, saved versions, diffs, a review register and paid plans live in
+the same process — and **payments are web-only**: Stripe Checkout on the web, never inside the
+installed app and never through a store. Without a model key it still plans; it says the sections are
+a framework draft instead of pretending.
+
+→ How it reasons, what the model may write, and what it refuses to invent:
+[`planner/README.md`](planner/README.md).
 
 **As an Android app** — the same catalogue offline on a phone: search, the 14 packs, 53 roles, the
 72-area plan with progress, and the capability audit. A PWA you can install from the browser, and a

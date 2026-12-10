@@ -207,6 +207,27 @@ class McpTests(unittest.TestCase):
         self.assertTrue(response["result"]["isError"])
         self.assertIn("thousands", response["result"]["content"][0]["text"])
 
+    def test_compose_plan_writes_a_document_without_a_model(self):
+        for fmt, needle in (("markdown", "# "), ("json", "\"sections\""), ("summary", "\"source\"")):
+            with self.subTest(fmt=fmt):
+                response = mcp_server.handle({"jsonrpc": "2.0", "id": 10, "method": "tools/call", "params": {
+                    "name": "compose_plan",
+                    "arguments": {"idea": "a marketplace where farmers sell produce to restaurants",
+                                  "format": fmt, "use_model": False}}})
+                self.assertFalse(response["result"]["isError"])
+                self.assertIn(needle, response["result"]["content"][0]["text"])
+
+    def test_compose_plan_is_honest_about_a_framework_draft(self):
+        response = mcp_server.handle({"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": {
+            "name": "compose_plan", "arguments": {"idea": "a cli that lints terraform", "use_model": False}}})
+        text = response["result"]["content"][0]["text"]
+        self.assertIn("framework draft", text)
+
+    def test_compose_plan_rejects_a_bad_idea(self):
+        response = mcp_server.handle({"jsonrpc": "2.0", "id": 12, "method": "tools/call", "params": {
+            "name": "compose_plan", "arguments": {"idea": "app", "use_model": False}}})
+        self.assertTrue(response["result"]["isError"])
+
     def test_unknown_method_is_an_error_not_a_crash(self):
         response = mcp_server.handle({"jsonrpc": "2.0", "id": 9, "method": "does/notexist"})
         self.assertEqual(response["error"]["code"], -32601)

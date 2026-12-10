@@ -1,0 +1,443 @@
+"""The product: accounts, entitlements, generation, exports, and payments that only exist on the web."""
+from __future__ import annotations
+
+import json
+import os
+import tempfile
+import threading
+import time
+import unittest
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+from planner.ai import ModelError, Model
+from planner.compose import SYSTEM_PROMPT
+from planner.product import auth
+from planner.product.db import Store
+from planner.product.server import App, Handler
+
+SECRET = "whsec_test_secret"
+
+
+class FakeModel(Model):
+    """A model that answers with a fixed, valid document — no network, no key."""
+
+    def __init__(self, fail: bool = False):
+        super().__init__(provider="openai", name="fake-composer", base_url="http://127.0.0.1:9")
+        self.fail = fail
+        self.calls = 0
+
+    def complete(self, system: str, user: str, max_tokens: int = 0, temperature: float = 0.0, retries: int = 2) -> str:
+        self.calls += 1
+        if self.fail:
+            raise ModelError("the model endpoint returned 503: busy")
+        assert "PLAN CONTEXT" in user, "the prompt must carry the plan, not just the idea"
+        payload = {
+            "summary": {"title": "Runner plan", "one_liner": "Train without injury", "audience": "New runners",
+                        "problem": "Injuries stop beginners", "solution": "Graduated plans",
+                        "success_metric": "Four weeks completed", "areas": ["S1", "P2"], "out_of_scope": [], "risks": ["Overtraining"]},
+            "use_cases": [{"name": f"Case {i}", "actor": "Runner", "goal": "Train", "preconditions": ["Healthy"],
+                           "steps": ["Open plan", "Run"], "alternatives": ["Skip a day"], "postconditions": ["Logged"],
+                           "areas": ["P2"]} for i in range(4)],
+            "scenarios": [{"name": f"Scenario {i}", "kind": "failure" if i % 2 else "happy",
+                           "narrative": "A runner misses a week", "expected": "Plan adapts", "areas": ["T8"]} for i in range(5)],
+            "flows": [{"name": "Start a plan", "trigger": "First run", "steps": [{"step": "Choose goal", "system": "app", "state": "onboarding"}],
+                       "states": ["onboarding", "active"], "errors": ["No device"], "areas": ["P7"]},
+                      {"name": "Log a run", "trigger": "Run ends", "steps": [{"step": "Confirm", "system": "app", "state": "logging"}],
+                       "states": ["logging", "done"], "errors": ["Offline"], "areas": ["P7"]}],
+            "business": {"model": "Subscription", "pricing_metric": "Monthly", "packaging": ["Free", "Pro"],
+                         "unit_economics": [{"line": "Support", "assumption": "[assumption] 10 minutes per user",
+                                             "how_to_verify": "Ticket count"}],
+                         "gtm": ["Running clubs"], "competition_questions": ["Who else plans training?"], "areas": ["S5"]},
+            "ux": {"principles": ["One tap to log"], "navigation": "Tabs: plan, log, coach",
+                   "screens": [{"name": n, "purpose": "p", "states": ["empty", "loading"], "areas": ["P6"]}
+                               for n in ("Today", "Plan", "Log", "Progress")], "accessibility": ["Large tap targets"]},
+            "logic": {"rules": [{"rule": f"Rule {i}", "why": "Safety", "error": "Blocked", "areas": ["P4"]} for i in range(3)],
+                      "permissions": [{"role": "Runner", "can": ["log"], "cannot": ["edit others"]}],
+                      "state_machines": ["plan: draft → active → done"], "edge_cases": ["Missed week"]},
+            "data": {"entities": [{"name": "Run", "fields": ["date", "distance"], "pii": "personal", "retention": "2 years"},
+                                  {"name": "Plan", "fields": ["weeks"], "pii": "none", "retention": "forever"},
+                                  {"name": "Athlete", "fields": ["goal"], "pii": "personal", "retention": "account life"}],
+                     "lifecycle": ["Signup", "Delete"], "deletion": "Hard delete within 30 days", "areas": ["T3"]},
+            "system": {"architecture": ["Mobile app, one API"], "services": ["Plans"], "integrations": ["Health sync"],
+                       "nfr": [{"metric": "p95", "target": "300ms", "why": "During a run"}], "areas": ["T2"]},
+            "risks": [{"risk": f"Risk {i}", "trigger": "Spike", "mitigation": "Cap", "owner_role": "PM", "areas": ["R6"]} for i in range(4)],
+            "delivery": {"milestones": [{"name": f"M{i}", "gate": "G2", "exit_criteria": ["Done"], "long_lead": False} for i in range(4)],
+                         "critical_path": ["Store review"], "team": ["One engineer"]},
+            "metrics": {"north_star": "Weekly runs logged", "guardrails": ["Crash rate"], "events": ["run_logged"]},
+        }
+        return json.dumps(payload)
+
+
+def sign(payload: bytes, secret: str = SECRET, timestamp: int | None = None) -> str:
+    import hashlib
+    import hmac
+
+    stamp = timestamp or int(time.time())
+    digest = hmac.new(secret.encode(), f"{stamp}.".encode() + payload, hashlib.sha256).hexdigest()
+    return f"t={stamp},v1={digest}"
+
+
+class ProductTest(unittest.TestCase):
+    model: Model = None  # type: ignore[assignment]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        os.environ["STRIPE_SECRET_KEY"] = ""
+        os.environ["STRIPE_PRICE_ID"] = ""
+        os.environ["STRIPE_WEBHOOK_SECRET"] = SECRET
+        os.environ["PLANNER_ALLOW_DEV_BILLING"] = "1"
+        Handler.app = App(Store(os.path.join(cls.tmp, "p.db")), cls.model or Model())
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        cls.httpd.daemon_threads = True
+        cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        cls.base = f"http://127.0.0.1:{cls.port}"
+        cls.app = Handler.app
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def setUp(self):
+        # Each test starts with a clean rate-limit window; the limiter has its own test.
+        self.app.limiter = auth.RateLimiter()
+
+    # -- helpers
+    def call(self, method: str, path: str, body=None, cookie: str | None = None, headers=None):
+        request = urllib.request.Request(
+            self.base + path, method=method,
+            data=json.dumps(body).encode() if body is not None else None,
+            headers={"content-type": "application/json",
+                     **({"cookie": cookie} if cookie else {}), **(headers or {})})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                raw = response.read()
+                kind = response.headers.get("content-type", "")
+                return response.status, json.loads(raw) if "json" in kind and raw else raw.decode(), response.headers
+        except urllib.error.HTTPError as error:
+            raw = error.read()
+            kind = error.headers.get("content-type", "")
+            return error.code, json.loads(raw) if "json" in kind and raw else raw.decode(), error.headers
+
+    def account(self, email: str, password: str = "correct horse battery"):
+        status, data, headers = self.call("POST", "/api/auth/register", {"email": email, "password": password})
+        self.assertEqual(status, 200, data)
+        return headers.get("Set-Cookie").split(";")[0]
+
+    def project(self, cookie: str, idea: str = "a mobile app that helps new runners train without injury"):
+        status, data, _ = self.call("POST", "/api/projects", {"idea": idea}, cookie=cookie)
+        self.assertEqual(status, 200, data)
+        return data["project"]["id"]
+
+    def generate(self, cookie: str, project_id: str, **body):
+        status, data, _ = self.call("POST", f"/api/projects/{project_id}?action=generate",
+                                    {"answers": {}, **body}, cookie=cookie)
+        self.assertEqual(status, 200, data)
+        job_id = data["job"]["id"]
+        for _ in range(120):
+            time.sleep(0.1)
+            _, job, _ = self.call("GET", f"/api/jobs/{job_id}", cookie=cookie)
+            if job["job"]["status"] in ("done", "error"):
+                return job["job"], data
+        self.fail("the job did not finish")
+
+
+class AuthAndAccess(ProductTest):
+    def test_static_surfaces_are_served(self):
+        for path, needle in (("/", b"<title>"), ("/play", b"App planner"), ("/styles.css", b"--ink"),
+                             ("/app.js", b"function"), ("/manifest.webmanifest", b"start_url")):
+            with self.subTest(path=path):
+                status, body, _ = self.call("GET", path)
+                self.assertEqual(status, 200)
+                if isinstance(body, dict):
+                    self.assertIn(needle.decode(), json.dumps(body))
+                else:
+                    self.assertIn(needle, body.encode() if isinstance(body, str) else body)
+
+    def test_the_page_can_be_installed_and_stays_honest_offline(self):
+        status, html, _ = self.call("GET", "/")
+        html = html if isinstance(html, str) else html.decode()
+        self.assertIn('rel="manifest"', html)
+        self.assertIn("/app.js", html)
+        status, script, _ = self.call("GET", "/sw.js")
+        self.assertEqual(status, 200)
+        script = script if isinstance(script, str) else script.decode()
+        self.assertIn("planner-shell", script)
+        # A cached plan would be someone else's plan: the API is never served from the cache.
+        self.assertIn('url.pathname.startsWith("/api/")', script)
+        status, manifest, _ = self.call("GET", "/manifest.webmanifest")
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(manifest["start_url"], "/")
+
+    def test_register_login_and_session(self):
+        cookie = self.account("one@example.com")
+        status, data, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["user"]["email"], "one@example.com")
+        self.assertEqual(data["user"]["entitlements"]["ai_generations"], 3)
+        status, _, _ = self.call("POST", "/api/auth/login", {"email": "one@example.com", "password": "wrong password here"})
+        self.assertEqual(status, 401)
+        status, _, headers = self.call("POST", "/api/auth/login",
+                                       {"email": "one@example.com", "password": "correct horse battery"})
+        self.assertEqual(status, 200)
+        self.assertIn("HttpOnly", headers.get("Set-Cookie"))
+
+    def test_weak_passwords_and_bad_emails_are_refused(self):
+        status, data, _ = self.call("POST", "/api/auth/register", {"email": "not-an-email", "password": "correct horse battery"})
+        self.assertEqual(status, 400)
+        status, data, _ = self.call("POST", "/api/auth/register", {"email": "two@example.com", "password": "short"})
+        self.assertEqual(status, 400)
+        self.assertIn("10 characters", data["error"])
+
+    def test_registration_is_rate_limited(self):
+        statuses = []
+        for index in range(8):
+            status, _, _ = self.call("POST", "/api/auth/register",
+                                     {"email": f"burst{index}@example.com", "password": "correct horse battery"})
+            statuses.append(status)
+        self.assertIn(200, statuses)
+        self.assertEqual(statuses[-1], 429, statuses)
+        self.assertLess(statuses.index(429), 8)
+
+    def test_duplicate_email_is_refused(self):
+        self.account("three@example.com")
+        status, data, _ = self.call("POST", "/api/auth/register", {"email": "three@example.com", "password": "correct horse battery"})
+        self.assertEqual(status, 409)
+
+    def test_anonymous_access_is_refused(self):
+        for path in ("/api/me", "/api/projects"):
+            with self.subTest(path=path):
+                status, _, _ = self.call("GET", path)
+                self.assertEqual(status, 401)
+
+    def test_one_account_cannot_read_anothers_project(self):
+        mine = self.account("four@example.com")
+        project_id = self.project(mine)
+        theirs = self.account("five@example.com")
+        status, _, _ = self.call("GET", f"/api/projects/{project_id}", cookie=theirs)
+        self.assertEqual(status, 404)
+        status, _, _ = self.call("DELETE", f"/api/projects/{project_id}", cookie=theirs)
+        self.assertEqual(status, 404)
+
+    def test_cross_origin_posts_are_refused(self):
+        cookie = self.account("six@example.com")
+        status, data, _ = self.call("POST", "/api/projects", {"idea": "a tracker for daily habits"},
+                                    cookie=cookie, headers={"Origin": "https://evil.example"})
+        self.assertEqual(status, 403)
+
+    def test_config_never_leaks_secrets(self):
+        status, data, _ = self.call("GET", "/api/config")
+        self.assertEqual(status, 200)
+        blob = json.dumps(data)
+        for secret in ("STRIPE_SECRET_KEY", "sk_", "whsec_", "PLANNER_AI_KEY"):
+            self.assertNotIn(secret, blob)
+
+    def test_playground_endpoints_are_open_and_validated(self):
+        status, data, _ = self.call("GET", "/api/questions")
+        self.assertEqual(len(data["questions"]), 23)
+        status, data, _ = self.call("POST", "/api/plan", {"idea": "a marketplace where farmers sell produce"})
+        self.assertEqual(status, 200)
+        self.assertIn("markdown", data)
+        status, _, _ = self.call("POST", "/api/plan", {"idea": "app"})
+        self.assertEqual(status, 400)
+        status, _, _ = self.call("POST", "/api/plan", {"idea": "a cli that lints terraform", "answers": {"scale": "huge"}})
+        self.assertEqual(status, 400)
+
+
+class Generation(ProductTest):
+    def test_framework_generation_produces_every_section(self):
+        cookie = self.account("seven@example.com")
+        project_id = self.project(cookie)
+        job, started = self.generate(cookie, project_id)
+        self.assertEqual(job["status"], "done", job)
+        self.assertFalse(started["model_requested"])
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}", cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["version"]["source"], "framework")
+        for section in ("summary", "use_cases", "scenarios", "flows", "business", "ux",
+                        "logic", "data", "system", "risks", "delivery", "metrics"):
+            self.assertTrue(data["composed"].get(section), f"{section} missing")
+        self.assertEqual(len(data["plan"]["gates"]), 8)
+
+    def test_markdown_export_contains_both_halves(self):
+        cookie = self.account("eight@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}/markdown", cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertIn("# Appendix — the framework this plan rests on", data["markdown"])
+        self.assertIn("## Use cases", data["markdown"])
+        self.assertGreater(len(data["markdown"].splitlines()), 200)
+
+    def test_review_round_trip(self):
+        cookie = self.account("nine@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}/review?template=1", cookie=cookie)
+        register = data["register"]
+        self.assertGreater(len(register["items"]), 40)
+        status, data, _ = self.call("POST", f"/api/versions/{job['version_id']}/review",
+                                    {"register": register}, cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["review"]["summary"]["first_gate_not_open"], "G0")
+        self.assertIn("Gate review", data["markdown"])
+
+    def test_two_versions_diff(self):
+        cookie = self.account("ten@example.com")
+        project_id = self.project(cookie)
+        first, _ = self.generate(cookie, project_id)
+        second, _ = self.generate(cookie, project_id, answers={"minors": "yes"})
+        status, data, _ = self.call(
+            "GET", f"/api/projects/{project_id}/diff?a={first['version_id']}&b={second['version_id']}",
+            cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertIn("What changed", data["markdown"])
+
+    def test_unknown_or_invalid_answers_are_refused_not_dropped(self):
+        cookie = self.account("answers@example.com")
+        status, data, _ = self.call("POST", "/api/projects",
+                                    {"idea": "a tracker for daily habits", "answers": {"nonsense": "yes"}}, cookie=cookie)
+        self.assertEqual(status, 400)
+        status, data, _ = self.call("POST", "/api/projects",
+                                    {"idea": "a tracker for daily habits", "answers": {"scale": "huge"}}, cookie=cookie)
+        self.assertEqual(status, 400)
+        self.assertIn("thousands", data["error"])
+
+    def test_short_idea_is_rejected(self):
+        cookie = self.account("eleven@example.com")
+        status, data, _ = self.call("POST", "/api/projects", {"idea": "app"}, cookie=cookie)
+        self.assertEqual(status, 400)
+
+    def test_logout_ends_the_session(self):
+        cookie = self.account("twelve@example.com")
+        self.call("POST", "/api/auth/logout", {}, cookie=cookie)
+        status, _, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(status, 401)
+
+
+class AiComposition(ProductTest):
+    model = FakeModel()
+
+    def test_model_composition_is_used_and_a_credit_spent(self):
+        cookie = self.account("thirteen@example.com")
+        project_id = self.project(cookie)
+        job, started = self.generate(cookie, project_id)
+        self.assertEqual(job["status"], "done", job)
+        self.assertTrue(started["model_requested"])
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}", cookie=cookie)
+        self.assertEqual(data["version"]["source"], "model")
+        self.assertEqual(data["version"]["model"], "fake-composer")
+        status, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(me["user"]["entitlements"]["credits"], 2)
+
+    def test_failed_model_degrades_to_the_framework_with_the_reason(self):
+        original = self.app.model
+        self.app.model = FakeModel(fail=True)
+        try:
+            cookie = self.account("fourteen@example.com")
+            project_id = self.project(cookie)
+            job, _ = self.generate(cookie, project_id)
+            self.assertEqual(job["status"], "done")
+            status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}", cookie=cookie)
+            self.assertTrue(data["meta"]["degraded"])
+            self.assertEqual(data["version"]["source"], "framework")
+            self.assertTrue(any("failed" in warning for warning in data["version"]["warnings"]))
+            status, me, _ = self.call("GET", "/api/me", cookie=cookie)
+            self.assertEqual(me["user"]["entitlements"]["credits"], 3, "a failed call must not cost a credit")
+        finally:
+            self.app.model = original
+
+    def test_no_credits_means_framework_draft_not_a_charge(self):
+        cookie = self.account("fifteen@example.com")
+        user = self.app.store.user_by_email("fifteen@example.com")
+        self.app.store.set_credits(user["id"], 0)
+        project_id = self.project(cookie)
+        job, started = self.generate(cookie, project_id)
+        self.assertFalse(started["model_requested"])
+        self.assertIn("credits", started["reason"])
+
+
+class Billing(ProductTest):
+    def test_plans_are_public_and_honest_about_mode(self):
+        status, data, _ = self.call("GET", "/api/billing/plans")
+        self.assertEqual(status, 200)
+        self.assertEqual([plan["id"] for plan in data["plans"]], ["free", "pro"])
+        self.assertIn(data["billing"]["mode"], ("unconfigured", "test", "live"))
+
+    def test_android_clients_cannot_reach_any_purchase_path(self):
+        cookie = self.account("sixteen@example.com")
+        for path in ("/api/billing/checkout", "/api/billing/dev-upgrade"):
+            with self.subTest(path=path):
+                status, data, _ = self.call("POST", path, {}, cookie=cookie, headers={"X-Client": "planner-android"})
+                self.assertEqual(status, 403)
+                self.assertIn("web", data["error"])
+
+    def test_checkout_without_a_provider_is_a_clear_error(self):
+        cookie = self.account("seventeen@example.com")
+        status, data, _ = self.call("POST", "/api/billing/checkout", {}, cookie=cookie)
+        self.assertEqual(status, 400)
+        self.assertIn("not configured", data["error"])
+
+    def test_test_mode_upgrade_is_labelled(self):
+        cookie = self.account("eighteen@example.com")
+        status, data, _ = self.call("POST", "/api/billing/dev-upgrade", {}, cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["user"]["tier"], "pro")
+        self.assertIn("test", data["user"]["subscription"]["status"])
+
+    def test_webhook_requires_a_valid_signature(self):
+        payload = json.dumps({"id": "evt_1", "type": "checkout.session.completed",
+                              "data": {"object": {"client_reference_id": "1"}}}).encode()
+        request = urllib.request.Request(self.base + "/api/billing/webhook", data=payload, method="POST",
+                                         headers={"content-type": "application/json",
+                                                  "Stripe-Signature": "t=1,v1=deadbeef"})
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request, timeout=10)
+        self.assertEqual(caught.exception.code, 400)
+
+    def test_signed_purchase_upgrades_and_replays_change_nothing(self):
+        cookie = self.account("nineteen@example.com")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        user_id = me["user"]["id"]
+        payload = json.dumps({"id": "evt_paid_1", "type": "checkout.session.completed",
+                              "data": {"object": {"client_reference_id": str(user_id),
+                                                  "customer": "cus_1", "subscription": "sub_1"}}}).encode()
+        signature = sign(payload)
+        for attempt in (1, 2):
+            request = urllib.request.Request(self.base + "/api/billing/webhook", data=payload, method="POST",
+                                             headers={"content-type": "application/json",
+                                                      "Stripe-Signature": signature})
+            with urllib.request.urlopen(request, timeout=10) as response:
+                body = json.loads(response.read())
+            if attempt == 1:
+                self.assertIn("user", body["outcome"])
+            else:
+                self.assertEqual(body["outcome"], "already handled")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(me["user"]["tier"], "pro")
+
+    def test_cancellation_returns_the_account_to_free(self):
+        cookie = self.account("twenty@example.com")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        user_id = me["user"]["id"]
+        purchase = json.dumps({"id": "evt_paid_2", "type": "checkout.session.completed",
+                               "data": {"object": {"client_reference_id": str(user_id), "customer": "cus_2",
+                                                   "subscription": "sub_2"}}}).encode()
+        request = urllib.request.Request(self.base + "/api/billing/webhook", data=purchase, method="POST",
+                                         headers={"content-type": "application/json", "Stripe-Signature": sign(purchase)})
+        urllib.request.urlopen(request, timeout=10).read()
+        cancel = json.dumps({"id": "evt_cancel_2", "type": "customer.subscription.deleted",
+                             "data": {"object": {"id": "sub_2", "customer": "cus_2", "status": "canceled"}}}).encode()
+        request = urllib.request.Request(self.base + "/api/billing/webhook", data=cancel, method="POST",
+                                         headers={"content-type": "application/json", "Stripe-Signature": sign(cancel)})
+        urllib.request.urlopen(request, timeout=10).read()
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(me["user"]["tier"], "free")
+
+
+if __name__ == "__main__":
+    unittest.main()

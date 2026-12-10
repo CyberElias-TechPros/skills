@@ -1,0 +1,857 @@
+/* The planner app. Server-rendered JSON in, DOM out; no framework, no build step. */
+(() => {
+  "use strict";
+
+  const state = {
+    config: null, user: null, projects: [], project: null, versions: [], version: null,
+    data: null, section: "overview", questions: [], answers: {}, job: null, toast: null,
+    authMode: "login", busy: false,
+  };
+
+  const root = document.getElementById("root");
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const tags = (ids) => (ids || []).length
+    ? `<span class="areas">${ids.map((id) => `<button class="area-tag" data-action="area" data-area="${esc(id)}" title="What the framework requires here">${esc(id)}</button>`).join("")}</span>`
+    : "";
+  const list = (items, ordered = false) => {
+    const rows = (items || []).filter(Boolean);
+    if (!rows.length) return "";
+    const tag = ordered ? "ol" : "ul";
+    return `<${tag}>${rows.map((item) => `<li>${esc(item)}</li>`).join("")}</${tag}>`;
+  };
+  const para = (text) => (text ? `<p>${esc(text)}</p>` : "");
+
+  // ── transport ──────────────────────────────────────────────
+  async function api(path, options = {}) {
+    const init = { method: options.method || "GET", headers: {}, credentials: "same-origin" };
+    if (options.body !== undefined) {
+      init.headers["content-type"] = "application/json";
+      init.body = JSON.stringify(options.body);
+    }
+    const response = await fetch(path, init);
+    const data = await response.json().catch(() => ({ error: `unexpected response (${response.status})` }));
+    if (!response.ok) throw new Error(data.error || `request failed (${response.status})`);
+    return data;
+  }
+
+  function toast(message, bad = false) {
+    document.querySelectorAll(".toast").forEach((node) => node.remove());
+    const node = document.createElement("div");
+    node.className = "toast" + (bad ? " bad" : "");
+    node.textContent = message;
+    document.body.appendChild(node);
+    setTimeout(() => node.remove(), bad ? 6000 : 2600);
+  }
+
+  function download(name, text, type = "text/markdown") {
+    const blob = new Blob([text], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const slug = (text) => (text || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "plan";
+  const installed = () => window.matchMedia?.("(display-mode: standalone)")?.matches || /Android/i.test(navigator.userAgent);
+
+  // ── router ─────────────────────────────────────────────────
+  function route() {
+    const hash = location.hash.replace(/^#/, "") || "/";
+    const parts = hash.split("/").filter(Boolean);
+    if (parts[0] === "signin") { state.authMode = "login"; return viewAuth(); }
+    if (parts[0] === "signup") { state.authMode = "register"; return viewAuth(); }
+    if (parts[0] === "pricing") return viewPricing();
+    if (parts[0] === "p" && parts[1]) {
+      if (!state.user) return (location.hash = "#/signin");
+      return openProject(parts[1], parts[3] || null, parts[5] || "overview");
+    }
+    if (!state.user) return viewLanding();
+    return viewWorkspace();
+  }
+
+  // ── chrome ─────────────────────────────────────────────────
+  function chrome(inner) {
+    const user = state.user;
+    const entitlement = user?.entitlements || {};
+    const credits = entitlement.tier === "pro" ? "Pro" : `${entitlement.credits ?? 0} AI credits`;
+    return `
+      <div class="top">
+        <a class="brand" href="#/"><span class="mark">◲</span> Planner</a>
+        <span class="grow"></span>
+        ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
+                  <span class="who">${esc(user.email)}</span>
+                  <button class="ghost small" data-action="pricing">Plan</button>
+                  <button class="ghost small" data-action="logout">Sign out</button>`
+                : `<a class="ghost small" href="#/pricing" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Pricing</a>
+                   <a class="ghost small" href="#/signin" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Sign in</a>`}
+      </div>
+      ${inner}`;
+  }
+
+  // ── landing ────────────────────────────────────────────────
+  function viewLanding() {
+    root.innerHTML = chrome(`
+      <div class="landing">
+        <div class="hero">
+          <div class="eyebrow">An app idea in · a whole plan out</div>
+          <h1>Describe the app.<br>Get the plan you would have spent a month writing.</h1>
+          <p class="lede">The planner reads your idea, decides which of 72 planning areas actually apply,
+            then writes the whole thing: use cases, scenarios, flows, business model, screens, rules, data,
+            system, risks, delivery and metrics — every item tracing back to an area it has to answer.</p>
+          <div class="actions">
+            <a href="#/signup" class="primary" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:9px">Start free</a>
+            <a href="/play" style="padding:10px 14px;text-decoration:none;color:var(--ink-soft)">Try it without an account →</a>
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div class="card"><div class="step">01</div><h3>It decides what matters</h3>
+            <p>A deterministic engine classifies the idea against 85 archetypes, sets complexity, assurance
+               and purpose tiers, and fires 24 trigger rules — so a clinic and a CLI get different plans.</p></div>
+          <div class="card"><div class="step">02</div><h3>Then it writes it out</h3>
+            <p>A model composes the document against that scope: the actors, the happy and failure paths,
+               the state names, the screens, the rules, the entities, the targets.</p></div>
+          <div class="card"><div class="step">03</div><h3>And it holds you to it</h3>
+            <p>Every plan can be reviewed against evidence. A gate opens when the artefact exists — not
+               when the date arrives. Plans are deterministic, so two versions can be diffed exactly.</p></div>
+        </div>
+
+        <div class="sample">
+          <header><strong style="color:var(--ink)">What you get</strong><span>·</span><span>excerpt from a marketplace plan</span></header>
+          <div class="body">
+            <div>
+              <h4>Use case — restaurant places a standing order</h4>
+              <ul><li>Actor: restaurant buyer · Goal: reorder this week's produce</li>
+                <li>Steps: browse availability → confirm quantities → approve price → pay on delivery</li>
+                <li>Failure: a farmer cancels at 06:00 — the buyer is offered a substitute before dispatch</li></ul>
+              <h4 style="margin-top:14px">Business</h4>
+              <ul><li>Take rate on the transaction, not a subscription</li>
+                <li>[assumption] delivery cost per drop below 8% of basket — verify with three real routes</li></ul>
+            </div>
+            <div>
+              <h4>Screens</h4>
+              <ul><li>Availability board · empty / loading / stale-price states</li>
+                <li>Checkout · payment failure, partial stock, delivery slot</li>
+                <li>Dispute · photo evidence, SLA clock, outcome</li></ul>
+              <h4 style="margin-top:14px">Risks</h4>
+              <ul><li>Liquidity: supply and demand in one postcode — trigger, mitigation, owner</li>
+                <li>Disintermediation: buyer and farmer exchange numbers off-platform</li></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing" id="pricing"></div>
+        <div class="footer-note">The planner is engineering and product guidance, not legal, financial or tax advice.
+          It names GDPR and the Nigeria Data Protection Act 2023 where they apply; a lawyer decides what binds you.</div>
+      </div>`);
+    renderPricingCards(document.getElementById("pricing"));
+  }
+
+  // ── auth ───────────────────────────────────────────────────
+  function viewAuth() {
+    const register = state.authMode === "register";
+    root.innerHTML = chrome(`
+      <div class="auth">
+        <div class="card">
+          <div class="tabs">
+            <button data-action="auth-mode" data-mode="login" aria-pressed="${!register}">Sign in</button>
+            <button data-action="auth-mode" data-mode="register" aria-pressed="${register}">Create account</button>
+          </div>
+          <form id="auth-form" novalidate>
+            <div class="field"><label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div class="field"><label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="${register ? "new-password" : "current-password"}" required>
+              ${register ? `<div class="form-note">At least 10 characters. Stored as a PBKDF2 hash, never in plain text.</div>` : ""}</div>
+            <div class="form-error" id="auth-error"></div>
+            <button class="primary" type="submit" style="width:100%">${register ? "Create account" : "Sign in"}</button>
+          </form>
+          <p class="form-note">Free accounts include 3 AI-written plans and unlimited framework drafts.</p>
+        </div>
+      </div>`);
+
+    document.getElementById("auth-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = event.target.querySelector("button[type=submit]");
+      button.disabled = true;
+      try {
+        const payload = { email: document.getElementById("email").value, password: document.getElementById("password").value };
+        const data = await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: payload });
+        state.user = data.user;
+        await bootstrap();
+        location.hash = "#/";
+      } catch (error) {
+        document.getElementById("auth-error").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  // ── workspace ──────────────────────────────────────────────
+  function viewWorkspace() {
+    root.innerHTML = chrome(`
+      <div class="app">
+        <aside class="side">
+          <h2>Projects</h2>
+          <div id="project-list">${projectListHtml()}</div>
+          <h2>New plan</h2>
+          <button class="primary" style="width:100%" data-action="new-project">Describe an app</button>
+          <h2>Elsewhere</h2>
+          <a href="/play" style="font-size:13px">Open playground</a>
+        </aside>
+        <main class="main" id="main">
+          ${state.projects.length ? `<div class="empty"><h2>Pick a project</h2><p>Or describe a new app — the plan takes about a minute.</p></div>`
+            : emptyComposer()}
+        </main>
+      </div>`);
+    wireComposer();
+  }
+
+  function projectListHtml() {
+    if (!state.projects.length) return `<p class="hint">Nothing yet.</p>`;
+    return state.projects.map((project) => `
+      <button class="project" data-action="open" data-id="${project.id}" aria-current="${state.project?.id === project.id}">
+        <span class="t">${esc(project.title || project.idea)}</span>
+        <span class="m">${project.versions ? `${project.versions} version${project.versions > 1 ? "s" : ""}` : "no plan yet"} · ${esc((project.updated_at || "").slice(0, 10))}</span>
+      </button>`).join("");
+  }
+
+  function emptyComposer() {
+    return `<div style="max-width:720px">
+      <h1>What are you building?</h1>
+      <p class="sub">One or two sentences. What it does, and who it is for. The planner asks the rest.</p>
+      <div class="composer" id="composer">${composerHtml()}</div>
+    </div>`;
+  }
+
+  function composerHtml() {
+    return `
+      <div class="field">
+        <label for="idea">The app</label>
+        <textarea id="idea" rows="3" maxlength="600" placeholder="a marketplace where farmers sell produce to restaurants, with delivery and payments"></textarea>
+      </div>
+      <div class="chips">
+        <button data-action="example" data-idea="a marketplace where farmers sell produce to restaurants, with delivery and payments">farm marketplace</button>
+        <button data-action="example" data-idea="a mobile app that helps new runners train without injury">running coach</button>
+        <button data-action="example" data-idea="internal tool for a support team to manage customer tickets across email and whatsapp">support inbox</button>
+        <button data-action="example" data-idea="an AI assistant that answers questions about a company's own documents">documents Q&A</button>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="notes">Anything it must respect? (optional)</label>
+        <textarea id="notes" rows="2" maxlength="2000" placeholder="Budget, deadline, regulation, an existing system, a team of two…"></textarea>
+      </div>
+      <details class="questions">
+        <summary>Answer questions yourself (optional — otherwise the planner infers them)</summary>
+        <div class="qgrid" id="qgrid">${questionGridHtml()}</div>
+      </details>
+      <div class="actions-row">
+        <button class="primary" id="generate" data-action="generate">Generate plan</button>
+        <span class="hint" id="composer-hint">${state.config?.model?.available ? `Written by ${esc(state.config.model.model)}` : "Framework draft — no model configured on this server"}</span>
+      </div>
+      <div id="progress"></div>`;
+  }
+
+  function questionGridHtml() {
+    return state.questions.slice(0, 12).map((question) => `
+      <div class="q">
+        <label for="q-${question.id}">${esc(question.text)}</label>
+        <select id="q-${question.id}" data-q="${question.id}">
+          <option value="">let the planner infer</option>
+          ${question.options.map((option) => `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join("")}
+        </select>
+      </div>`).join("");
+  }
+
+  function wireComposer() {
+    const idea = document.getElementById("idea");
+    if (!idea) return;
+    idea.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) document.getElementById("generate").click();
+    });
+  }
+
+  function readComposer() {
+    const idea = document.getElementById("idea")?.value.trim() || "";
+    const notes = document.getElementById("notes")?.value.trim() || "";
+    const answers = {};
+    document.querySelectorAll("#qgrid select[data-q]").forEach((select) => {
+      if (select.value) answers[select.dataset.q] = select.value;
+    });
+    return { idea, notes, answers };
+  }
+
+  // ── generation ─────────────────────────────────────────────
+  async function generate() {
+    const { idea, notes, answers } = readComposer();
+    if (idea.split(/\s+/).filter(Boolean).length < 3) return toast("Describe the app in a sentence first.", true);
+    const progress = document.getElementById("progress");
+    const button = document.getElementById("generate");
+    button.disabled = true;
+    progress.innerHTML = `<div class="progress"><div class="stage"><span class="spinner"></span>
+      <span id="progress-text">Reading the idea…</span></div><div class="bar"><span id="bar" style="width:8%"></span></div></div>`;
+    try {
+      const created = state.project?.id
+        ? { project: state.project }
+        : await api("/api/projects", { method: "POST", body: { idea, answers } });
+      state.project = created.project;
+      state.projects = (await api("/api/projects")).projects;
+      const started = await api(`/api/projects/${state.project.id}?action=generate`,
+        { method: "POST", body: { answers, notes, use_model: true } });
+      if (started.reason) toast(started.reason, true);
+      await pollJob(started.job.id);
+    } catch (error) {
+      button.disabled = false;
+      progress.innerHTML = `<div class="banner bad">${esc(error.message)}</div>`;
+    }
+  }
+
+  async function pollJob(jobId) {
+    const text = () => document.getElementById("progress-text");
+    const bar = () => document.getElementById("bar");
+    const widths = { queued: 8, engine: 28, composing: 66, saving: 88, finished: 100 };
+    for (let attempt = 0; attempt < 300; attempt += 1) {
+      const { job } = await api(`/api/jobs/${jobId}`);
+      if (text()) text().textContent = job.detail || job.stage;
+      if (bar()) bar().style.width = `${widths[job.stage] || 40}%`;
+      if (job.status === "done") {
+        await openVersion(job.version_id);
+        const wanted = `#/p/${state.project.id}/v/${job.version_id}/${state.section}`;
+        if (location.hash !== wanted) history.replaceState(null, "", wanted);
+        return;
+      }
+      if (job.status === "error") {
+        document.getElementById("progress").innerHTML = `<div class="banner bad">The plan failed: ${esc(job.error || "unknown error")}</div>`;
+        return;
+      }
+      await new Promise((done) => setTimeout(done, 1200));
+    }
+    document.getElementById("progress").innerHTML = `<div class="banner">Still working — refresh in a minute. The job continues on the server.</div>`;
+  }
+
+  // ── project / version ──────────────────────────────────────
+  async function openProject(projectId, versionId = null, section = "overview") {
+    try {
+      const data = await api(`/api/projects/${projectId}`);
+      state.project = data.project;
+      state.versions = data.versions || [];
+      const target = versionId || state.versions[0]?.id;
+      if (target) return openVersion(target, section);
+      renderProjectShell();
+    } catch (error) {
+      toast(error.message, true);
+      location.hash = "#/";
+    }
+  }
+
+  function renderProjectShell() {
+    root.innerHTML = chrome(`
+      <div class="app">
+        <aside class="side"><h2>Projects</h2><div id="project-list">${projectListHtml()}</div>
+          <h2>New plan</h2><button class="primary" style="width:100%" data-action="new-project">Describe an app</button></aside>
+        <main class="main">
+          <div class="head"><div><h1>${esc(state.project.title || state.project.idea)}</h1>
+            <div class="sub">${esc(state.project.idea)}</div></div></div>
+          <div class="composer">${composerHtml()}</div>
+        </main>
+      </div>`);
+    wireComposer();
+  }
+
+  async function openVersion(versionId, section = null) {
+    const data = await api(`/api/versions/${versionId}`);
+    state.data = data;
+    state.version = data.version;
+    state.section = section || state.section || "overview";
+    if (state.project) state.versions = (await api(`/api/projects/${state.project.id}`)).versions || state.versions;
+    renderVersion();
+  }
+
+  function renderVersion() {
+    if (!state.data) return;
+    const { version, composed, meta, plan } = state.data;
+    const warnings = (meta.warnings || []).filter(Boolean);
+    const banner = meta.degraded
+      ? `<div class="banner">${meta.source === "model" ? "Composed with warnings." : "This is a framework draft, not AI prose."}
+           ${meta.reason ? esc(meta.reason) : ""} ${warnings.length ? `<details style="margin-top:6px"><summary>${warnings.length} note${warnings.length > 1 ? "s" : ""}</summary>${list(warnings)}</details>` : ""}</div>`
+      : "";
+    const source = meta.source === "model"
+      ? `written by ${esc(meta.model)}`
+      : "framework draft";
+    root.innerHTML = chrome(`
+      <div class="app">
+        <aside class="side">
+          <h2>Projects</h2><div id="project-list">${projectListHtml()}</div>
+          <h2>New plan</h2><button class="primary" style="width:100%" data-action="new-project">Describe an app</button>
+          <h2>Versions</h2>
+          <div class="versions" style="flex-direction:column;align-items:stretch">
+            ${state.versions.map((item) => `<button data-action="version" data-id="${item.id}" aria-current="${item.id === version.id}">v${item.number} · ${esc((item.created_at || "").slice(0, 16).replace("T", " "))}</button>`).join("")}
+          </div>
+          ${state.versions.length > 1 ? `<button class="ghost small" style="width:100%;margin-top:8px" data-action="diff">Compare latest two</button>` : ""}
+        </aside>
+        <main class="main">
+          <div class="head">
+            <div>
+              <div class="meta-line">${esc(source)} · v${version.number} · ${esc(plan.profile.card)} · ${esc(plan.archetype.name || "unclassified")}</div>
+              <h1>${esc(composed.summary?.title || plan.idea)}</h1>
+              <div class="sub">${esc(composed.summary?.one_liner || plan.idea)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="small" data-action="download-md">Markdown</button>
+              <button class="small" data-action="download-json">JSON</button>
+            </div>
+          </div>
+          ${banner}
+          <div class="snav">${sectionNav()}</div>
+          <div id="section-body">${renderSection()}</div>
+        </main>
+      </div>`);
+  }
+
+  const SECTION_LABELS = [["overview", "Overview"], ["use_cases", "Use cases"], ["scenarios", "Scenarios"],
+    ["flows", "Flows"], ["business", "Business"], ["ux", "UI / UX"], ["logic", "Logic"], ["data", "Data"],
+    ["system", "System"], ["risks", "Risks"], ["delivery", "Delivery"], ["metrics", "Metrics"],
+    ["framework", "Framework map"], ["gates", "Gates & review"], ["export", "Export"]];
+
+  function sectionNav() {
+    return SECTION_LABELS.map(([key, label]) =>
+      `<button data-action="section" data-section="${key}" aria-current="${state.section === key}">${label}</button>`).join("");
+  }
+
+  // ── section renderers ──────────────────────────────────────
+  function renderSection() {
+    const { composed, plan } = state.data;
+    switch (state.section) {
+      case "overview": return renderOverview(plan, composed);
+      case "use_cases": return renderUseCases(composed.use_cases);
+      case "scenarios": return renderScenarios(composed.scenarios);
+      case "flows": return renderFlows(composed.flows);
+      case "business": return renderBusiness(composed.business);
+      case "ux": return renderUx(composed.ux);
+      case "logic": return renderLogic(composed.logic);
+      case "data": return renderData(composed.data);
+      case "system": return renderSystem(composed.system);
+      case "risks": return renderRisks(composed.risks);
+      case "delivery": return renderDelivery(composed.delivery);
+      case "metrics": return renderMetrics(composed.metrics);
+      case "framework": return renderFramework(plan);
+      case "gates": return renderGates(plan);
+      case "export": return renderExport();
+      default: return renderOverview(plan, composed);
+    }
+  }
+
+  function renderOverview(plan, composed) {
+    const tier = (axis, label) => `<div class="card"><div class="meta-line">${label}</div>
+      <div class="v">${esc(plan.profile[axis].tier)}</div>
+      <div class="w">${esc(plan.profile[axis].reasons.join("; "))}</div></div>`;
+    return `<div class="section">
+      <div class="tier">${tier("complexity", "Complexity")}${tier("assurance", "Assurance")}${tier("purpose", "Purpose depth")}</div>
+      <h2 style="margin-top:26px">The plan in one page</h2>
+      ${composed.summary?.problem ? `<p><strong>The problem.</strong> ${esc(composed.summary.problem)}</p>` : ""}
+      ${composed.summary?.solution ? `<p><strong>The product.</strong> ${esc(composed.summary.solution)}</p>` : ""}
+      ${composed.summary?.audience ? `<p><strong>Who it is for.</strong> ${esc(composed.summary.audience)}</p>` : ""}
+      ${composed.summary?.success_metric ? `<p><strong>Success looks like.</strong> ${esc(composed.summary.success_metric)}</p>` : ""}
+      <div class="split" style="margin-top:18px">
+        <div><h3>What could kill it</h3>${list(composed.summary?.risks)}</div>
+        <div><h3>Deliberately out of scope</h3>${list(composed.summary?.out_of_scope)}</div>
+      </div>
+      <h3>How the framework read the idea</h3>
+      <dl class="kv">
+        <dt>Archetype</dt><dd>${esc(plan.archetype.name || "unclassified")} — ${esc(plan.archetype.family || "")} <span class="muted">(${esc(plan.archetype.confidence.level)})</span></dd>
+        <dt>Classic failure</dt><dd>${esc(plan.archetype.classic_failure || "unknown")}</dd>
+        <dt>Scope</dt><dd>${plan.counts.required} areas required · ${plan.counts.conditional} conditional · ${plan.counts.deferred} deferred</dd>
+        <dt>Roles</dt><dd>${plan.counts.roles} implied${plan.coverage.gaps.length ? ` · nobody yet accountable for ${esc(plan.coverage.gaps.join(", "))}` : ""}</dd>
+        <dt>Open questions</dt><dd>${plan.unknowns.length} unanswered</dd>
+      </dl>
+      <h3>Next moves</h3>
+      ${plan.actions.slice(0, 5).map((action) => `<p><strong>${esc(action.area)} ${esc(action.title)}</strong> — ${esc(action.action)} <span class="meta-line">${esc(action.gate)}</span></p>`).join("")}
+    </div>`;
+  }
+
+  function renderUseCases(cases = []) {
+    if (!cases.length) return `<div class="banner">No use cases were returned. Regenerate, or write them against P1 and P2.</div>`;
+    return `<div class="section"><h2>Use cases</h2>
+      <p>Who does what, and what has to be true before and after. The failure branch is part of the case.</p>
+      ${cases.map((item) => `<div class="card" style="margin-bottom:14px">
+        <h3 style="margin-top:0">${esc(item.name)} ${tags(item.areas)}</h3>
+        <p><strong>Actor.</strong> ${esc(item.actor || "—")} &nbsp; <strong>Goal.</strong> ${esc(item.goal || "—")}</p>
+        ${item.preconditions?.length ? `<div class="split"><div><h4>Before</h4>${list(item.preconditions)}</div><div><h4>After</h4>${list(item.postconditions)}</div></div>` : ""}
+        ${item.steps?.length ? `<h4>Steps</h4>${list(item.steps, true)}` : ""}
+        ${item.alternatives?.length ? `<h4>If it goes wrong</h4>${list(item.alternatives)}` : ""}
+      </div>`).join("")}</div>`;
+  }
+
+  function renderScenarios(items = []) {
+    if (!items.length) return `<div class="banner">No scenarios were returned.</div>`;
+    return `<div class="section"><h2>Scenarios</h2>
+      <p>Concrete paths through the product, including the ones that go wrong or get abused.</p>
+      <div class="scroll"><table><thead><tr><th>Scenario</th><th>Kind</th><th>What happens</th><th>Expected</th><th>Areas</th></tr></thead><tbody>
+      ${items.map((item) => `<tr><td><strong>${esc(item.name)}</strong></td><td>${esc(item.kind)}</td>
+        <td>${esc(item.narrative)}</td><td>${esc(item.expected)}</td><td>${tags(item.areas)}</td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  }
+
+  function renderFlows(items = []) {
+    if (!items.length) return `<div class="banner">No flows were returned.</div>`;
+    return `<div class="section"><h2>Flows</h2>
+      ${items.map((flow) => `<div class="card" style="margin-bottom:16px">
+        <h3 style="margin-top:0">${esc(flow.name)} ${tags(flow.areas)}</h3>
+        <p class="meta-line">Trigger: ${esc(flow.trigger || "—")}</p>
+        ${flow.steps?.length ? `<table><thead><tr><th>#</th><th>Step</th><th>System</th><th>State</th></tr></thead><tbody>
+          ${flow.steps.map((step, index) => `<tr><td>${index + 1}</td><td>${esc(step.step)}</td><td>${esc(step.system)}</td><td>${esc(step.state)}</td></tr>`).join("")}
+        </tbody></table>` : ""}
+        ${flow.states?.length ? `<p><strong>States.</strong> ${flow.states.map((s) => `<code>${esc(s)}</code>`).join(" ")}</p>` : ""}
+        ${flow.errors?.length ? `<h4>Failure paths</h4>${list(flow.errors)}` : ""}
+      </div>`).join("")}</div>`;
+  }
+
+  function renderBusiness(business = {}) {
+    return `<div class="section"><h2>Business</h2>
+      ${business.model ? `<p><strong>Model.</strong> ${esc(business.model)}</p>` : ""}
+      ${business.pricing_metric ? `<p><strong>Pricing metric.</strong> ${esc(business.pricing_metric)}</p>` : ""}
+      ${business.packaging?.length ? `<h3>Packaging</h3>${list(business.packaging)}` : ""}
+      ${business.unit_economics?.length ? `<h3>Unit economics</h3>
+        <p class="hint">Figures are assumptions to verify, never facts the planner claims to know.</p>
+        <div class="scroll"><table><thead><tr><th>Line</th><th>Assumption</th><th>How to verify</th></tr></thead><tbody>
+        ${business.unit_economics.map((row) => `<tr><td>${esc(row.line)}</td><td>${esc(row.assumption)}</td><td>${esc(row.how_to_verify)}</td></tr>`).join("")}
+        </tbody></table></div>` : ""}
+      ${business.gtm?.length ? `<h3>Go to market</h3>${list(business.gtm)}` : ""}
+      ${business.competition_questions?.length ? `<h3>Questions about competitors</h3>
+        <p class="hint">The planner has no competitor data and does not invent any. These are the questions you must answer.</p>
+        ${list(business.competition_questions)}` : ""}
+      ${tags(business.areas)}
+    </div>`;
+  }
+
+  function renderUx(ux = {}) {
+    return `<div class="section"><h2>UI and UX</h2>
+      ${ux.navigation ? `<p><strong>Navigation.</strong> ${esc(ux.navigation)}</p>` : ""}
+      ${ux.screens?.length ? `<table><thead><tr><th>Screen</th><th>Purpose</th><th>States</th><th>Areas</th></tr></thead><tbody>
+        ${ux.screens.map((screen) => `<tr><td><strong>${esc(screen.name)}</strong></td><td>${esc(screen.purpose)}</td>
+          <td>${(screen.states || []).map((state) => `<code>${esc(state)}</code>`).join(" ") || "—"}</td><td>${tags(screen.areas)}</td></tr>`).join("")}
+      </tbody></table>` : ""}
+      <div class="split">
+        <div>${ux.principles?.length ? `<h3>Principles</h3>${list(ux.principles)}` : ""}</div>
+        <div>${ux.accessibility?.length ? `<h3>Accessibility</h3>${list(ux.accessibility)}` : ""}</div>
+      </div></div>`;
+  }
+
+  function renderLogic(logic = {}) {
+    return `<div class="section"><h2>Rules and logic</h2>
+      ${logic.rules?.length ? `<table><thead><tr><th>Rule</th><th>Why</th><th>When it fails, the user sees</th><th>Areas</th></tr></thead><tbody>
+        ${logic.rules.map((rule) => `<tr><td>${esc(rule.rule)}</td><td>${esc(rule.why)}</td><td>${esc(rule.error)}</td><td>${tags(rule.areas)}</td></tr>`).join("")}
+      </tbody></table>` : ""}
+      ${logic.permissions?.length ? `<h3>Permissions</h3><table><thead><tr><th>Role</th><th>Can</th><th>Cannot</th></tr></thead><tbody>
+        ${logic.permissions.map((row) => `<tr><td>${esc(row.role)}</td><td>${esc((row.can || []).join(", "))}</td><td>${esc((row.cannot || []).join(", "))}</td></tr>`).join("")}
+      </tbody></table>` : ""}
+      ${logic.state_machines?.length ? `<h3>State machines</h3>${list(logic.state_machines)}` : ""}
+      ${logic.edge_cases?.length ? `<h3>Edge cases</h3>${list(logic.edge_cases)}` : ""}
+    </div>`;
+  }
+
+  function renderData(data = {}) {
+    return `<div class="section"><h2>Data</h2>
+      <p>Personal data is a design decision, not a column type. Retention and deletion are part of the model.</p>
+      ${data.entities?.length ? `<table><thead><tr><th>Entity</th><th>Fields</th><th>Personal data</th><th>Retention</th></tr></thead><tbody>
+        ${data.entities.map((entity) => `<tr><td><strong>${esc(entity.name)}</strong></td><td>${esc((entity.fields || []).join(", "))}</td>
+          <td><span class="pill ${entity.pii === "none" ? "" : "warn"}">${esc(entity.pii)}</span></td><td>${esc(entity.retention)}</td></tr>`).join("")}
+      </tbody></table>` : ""}
+      ${data.lifecycle?.length ? `<h3>Lifecycle</h3>${list(data.lifecycle)}` : ""}
+      ${data.deletion ? `<p><strong>Deletion.</strong> ${esc(data.deletion)}</p>` : ""}
+      ${tags(data.areas)}</div>`;
+  }
+
+  function renderSystem(system = {}) {
+    return `<div class="section"><h2>System</h2>
+      ${system.architecture?.length ? `<h3>Architecture</h3>${list(system.architecture)}` : ""}
+      ${system.services?.length ? `<h3>Services</h3>${list(system.services)}` : ""}
+      ${system.integrations?.length ? `<h3>Integrations</h3>${list(system.integrations)}` : ""}
+      ${system.nfr?.length ? `<h3>Non-functional targets</h3>
+        <p class="hint">Targets to confirm, not measurements. Each needs a way to be measured.</p>
+        <table><thead><tr><th>Metric</th><th>Target</th><th>Why</th></tr></thead><tbody>
+        ${system.nfr.map((row) => `<tr><td>${esc(row.metric)}</td><td>${esc(row.target)}</td><td>${esc(row.why)}</td></tr>`).join("")}
+        </tbody></table>` : ""}
+      ${tags(system.areas)}</div>`;
+  }
+
+  function renderRisks(risks = []) {
+    if (!risks.length) return `<div class="banner">No risks were returned.</div>`;
+    return `<div class="section"><h2>Risks</h2>
+      <p>Each one needs a trigger, a mitigation and a role that owns it — otherwise it is a worry.</p>
+      <table><thead><tr><th>Risk</th><th>Trigger</th><th>Mitigation</th><th>Owner</th><th>Areas</th></tr></thead><tbody>
+      ${risks.map((risk) => `<tr><td><strong>${esc(risk.risk)}</strong></td><td>${esc(risk.trigger)}</td>
+        <td>${esc(risk.mitigation)}</td><td>${esc(risk.owner_role)}</td><td>${tags(risk.areas)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+
+  function renderDelivery(delivery = {}) {
+    return `<div class="section"><h2>Delivery</h2>
+      <p>Milestones are gates, not dates: each closes when its exit criteria exist.</p>
+      ${delivery.milestones?.length ? `<table><thead><tr><th>Milestone</th><th>Gate</th><th>Exit criteria</th><th>Long lead</th></tr></thead><tbody>
+        ${delivery.milestones.map((item) => `<tr><td><strong>${esc(item.name)}</strong></td><td>${esc(item.gate)}</td>
+          <td>${esc((item.exit_criteria || []).join("; "))}</td><td>${item.long_lead ? '<span class="pill warn">yes</span>' : "no"}</td></tr>`).join("")}
+      </tbody></table>` : ""}
+      ${delivery.critical_path?.length ? `<h3>Critical path</h3>${list(delivery.critical_path)}` : ""}
+      ${delivery.team?.length ? `<h3>Team implied by the scope</h3>${list(delivery.team)}` : ""}
+    </div>`;
+  }
+
+  function renderMetrics(metrics = {}) {
+    return `<div class="section"><h2>Metrics</h2>
+      ${metrics.north_star ? `<p><strong>North star.</strong> ${esc(metrics.north_star)}</p>` : ""}
+      ${metrics.guardrails?.length ? `<h3>Guardrails</h3>${list(metrics.guardrails)}` : ""}
+      ${metrics.events?.length ? `<h3>Events to instrument</h3>${list(metrics.events)}` : ""}
+    </div>`;
+  }
+
+  function renderFramework(plan) {
+    const areas = state.data.areas || {};
+    const byLayer = {};
+    plan.required.forEach((id) => {
+      const area = areas[id];
+      if (!area) return;
+      (byLayer[area.layer] = byLayer[area.layer] || []).push(id);
+    });
+    const layers = Object.keys(byLayer).sort((a, b) => a - b).map((layer) => `
+      <h3>Layer ${layer} — ${esc(areas[byLayer[layer][0]].layerName)}</h3>
+      <table><thead><tr><th>Area</th><th>What it must do</th><th>Evidence that closes it</th><th>Accountable</th></tr></thead><tbody>
+      ${byLayer[layer].map((id) => `<tr><td><code>${esc(id)}</code> ${esc(areas[id].title)}</td>
+        <td>${esc(areas[id].requirement)}</td><td>${esc(areas[id].evidence)}</td><td>${esc(areas[id].roleLabel)}</td></tr>`).join("")}
+      </tbody></table>`).join("");
+    return `<div class="section"><h2>The framework map</h2>
+      <p>${plan.counts.required} of 72 areas apply. This is the deterministic half of the plan: it is what the
+        prose above has to answer, and it is the same every time for the same idea and answers.</p>${layers}</div>`;
+  }
+
+  function renderGates(plan) {
+    const gates = plan.gates.map((gate) => `<div class="card" style="margin-bottom:12px">
+      <h3 style="margin-top:0">${esc(gate.id)} · ${esc(gate.title)}</h3>
+      <p class="meta-line">${esc(gate.question)}</p>
+      <table><thead><tr><th>Required</th><th>Evidence</th><th>Your areas</th><th>Where you stand</th></tr></thead><tbody>
+      ${gate.rows.map((row) => `<tr><td>${esc(row.required)}</td><td>${esc(row.evidence)}</td>
+        <td>${esc((row.applies_to || []).join(", ") || "—")}</td><td>${esc(row.status || "")}</td></tr>`).join("")}
+      </tbody></table></div>`).join("");
+    return `<div class="section"><h2>Gates and review</h2>
+      <p>Evidence, not dates. Paste an evidence register to see which gates actually open.</p>
+      ${gates}
+      <h3>Review this plan</h3>
+      <div class="split">
+        <div><button class="small" data-action="register-template">Load an empty register</button></div>
+        <div><button class="primary small" data-action="run-review">Review against this register</button></div>
+      </div>
+      <textarea id="register" rows="10" style="margin-top:10px;font-family:var(--mono);font-size:12px" placeholder='{"items": {"G0/Problem": {"state": "E", "artefact": "…", "url": "…", "date": "2026-12-01", "owner": "PM"}}, "gates": {"G3": {"reviewer": "…"}}, "waivers": []}'></textarea>
+      <div id="review-output"></div></div>`;
+  }
+
+  function renderExport() {
+    return `<div class="section"><h2>Export</h2>
+      <p>The Markdown document contains the composed plan and the framework appendix — the whole thing, in one file.</p>
+      <div class="actions-row">
+        <button class="primary" data-action="download-md">Download Markdown</button>
+        <button data-action="download-json">Download JSON</button>
+        <button data-action="print">Print / save as PDF</button>
+      </div>
+      <div class="banner info" style="margin-top:16px">Payments are handled on the web only. If you are reading this inside
+        an installed app, manage your plan at the web address — nothing is charged from the app.</div></div>`;
+  }
+
+  // ── area detail ────────────────────────────────────────────
+  function showArea(areaId) {
+    const area = state.data?.areas?.[areaId];
+    if (!area) return;
+    const backdrop = document.createElement("div");
+    backdrop.className = "modal-backdrop";
+    backdrop.innerHTML = `<div class="modal">
+      <div class="meta-line">${esc(areaId)} · layer ${area.layer} · ${esc(area.roleLabel)}</div>
+      <h2 style="margin:6px 0 10px;font-size:22px">${esc(area.title)}</h2>
+      <p><strong>Must.</strong> ${esc(area.requirement)}</p>
+      <p><strong>Evidence.</strong> ${esc(area.evidence)}</p>
+      <p><strong>Acceptance.</strong> ${esc(area.acceptance)}</p>
+      <p><strong>If skipped.</strong> ${esc(area.risks)}</p>
+      <p class="meta-line">Options: ${esc(area.options)}</p>
+      <button data-action="close-modal">Close</button>
+    </div>`;
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop || event.target.dataset.action === "close-modal") backdrop.remove();
+    });
+    document.body.appendChild(backdrop);
+  }
+
+  // ── pricing ────────────────────────────────────────────────
+  function renderPricingCards(container) {
+    const plans = state.config?.plans || [];
+    const billing = state.config?.billing || {};
+    if (!container) return;
+    container.innerHTML = plans.map((plan) => `
+      <div class="price-card ${plan.id === "pro" ? "feature" : ""}">
+        <div class="meta-line">${esc(plan.name)}</div>
+        <div class="amount">${esc(plan.price)}${plan.interval ? `<span style="font-size:14px;color:var(--ink-faint)"> / ${esc(plan.interval)}</span>` : ""}</div>
+        <ul>${plan.features.map((feature) => `<li>${esc(feature)}</li>`).join("")}</ul>
+        ${plan.id === "pro"
+          ? `<button class="primary" data-action="upgrade" style="width:100%">${esc(plan.cta)}</button>
+             ${installed() ? `<p class="form-note">You are in the installed app: subscriptions are bought on the web.</p>` : ""}`
+          : `<a href="${state.user ? "#/" : "#/signup"}" style="display:block;text-align:center;padding:9px;border:1px solid var(--line);border-radius:9px;text-decoration:none">${esc(plan.cta)}</a>`}
+      </div>`).join("") + `
+      <p class="form-note" style="grid-column:1/-1">Payments mode on this deployment: <strong>${esc(billing.mode || "unknown")}</strong>.
+      ${billing.mode === "live" ? "Stripe Checkout; card details never touch this server." :
+        billing.mode === "test" ? "Test mode — upgrades here do not charge anything." :
+        "No payment provider is configured, so nothing can be bought on this deployment."}</p>`;
+  }
+
+  function viewPricing() {
+    root.innerHTML = chrome(`<div class="landing"><div class="eyebrow">Pricing</div>
+      <h1 style="font-family:var(--serif);font-size:clamp(28px,4vw,40px);margin:0 0 18px">Pay once a month, on the web.</h1>
+      <div class="pricing" id="pricing"></div>
+      <div class="footer-note">Subscriptions are sold on the web only — never inside the installed app, and never
+        through a store. Card details go straight to Stripe; this server stores a customer id and a status.</div></div>`);
+    renderPricingCards(document.getElementById("pricing"));
+  }
+
+  async function upgrade() {
+    if (installed()) return toast("Subscriptions are bought on the web. Open this page in a browser.", true);
+    try {
+      const data = await api("/api/billing/checkout", { method: "POST", body: {} });
+      if (data.url) location.href = data.url;
+      else toast("The payment provider did not return a checkout link.", true);
+    } catch (error) {
+      const canTest = state.config?.billing?.dev_upgrade;
+      if (canTest) {
+        if (!confirm("This deployment has no payment provider configured. Upgrade this account in test mode?")) return;
+        try {
+          const data = await api("/api/billing/dev-upgrade", { method: "POST", body: {} });
+          state.user = data.user;
+          toast("Test upgrade applied — nothing was charged.");
+          route();
+          return;
+        } catch (inner) {
+          return toast(inner.message, true);
+        }
+      }
+      toast(error.message, true);
+    }
+  }
+
+  // ── actions ────────────────────────────────────────────────
+  const actions = {
+    "auth-mode": (node) => { state.authMode = node.dataset.mode; viewAuth(); },
+    logout: async () => {
+      await api("/api/auth/logout", { method: "POST", body: {} }).catch(() => {});
+      state.user = null; state.projects = []; state.project = null; state.data = null;
+      location.hash = "#/";
+      route();
+    },
+    pricing: () => { location.hash = "#/pricing"; },
+    upgrade,
+    "new-project": () => {
+      state.project = null;
+      location.hash = "#/";
+      viewWorkspace();
+      const main = document.getElementById("main");
+      if (main) main.innerHTML = emptyComposer();
+      wireComposer();
+    },
+    example: (node) => {
+      const idea = document.getElementById("idea");
+      if (idea) { idea.value = node.dataset.idea; idea.focus(); }
+    },
+    generate,
+    open: (node) => { location.hash = `#/p/${node.dataset.id}`; },
+    version: (node) => { location.hash = `#/p/${state.project.id}/v/${node.dataset.id}/${state.section}`; },
+    section: (node) => {
+      state.section = node.dataset.section;
+      document.querySelectorAll(".snav button").forEach((button) =>
+        button.setAttribute("aria-current", String(button.dataset.section === state.section)));
+      document.getElementById("section-body").innerHTML = renderSection();
+    },
+    area: (node) => showArea(node.dataset.area),
+    "download-md": async () => {
+      try {
+        const data = await api(`/api/versions/${state.version.id}/markdown`);
+        download(`${slug(state.data.composed.summary?.title)}-plan.md`, data.markdown);
+      } catch (error) { toast(error.message, true); }
+    },
+    "download-json": () => {
+      download(`${slug(state.data.composed.summary?.title)}-plan.json`,
+        JSON.stringify({ version: state.data.version, plan: state.data.plan, composed: state.data.composed, meta: state.data.meta }, null, 2),
+        "application/json");
+    },
+    print: () => window.print(),
+    "register-template": async () => {
+      try {
+        const data = await api(`/api/versions/${state.version.id}/review?template=1`);
+        document.getElementById("register").value = JSON.stringify(data.register, null, 2);
+        toast("Empty register loaded — fill in what is true.");
+      } catch (error) { toast(error.message, true); }
+    },
+    "run-review": async () => {
+      const raw = document.getElementById("register").value.trim();
+      let register = {};
+      if (raw) {
+        try { register = JSON.parse(raw); } catch { return toast("That register is not valid JSON.", true); }
+      }
+      try {
+        const data = await api(`/api/versions/${state.version.id}/review`, { method: "POST", body: { register } });
+        const summary = data.review.summary;
+        document.getElementById("review-output").innerHTML = `<div class="banner" style="margin-top:12px">
+          ${summary.pass} open · ${summary.conditions} with conditions · ${summary.blocked} blocked · ${summary.failed} failed —
+          first gate not open: <strong>${esc(summary.first_gate_not_open || "none")}</strong></div>
+          <div class="scroll"><table><thead><tr><th>Gate</th><th>Verdict</th><th>What is missing</th></tr></thead><tbody>
+          ${data.review.gates.map((gate) => `<tr><td>${esc(gate.id)} · ${esc(gate.title)}</td>
+            <td class="verdict ${esc(gate.verdict.replace(/ /g, "-"))}">${esc(gate.verdict)}</td>
+            <td>${esc((gate.reasons || []).slice(0, 2).join("; ") || "—")}</td></tr>`).join("")}
+          </tbody></table></div>`;
+      } catch (error) { toast(error.message, true); }
+    },
+    diff: async () => {
+      const [newer, older] = state.versions;
+      if (!older) return toast("Two versions are needed.", true);
+      try {
+        const data = await api(`/api/projects/${state.project.id}/diff?a=${older.id}&b=${newer.id}`);
+        download(`diff-v${older.number}-to-v${newer.number}.md`, data.markdown);
+      } catch (error) { toast(error.message, true); }
+    },
+  };
+
+  document.addEventListener("click", (event) => {
+    const node = event.target.closest("[data-action]");
+    if (!node) return;
+    const handler = actions[node.dataset.action];
+    if (!handler) return;
+    event.preventDefault();
+    handler(node, event);
+  });
+
+  // Installability is a shell cache; the plans themselves stay on the server.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  // ── boot ───────────────────────────────────────────────────
+  async function bootstrap() {
+    const [config, questions] = await Promise.all([
+      api("/api/config").catch(() => null),
+      api("/api/questions").catch(() => ({ questions: [] })),
+    ]);
+    state.config = config;
+    state.questions = questions.questions || [];
+    try {
+      const me = await api("/api/me");
+      state.user = me.user;
+      state.projects = (await api("/api/projects")).projects;
+    } catch {
+      state.user = null;
+    }
+  }
+
+  window.addEventListener("hashchange", route);
+  bootstrap().then(route).catch((error) => {
+    root.innerHTML = `<div class="landing"><h1>Something broke loading the app</h1><p>${esc(error.message)}</p></div>`;
+  });
+})();

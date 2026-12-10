@@ -21,7 +21,7 @@ jobs:
         working-directory: directory
         run: python3 -m unittest discover -s tests -v
       - name: Generators compile
-        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py planner/*.py planner/web/*.py
+        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py planner/*.py planner/web/*.py planner/product/*.py
       - name: No high-severity pattern in this repository's own code
         run: python3 directory/audit/scan.py directory router tools app planner --fail-on-high-code
 
@@ -65,6 +65,60 @@ jobs:
           python3 -m planner review /tmp/plan.json --register /tmp/register.json --md /tmp/review.md
           python3 -m planner diff /tmp/plan.json /tmp/plan.json --md /tmp/diff.md
           grep -q "Gate review" /tmp/review.md && grep -q "Nothing changed" /tmp/diff.md
+      - name: The product boots, takes an account and produces a plan
+        env:
+          PLANNER_DB: planner-data/ci.db
+          PLANNER_QUIET: "1"
+        run: |
+          python3 -m planner serve --port 8091 &
+          python3 - <<'PY'
+          import http.cookiejar, json, time, urllib.request
+
+          base = "http://127.0.0.1:8091"
+          opener = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+          for _ in range(80):
+              try:
+                  opener.open(base + "/api/health", timeout=1).read()
+                  break
+              except Exception:
+                  time.sleep(0.25)
+          else:
+              raise SystemExit("the product server did not start")
+
+          def post(path, body):
+              request = urllib.request.Request(
+                  base + path, data=json.dumps(body).encode(),
+                  headers={"Content-Type": "application/json"}, method="POST")
+              return json.load(opener.open(request, timeout=30))
+
+          def get(path):
+              return json.load(opener.open(base + path, timeout=60))
+
+          post("/api/auth/register", {"email": "ci@example.com", "password": "correct horse battery"})
+          project = post("/api/projects", {
+              "idea": "a marketplace where farmers sell produce to restaurants, with delivery",
+              "answers": {}})["project"]
+          job = post(f"/api/projects/{project['id']}?action=generate", {"use_model": False})["job"]
+          for _ in range(240):
+              state = get(f"/api/jobs/{job['id']}")["job"]
+              if state["status"] in ("done", "failed", "error"):
+                  break
+              time.sleep(0.25)
+          assert state["status"] == "done", state
+          version = get(f"/api/versions/{state['version_id']}")
+          sections = [key for key, value in version["composed"].items() if value]
+          assert len(sections) == 12, sections
+          markdown = get(f"/api/versions/{state['version_id']}/markdown")["markdown"]
+          assert len(markdown.splitlines()) > 300, len(markdown.splitlines())
+          template = get(f"/api/versions/{state['version_id']}/review?template=1")["register"]
+          review = post(f"/api/versions/{state['version_id']}/review", {"register": template})
+          assert review["review"]["summary"]["blocked"] >= 1, review["review"]["summary"]
+          assert "Gate review" in review["markdown"]
+          print(f"account → project → {len(sections)} sections, {len(markdown.splitlines())} lines, "
+                f"{review['review']['summary']['blocked']} blocked items")
+          PY
 
   app:
     name: offline app bundle and JS tests

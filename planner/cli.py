@@ -151,9 +151,12 @@ def main(argv: List[str] | None = None) -> int:
     diff_parser.add_argument("--md", help="write the diff here (default: stdout)")
     diff_parser.add_argument("--json", dest="json_path", help="write the diff data here")
 
-    serve_parser = sub.add_parser("serve", help="serve the browser UI")
-    serve_parser.add_argument("--port", type=int, default=8090)
+    serve_parser = sub.add_parser("serve", help="serve the planner app (accounts, AI plans, web payments)")
+    serve_parser.add_argument("--port", type=int, default=int(__import__("os").environ.get("PORT", 8090)))
     serve_parser.add_argument("--host", default="0.0.0.0")
+    serve_parser.add_argument("--db", default=None, help="SQLite path (default: planner-data/planner.db)")
+    serve_parser.add_argument("--playground", action="store_true",
+                              help="serve only the open playground (no accounts, no AI)")
 
     args = parser.parse_args(argv)
     planner = Planner()
@@ -203,8 +206,12 @@ def main(argv: List[str] | None = None) -> int:
         return 0
 
     if args.command == "serve":
-        from planner.web.server import serve
-        serve(args.port, args.host)
+        if getattr(args, "playground", False):
+            from planner.web.server import serve as serve_playground
+            serve_playground(args.port, args.host)
+        else:
+            from planner.product.server import serve as serve_product
+            serve_product(args.port, args.host, getattr(args, "db", None))
         return 0
     if not args.command:
         parser.print_help()

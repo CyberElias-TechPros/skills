@@ -23,6 +23,53 @@ $ python3 -m planner plan "same idea" --set scale=millions --md plan.md --json p
 $ python3 -m planner serve --port 8090        # browser UI on http://localhost:8090
 ```
 
+## The product
+
+The engine is the judgement; the product is the thing you can hand to somebody. `python3 -m planner
+serve` starts it on `http://localhost:8090`:
+
+```
+/            the app        describe the idea, answer what you know, get the plan, edit nothing
+/play        the playground the same engine with no account and no model — the open page
+/api/…       JSON           the same operations, for a client you write yourself
+```
+
+**Accounts.** Email and password, hashed with pbkdf2 (210 000 rounds); the session is a random token
+in an `HttpOnly; SameSite=Lax` cookie whose SHA-256 is what the database stores, so a copy of the
+database is not a set of working logins. Registration is capped at 6 accounts an hour per address by
+default (`PLANNER_REGISTER_LIMIT`), generating at 8 per 10 minutes, sign-in at 10 per 15 minutes.
+
+**What the model writes.** Every plan is computed by the deterministic engine first — archetype,
+tiers, the areas that apply, gates, roles, risks, the ordered first actions. Then the model writes
+twelve sections *inside* that frame: summary, use cases, scenarios, flows, business model, logic,
+data, UX and screens, system shape, risks, delivery, metrics. It is given the plan, the areas and
+their evidence requirements, and a rule: use only what the plan established, no market size, no
+competitor names, no prices, no invented dates, no legal conclusions. A section that names a fact the
+plan did not supply is the model's error, and the plan says which sections are model-written.
+
+**When the model is absent or fails.** The page still produces a plan: the twelve sections are
+rendered from the framework itself — every area's requirement, evidence, gate, owner and risk, in the
+order a person would read them. It is labelled `framework draft`, never presented as model output,
+and the reason is stated on screen. A failed call spends no credit.
+
+**Payments are a web thing.** Subscriptions are bought through Stripe Checkout on the web, and the
+server never sees a card: it stores a customer id and a status, and a webhook signed with the Stripe
+secret is the only thing that grants credits. When Stripe is not configured, nothing can be bought —
+the pricing page says so. The installed app (the phone/PWA build) refuses every billing route with
+`403` when the client identifies itself as the app, and the pricing page tells the reader to open a
+browser. There is no billing SDK in the Android build and no in-app purchase, by design: the store
+takes 15–30 % of nothing here, and the same account works on every device it signs in on.
+
+**Data.** One SQLite file (`PLANNER_DB`, default `planner-data/planner.db`) holds accounts, sessions,
+projects, versions, jobs and Stripe ids. No analytics, no third-party calls except the model endpoint
+and Stripe. Deleting a project deletes its versions; the row is what "your data" means here.
+
+**Deploying it.** Any host with Python 3.11 works — no build step, no node. Set `PLANNER_AI_*` (any
+OpenAI-compatible endpoint), `STRIPE_*`, and put it behind TLS: the session cookie is marked `Secure`
+when `X-Forwarded-Proto: https`. `planner/.env.example` lists every variable. It is one process with a
+SQLite file, which is honest about its ceiling: good for a pilot and a few thousand plans, not a
+multi-region service.
+
 ## Why this is not a checklist generator
 
 A checklist says “consider accessibility”. A plan says: this area applies to *your* product, here is
@@ -145,12 +192,16 @@ decision that changed, not a model's mood. It reports tiers with their reasons, 
 left scope, questions resolved or opened, ownership shifts, and gate evidence added or dropped.
 
 Both are also MCP tools (`review_plan`, `diff_plans`), so an agent can hold a plan to its own evidence
-mid-task.
+mid-task. `compose_plan` is the third: the same twelve sections, written by the model configured in
+the environment of the MCP server, or a framework draft with the reason stated when there is none.
 
 ## Browser UI
 
+Two surfaces, one engine. `/` is the product above; `/play` (or `serve --playground`) is the open
+page, and `serve --playground` starts only that one — no accounts, no database, no model.
+
 ```console
-$ python3 -m planner serve            # http://localhost:8090
+$ python3 -m planner serve --playground   # http://localhost:8090/play
 ```
 
 No build step, no framework, no second implementation: the page posts `{idea, answers}` to
@@ -186,8 +237,9 @@ route fails CI without a headless browser.
 ## Tests
 
 ```console
-$ python3 -m unittest discover -s planner/tests -t .
-$ python3 -m unittest router.tests.test_router        # includes the plan_app MCP tool
+$ python3 -m unittest discover -s planner/tests -t .   # 100 tests, engine to product
+$ python3 -m unittest router.tests.test_router         # includes plan_app, compose_plan, review_plan
+$ (cd app && npm test)                                 # the pages, in a DOM
 ```
 
 The suite covers four things: the **engine** (classification, tiers, applicability, gates, roles),
@@ -198,3 +250,10 @@ and source; every synonym points at a real archetype; every area lands in exactl
 required area has a reason; gates never mention out-of-scope areas; tiers stay in range; unknown
 answers are rejected; the same idea plans identically twice; the rendered document contains no
 placeholder and always states its limits.
+
+The product has its own suite (`planner/tests/test_product.py`) that speaks HTTP to a real server on a
+throwaway database: registration, sign-in, the cookie, cross-origin refusal, rate limits, a full
+generation through the job queue, versions and diffs, Markdown and the review register, a fake model
+that returns good and malformed JSON, credit spending, and signed Stripe webhooks — including the
+unsigned one, which must not grant anything. `app/tests/planner-product-ui.test.mjs` drives the page
+itself in jsdom against those same payloads, so a section that stops rendering fails CI.

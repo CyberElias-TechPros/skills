@@ -4,6 +4,42 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the planner becomes a product
+
+The engine was a thing you ran. This is a thing you sign into.
+
+### Added
+
+- **The app** (`planner/product/`) — one process, one SQLite file: accounts, projects, saved
+  versions, a job queue and Stripe. `python3 -m planner serve` serves it on `:8090`, `/play` keeps the
+  old open playground, and `--playground` serves only that.
+- **AI composition** (`planner/ai.py`, `planner/compose.py`) — any OpenAI-compatible endpoint writes
+  twelve sections (use cases, scenarios, flows, business model, logic, data, UX, system, risks,
+  delivery, metrics, summary) *inside* the deterministic plan, under a grounding prompt that forbids
+  market sizes, competitor names, prices, invented dates and legal conclusions. Framework drafts stay
+  available with no key at all, are labelled as such, and say why; a failed call spends no credit.
+- **`compose_plan` MCP tool** — the same twelve sections over MCP, from the server's own
+  `PLANNER_AI_*`, falling back to a labelled framework draft.
+- **Accounts and entitlements** — pbkdf2 passwords, hashed session tokens in `HttpOnly; SameSite=Lax`
+  cookies, 3 free AI generations per account, unlimited framework drafts, per-IP rate limits.
+- **Web-only payments** — Stripe Checkout plus a signature-verified webhook; credits are granted by
+  the webhook and by nothing else. Billing routes answer `403` to the installed app, so the phone
+  build cannot take a payment, and no billing SDK is shipped in it.
+- **A real page** — no build step: landing, sign-in, projects, composer with 12 optional questions, a
+  progress-polled generation, fifteen tabs per version (twelve sections plus framework map, gates and
+  export), review-register download, diff download, pricing, upgrade.
+- **55 new tests** — 27 HTTP-level product tests (`planner/tests/test_product.py`) covering auth,
+  access control, the job queue, versions, review, a fake model including malformed output, credits
+  and signed/unsigned webhooks; and 26 jsdom checks (`app/tests/planner-product-ui.test.mjs`) that
+  render every tab from real engine payloads.
+
+### Changed
+
+- `planner serve` now starts the product; the old surface is `planner serve --playground`.
+- `/api/projects/{id}/diff?a=&b=` is its own route instead of an action on the project.
+- Invalid answers to `/api/projects` and `/api/plan` are refused with the valid options listed,
+  rather than silently dropped.
+
 ## Unreleased — the plan becomes a living artefact
 
 A generated plan is a document; a reviewed plan is a decision record. This release adds the loop.

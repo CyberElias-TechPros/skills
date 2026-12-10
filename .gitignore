@@ -7,3 +7,8 @@ router/data/reports/
 router/data/snapshots/
 node_modules/
 app/www/
+
+# the planner product stores accounts and plans here
+planner-data/
+.env
+*.sqlite3

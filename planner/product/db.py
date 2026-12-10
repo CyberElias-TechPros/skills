@@ -1,0 +1,308 @@
+"""SQLite storage for the product: users, sessions, projects, plan versions, jobs, billing events.
+
+One file, no server, no ORM. Every query is parameterised; every write happens inside a connection
+that is opened and closed per operation, so the process can be restarted at any time.
+"""
+from __future__ import annotations
+
+import os
+from contextlib import contextmanager
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    tier TEXT NOT NULL DEFAULT 'free',
+    credits INTEGER NOT NULL DEFAULT 3,
+    stripe_customer TEXT,
+    stripe_subscription TEXT,
+    subscription_status TEXT,
+    current_period_end TEXT
+);
+CREATE TABLE IF NOT EXISTS sessions (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    ip TEXT,
+    agent TEXT
+);
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    idea TEXT NOT NULL,
+    answers TEXT NOT NULL DEFAULT '{}',
+    title TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS versions (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    number INTEGER NOT NULL,
+    plan TEXT NOT NULL,
+    composed TEXT NOT NULL,
+    meta TEXT NOT NULL DEFAULT '{}',
+    answers TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    UNIQUE (project_id, number)
+);
+CREATE TABLE IF NOT EXISTS jobs (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    project_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    detail TEXT,
+    error TEXT,
+    version_id TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER,
+    kind TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS webhooks (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    received_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_versions_project ON versions(project_id, number DESC);
+CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id, created_at DESC);
+"""
+
+DEFAULT_DB = os.environ.get("PLANNER_DB") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "planner-data", "planner.db")
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def new_id() -> str:
+    return uuid.uuid4().hex[:20]
+
+
+class Store:
+    def __init__(self, path: str = DEFAULT_DB):
+        self.path = path
+        parent = os.path.dirname(path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with self._conn() as conn:
+            conn.executescript(SCHEMA)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+
+    @contextmanager
+    def _conn(self):
+        conn = self.connect()
+        try:
+            yield conn
+            conn.commit()
+        finally:
+            conn.close()
+
+    def connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.path, timeout=10)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    # ------------------------------------------------------------------ users
+    def create_user(self, email: str, password: str, credits: int = 3) -> Dict[str, Any]:
+        with self._conn() as conn:
+            cursor = conn.execute(
+                "INSERT INTO users (email, password, created_at, credits) VALUES (?, ?, ?, ?)",
+                (email, password, now(), credits))
+            user_id = cursor.lastrowid
+        return self.user(user_id)
+
+    def user(self, user_id: int) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        return dict(row) if row else None
+
+    def user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM users WHERE lower(email) = lower(?)", (email,)).fetchone()
+        return dict(row) if row else None
+
+    def set_credits(self, user_id: int, credits: int) -> None:
+        with self._conn() as conn:
+            conn.execute("UPDATE users SET credits = ? WHERE id = ?", (max(credits, 0), user_id))
+
+    def set_subscription(self, user_id: int, tier: str, status: str, customer: str = "",
+                         subscription: str = "", period_end: str = "") -> None:
+        with self._conn() as conn:
+            conn.execute(
+                "UPDATE users SET tier = ?, subscription_status = ?, stripe_customer = COALESCE(NULLIF(?, ''), stripe_customer),"
+                " stripe_subscription = COALESCE(NULLIF(?, ''), stripe_subscription),"
+                " current_period_end = COALESCE(NULLIF(?, ''), current_period_end) WHERE id = ?",
+                (tier, status, customer, subscription, period_end, user_id))
+
+    def user_by_customer(self, customer: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM users WHERE stripe_customer = ?", (customer,)).fetchone()
+        return dict(row) if row else None
+
+    # --------------------------------------------------------------- sessions
+    def create_session(self, token: str, user_id: int, expires_at: str, ip: str, agent: str) -> None:
+        with self._conn() as conn:
+            conn.execute("INSERT INTO sessions (token, user_id, created_at, expires_at, ip, agent)"
+                         " VALUES (?, ?, ?, ?, ?, ?)", (token, user_id, now(), expires_at, ip, agent))
+
+    def session_user(self, token: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?",
+                (token, now())).fetchone()
+        return dict(row) if row else None
+
+    def delete_session(self, token: str) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+
+    def purge_sessions(self) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now(),))
+
+    # --------------------------------------------------------------- projects
+    def create_project(self, user_id: int, idea: str, answers: dict, title: str = "") -> Dict[str, Any]:
+        project_id = new_id()
+        stamp = now()
+        with self._conn() as conn:
+            conn.execute("INSERT INTO projects (id, user_id, idea, answers, title, created_at, updated_at)"
+                         " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                         (project_id, user_id, idea, _json(answers), title or idea[:120], stamp, stamp))
+        return self.project(project_id, user_id)  # type: ignore[return-value]
+
+    def project(self, project_id: str, user_id: int) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM projects WHERE id = ? AND user_id = ?",
+                               (project_id, user_id)).fetchone()
+        return dict(row) if row else None
+
+    def projects(self, user_id: int) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT p.*, (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions"
+                " FROM projects p WHERE p.user_id = ? ORDER BY p.updated_at DESC", (user_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def touch_project(self, project_id: str, answers: Optional[dict] = None, title: str = "") -> None:
+        with self._conn() as conn:
+            if answers is not None:
+                conn.execute("UPDATE projects SET answers = ?, updated_at = ?, title = COALESCE(NULLIF(?, ''), title)"
+                             " WHERE id = ?", (_json(answers), now(), title, project_id))
+            else:
+                conn.execute("UPDATE projects SET updated_at = ? WHERE id = ?", (now(), project_id))
+
+    def delete_project(self, project_id: str, user_id: int) -> bool:
+        with self._conn() as conn:
+            cursor = conn.execute("DELETE FROM projects WHERE id = ? AND user_id = ?", (project_id, user_id))
+        return cursor.rowcount > 0
+
+    # --------------------------------------------------------------- versions
+    def add_version(self, project_id: str, plan: dict, composed: dict, meta: dict, answers: dict) -> Dict[str, Any]:
+        version_id = new_id()
+        with self._conn() as conn:
+            number = (conn.execute("SELECT COALESCE(MAX(number), 0) + 1 FROM versions WHERE project_id = ?",
+                                   (project_id,)).fetchone()[0])
+            conn.execute("INSERT INTO versions (id, project_id, number, plan, composed, meta, answers, created_at)"
+                         " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                         (version_id, project_id, number, _json(plan), _json(composed), _json(meta),
+                          _json(answers), now()))
+        return self.version(version_id)  # type: ignore[return-value]
+
+    def version(self, version_id: str, user_id: Optional[int] = None) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            if user_id is None:
+                row = conn.execute("SELECT * FROM versions WHERE id = ?", (version_id,)).fetchone()
+            else:
+                row = conn.execute(
+                    "SELECT v.* FROM versions v JOIN projects p ON p.id = v.project_id"
+                    " WHERE v.id = ? AND p.user_id = ?", (version_id, user_id)).fetchone()
+        return dict(row) if row else None
+
+    def versions(self, project_id: str) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT id, number, meta, created_at FROM versions WHERE project_id = ? ORDER BY number DESC",
+                (project_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    # ------------------------------------------------------------------- jobs
+    def create_job(self, user_id: int, project_id: str) -> Dict[str, Any]:
+        job_id = new_id()
+        stamp = now()
+        with self._conn() as conn:
+            conn.execute("INSERT INTO jobs (id, user_id, project_id, status, stage, created_at, updated_at)"
+                         " VALUES (?, ?, ?, 'queued', 'queued', ?, ?)", (job_id, user_id, project_id, stamp, stamp))
+        return self.job(job_id)  # type: ignore[return-value]
+
+    def job(self, job_id: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
+        return dict(row) if row else None
+
+    def update_job(self, job_id: str, **fields: Any) -> None:
+        if not fields:
+            return
+        allowed = {"status", "stage", "detail", "error", "version_id"}
+        sets = ", ".join(f"{key} = ?" for key in fields if key in allowed)
+        values = [value for key, value in fields.items() if key in allowed]
+        if not sets:
+            return
+        with self._conn() as conn:
+            conn.execute(f"UPDATE jobs SET {sets}, updated_at = ? WHERE id = ?", (*values, now(), job_id))
+
+    # ----------------------------------------------------------------- events
+    def event(self, user_id: Optional[int], kind: str, detail: str = "") -> None:
+        with self._conn() as conn:
+            conn.execute("INSERT INTO events (user_id, kind, detail, created_at) VALUES (?, ?, ?, ?)",
+                         (user_id, kind, detail[:500], now()))
+
+    def events_for(self, user_id: int, limit: int = 50) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute("SELECT * FROM events WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+                                (user_id, limit)).fetchall()
+        return [dict(row) for row in rows]
+
+    def usage_since(self, user_id: int, since: str) -> int:
+        with self._conn() as conn:
+            row = conn.execute("SELECT COUNT(*) FROM events WHERE user_id = ? AND kind = 'generate'"
+                               " AND created_at >= ?", (user_id, since)).fetchone()
+        return int(row[0])
+
+    # --------------------------------------------------------------- webhooks
+    def webhook_seen(self, event_id: str, kind: str, payload: str) -> bool:
+        """Record and answer: True when this event had already been handled."""
+        with self._conn() as conn:
+            exists = conn.execute("SELECT 1 FROM webhooks WHERE id = ?", (event_id,)).fetchone()
+            if exists:
+                return True
+            conn.execute("INSERT INTO webhooks (id, kind, payload, received_at) VALUES (?, ?, ?, ?)",
+                         (event_id, kind, payload[:20000], now()))
+        return False
+
+
+def _json(value: Any) -> str:
+    import json
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))

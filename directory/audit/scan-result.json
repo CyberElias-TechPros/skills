@@ -43997,17 +43997,27 @@
   "directory": {
     "files": {
       ".py": 6,
-      ".json": 4,
-      ".md": 21
+      ".json": 5,
+      ".md": 22
     },
-    "loc": 3732,
+    "loc": 3942,
     "hits": [
+      {
+        "rule": "shell-pipe-exec",
+        "severity": "high",
+        "surface": "doc",
+        "file": "audit/README.md",
+        "line": 52,
+        "match": "curl \u2026 | sh",
+        "note": "downloads and pipes straight into a shell",
+        "line_text": "what the CI workflow runs against this repository, so a documentation example that says `curl \u2026 | sh` does not fail the"
+      },
       {
         "rule": "shell-true",
         "severity": "medium",
         "surface": "doc",
         "file": "audit/README.md",
-        "line": 31,
+        "line": 35,
         "match": "shell=True",
         "note": "subprocess with shell=True",
         "line_text": "credential paths, keychain access, persistence hooks, TLS verification off, `.env` reads, token reads, `shell=True`,"
@@ -44017,7 +44027,7 @@
         "severity": "low",
         "surface": "doc",
         "file": "audit/README.md",
-        "line": 32,
+        "line": 36,
         "match": "sudo",
         "note": "requires sudo",
         "line_text": "`os.system`, `eval`/`exec`, world-writable `chmod`, `sudo`, history or hook bypass, child processes, outbound POSTs."
@@ -44157,7 +44167,7 @@
         "severity": "medium",
         "surface": "doc",
         "file": "audit/FINDINGS.md",
-        "line": 107,
+        "line": 156,
         "match": "shell=True",
         "note": "subprocess with shell=True",
         "line_text": "pattern hits, and 8 low-severity `bandit` notes for `subprocess` use with an argument list \u2014 no `shell=True` anywhere. Two real defects came out of the review:"
@@ -44173,6 +44183,16 @@
         "line_text": "| `K-Dense-AI/scientific-agent-skills` | 4,015 | 9,405 | 3,698 are `assert`; 163 subprocess calls; **28 `exec()` builtins** |"
       },
       {
+        "rule": "eval",
+        "severity": "medium",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 120,
+        "match": "exec(",
+        "note": "eval/exec of a string",
+        "line_text": "| `detect-child-process` | 9 | `child_process.exec()` with a non-literal argument: mostly `proffesor-for-testing/agentic-qe` (the same files mirrored across `.claude/`, `.kiro/` and `assets/`), 2 in `"
+      },
+      {
         "rule": "chmod-777",
         "severity": "medium",
         "surface": "doc",
@@ -44181,24 +44201,130 @@
         "match": "chmod 777",
         "note": "world-writable permissions",
         "line_text": "| `.env` reads, `os.system`, `chmod 777` | 5 | isolated instances |"
+      },
+      {
+        "rule": "child-process",
+        "severity": "low",
+        "surface": "doc",
+        "file": "audit/FINDINGS.md",
+        "line": 120,
+        "match": "child_process",
+        "note": "spawns child processes",
+        "line_text": "| `detect-child-process` | 9 | `child_process.exec()` with a non-literal argument: mostly `proffesor-for-testing/agentic-qe` (the same files mirrored across `.claude/`, `.kiro/` and `assets/`), 2 in `"
       }
     ],
     "code_by_severity": {},
     "doc_by_severity": {
-      "medium": 8,
-      "low": 1,
-      "high": 9
+      "high": 10,
+      "medium": 9,
+      "low": 2
     },
     "by_rule": {
+      "shell-pipe-exec": 3,
       "shell-true": 4,
       "sudo": 1,
-      "shell-pipe-exec": 2,
       "ssh-key-access": 4,
       "cloud-credentials": 2,
       "persistence": 1,
       "token-read": 2,
-      "eval": 1,
-      "chmod-777": 1
+      "eval": 2,
+      "chmod-777": 1,
+      "child-process": 1
     }
+  },
+  "router": {
+    "files": {
+      ".py": 10,
+      ".md": 1
+    },
+    "loc": 1830,
+    "hits": [],
+    "code_by_severity": {},
+    "doc_by_severity": {},
+    "by_rule": {}
+  },
+  "tools": {
+    "files": {
+      ".py": 3
+    },
+    "loc": 605,
+    "hits": [],
+    "code_by_severity": {},
+    "doc_by_severity": {},
+    "by_rule": {}
+  },
+  "app": {
+    "files": {
+      ".js": 14,
+      ".json": 9,
+      ".md": 1,
+      ".mjs": 4,
+      ".py": 2
+    },
+    "loc": 6025,
+    "hits": [
+      {
+        "rule": "eval",
+        "severity": "medium",
+        "surface": "code",
+        "file": "tests/planner-ui.test.mjs",
+        "line": 71,
+        "match": "eval(",
+        "note": "eval/exec of a string",
+        "line_text": "window.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
+      },
+      {
+        "rule": "child-process",
+        "severity": "low",
+        "surface": "code",
+        "file": "tests/planner-ui.test.mjs",
+        "line": 5,
+        "match": "child_process",
+        "note": "spawns child processes",
+        "line_text": "import { execFileSync } from \"node:child_process\";"
+      },
+      {
+        "rule": "eval",
+        "severity": "medium",
+        "surface": "code",
+        "file": "tests/planner-product-ui.test.mjs",
+        "line": 78,
+        "match": "eval(",
+        "note": "eval/exec of a string",
+        "line_text": "window.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
+      },
+      {
+        "rule": "child-process",
+        "severity": "low",
+        "surface": "code",
+        "file": "tests/planner-product-ui.test.mjs",
+        "line": 5,
+        "match": "child_process",
+        "note": "spawns child processes",
+        "line_text": "import { execFileSync } from \"node:child_process\";"
+      }
+    ],
+    "code_by_severity": {
+      "medium": 2,
+      "low": 2
+    },
+    "doc_by_severity": {},
+    "by_rule": {
+      "eval": 2,
+      "child-process": 2
+    }
+  },
+  "planner": {
+    "files": {
+      ".py": 22,
+      ".md": 1,
+      ".json": 2,
+      ".js": 3
+    },
+    "loc": 8607,
+    "hits": [],
+    "code_by_severity": {},
+    "doc_by_severity": {},
+    "by_rule": {}
   }
 }

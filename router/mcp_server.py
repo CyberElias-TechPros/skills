@@ -76,6 +76,25 @@ TOOLS: List[Dict[str, Any]] = [
         },
     },
     {
+        "name": "compose_plan",
+        "description": ("Write the plan out: the twelve sections a person actually reads — use cases, "
+                        "scenarios, flows, business model, logic, data, UX, system, risks, delivery, "
+                        "metrics, summary — grounded in the deterministic plan, then the framework behind "
+                        "it. Needs PLANNER_AI_* in the environment; without a model it returns the "
+                        "framework draft and says so."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "idea": {"type": "string", "description": "One sentence: what the app does and who for."},
+                "answers": {"type": "object", "additionalProperties": {"type": "string"}},
+                "notes": {"type": "string", "description": "Anything the plan should take into account."},
+                "use_model": {"type": "boolean", "default": True},
+                "format": {"type": "string", "enum": ["summary", "markdown", "json"], "default": "markdown"},
+            },
+            "required": ["idea"],
+        },
+    },
+    {
         "name": "review_plan",
         "description": ("Review a saved plan against evidence, using the framework's E/D/O/X rubric: "
                         "which gates open, which are blocked and why. Enforces linkable evidence, dated "
@@ -141,6 +160,8 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return _content(json.dumps(result.as_dict(), indent=2))
     if name == "plan_app":
         return _plan_app(args)
+    if name == "compose_plan":
+        return _compose_plan(args)
     if name == "review_plan":
         return _review_plan(args)
     if name == "diff_plans":
@@ -192,6 +213,57 @@ def _plan_app(args: Dict[str, Any]) -> Dict[str, Any]:
         "note": ("This is a plan skeleton with evidence requirements, not a market opinion. Answer the "
                  "unknowns and re-call with answers to sharpen it. Ask for format=markdown for the "
                  "full document."),
+    }
+    return _content(json.dumps(digest, indent=2))
+
+
+def _compose_plan(args: Dict[str, Any]) -> Dict[str, Any]:
+    from planner.ai import Model
+    from planner.compose import SECTIONS, compose, render_document
+    from planner.engine import Planner
+
+    idea = str(args.get("idea", "")).strip()
+    if len(idea.split()) < 3:
+        return {"content": [{"type": "text", "text": "idea needs a sentence: what it does and who for"}],
+                "isError": True}
+    planner = Planner()
+    try:
+        plan = planner.plan(idea, dict(args.get("answers") or {}))
+    except ValueError as error:
+        return {"content": [{"type": "text", "text": str(error)}], "isError": True}
+
+    model = Model.from_env() if args.get("use_model", True) else None
+    composed = compose(plan["idea"], plan, planner.areas, model, str(args.get("notes") or ""))
+    fmt = args.get("format", "markdown")
+
+    if fmt == "json":
+        return _content(json.dumps({"sections": composed["sections"], "meta": composed["meta"]}, indent=2))
+
+    if fmt == "markdown":
+        document = render_document(plan, composed["sections"], composed["meta"], planner.areas)
+        cap = 24000
+        if len(document) > cap:
+            document = document[:cap] + "\n\n[plan truncated — ask for format=json for the whole object]"
+        return _content(document)
+
+    meta = composed["meta"]
+    written = {}
+    for key in SECTIONS:
+        value = composed["sections"].get(key)
+        if not value:
+            continue
+        written[key] = len(value)
+    digest = {
+        "source": meta["source"],
+        "model": meta.get("model") or None,
+        "degraded": meta.get("degraded", False),
+        "warnings": meta.get("warnings", []),
+        "sections": written,
+        "title": (composed["sections"].get("summary") or {}).get("title", ""),
+        "note": ("A framework draft: no model is configured, so these sections were written from the "
+                 "plan's own evidence requirements. Set PLANNER_AI_PROVIDER and PLANNER_AI_KEY, or ask "
+                 "for format=markdown for the whole document.") if meta["source"] == "framework" else
+                "Written by the configured model, inside the deterministic plan.",
     }
     return _content(json.dumps(digest, indent=2))
 
