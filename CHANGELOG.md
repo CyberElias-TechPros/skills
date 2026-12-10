@@ -4,7 +4,7 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
-## Unreleased — the app planner
+## 1.2.0 — 2026-12-10
 
 The knowledge base becomes a tool: describe an app, get the plan it implies.
 
@@ -24,11 +24,15 @@ The knowledge base becomes a tool: describe an app, get the plan it implies.
   areas filter by state and text; Markdown and JSON download.
 - **`plan_app` MCP tool** — same engine over the MCP server, with `summary`, `markdown` and `json`
   formats, so an agent plans instead of guessing at scope.
-- **49 tests** — spec integrity (every rule, synonym, gate and light-area points at something real),
+- **59 tests** — spec integrity (every rule, synonym, gate and light-area points at something real),
   plan invariants (exactly one state per area, reasons for every required area, gates never mention
   out-of-scope areas, deterministic output), inference grounding, rendering, CLI validation errors,
   the HTTP API and the MCP tool.
+- **`app/tests/planner-ui.test.mjs`** — twenty jsdom checks that drive the real page against a real
+  engine payload: questions load, a submission plans, every state renders, the filter filters,
+  changing an answer re-plans, and a one-word idea never reaches the API.
 - **CI** — a `planner` job: documents parse, the suite passes, and a plan writes without a display.
+  The app job now runs the planner UI checks too.
 
 ### Changed
 
@@ -39,6 +43,8 @@ The knowledge base becomes a tool: describe an app, get the plan it implies.
   two-step disagreement is named in the plan instead of applied silently.
 - Conditional and deferred are now distinct states with distinct sentences; an area with a live
   trigger is conditional, everything else deferred is listed with what would bring it back.
+- The Android app's version advances to 1.2.0 (`versionCode 2`) so the release tag and the binary
+  it ships agree.
 
 ## 1.1.0 — 2026-12-10
 
