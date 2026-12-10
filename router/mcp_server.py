@@ -77,10 +77,12 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         hits = search_mod.search(cat, args.get("query", ""), limit=int(args.get("limit", 5)),
                                  licence=args.get("licence", "any"),
                                  agent_only=bool(args.get("agent_only", False)))
-        if not hits:
-            return _content(f"No row in the directory answers {args.get('query')!r}. That is a real answer: "
-                            "the corpus is a curated 267 rows, not the ecosystem.")
         payload = {"verified": cat.verified_on(), "results": [h.as_dict() for h in hits]}
+        if not hits:
+            # Always valid JSON: an agent should never have to guess the response shape.
+            payload["empty"] = (f"No row in the directory answers {args.get('query')!r}. That is a real answer: "
+                                "the corpus is a curated 267 rows, not the ecosystem. Fall back to your own "
+                                "knowledge and say that the catalogue had no answer.")
         payload["note"] = ("A listing is not an endorsement: nothing here was executed. "
                            "Read the licence before copying code.")
         return _content(json.dumps(payload, indent=2))

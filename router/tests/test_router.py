@@ -178,6 +178,13 @@ class McpTests(unittest.TestCase):
         self.assertFalse(response["result"]["isError"])
         json.loads(content["text"])  # must be valid JSON for the agent to parse
 
+    def test_empty_answer_is_still_json(self):
+        response = mcp_server.handle({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
+            "name": "search_repositories", "arguments": {"query": "zzzq quuxblat frobnicate"}}})
+        payload = json.loads(response["result"]["content"][0]["text"])
+        self.assertEqual(payload["results"], [])
+        self.assertIn("empty", payload)
+
     def test_unknown_method_is_an_error_not_a_crash(self):
         response = mcp_server.handle({"jsonrpc": "2.0", "id": 9, "method": "does/notexist"})
         self.assertEqual(response["error"]["code"], -32601)

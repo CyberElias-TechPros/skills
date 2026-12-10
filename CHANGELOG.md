@@ -23,7 +23,10 @@ skill, report and CLI answer states it.
 - **`pip install .`** — packages the catalogue data so the router works offline from anywhere.
 - **Licensing** — MIT for code (`LICENSE`), CC BY 4.0 for documents, skills and catalogue data
   (`LICENSE-docs`); third-party terms unchanged in `THIRD-PARTY-NOTICES.md`.
-- **29 router tests**, plus CI checks that packaged data, plugin skills and manifests are current.
+- **30 router tests**, plus CI checks that packaged data, plugin skills and manifests are current.
+- **A scheduled verification loop** — `.github/workflows/refresh.yml` re-reads the GitHub API
+  quarterly, regenerates every artefact, and opens a pull request with the drift for a human to
+  accept or reject.
 
 ### Changed
 

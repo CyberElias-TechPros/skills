@@ -76,11 +76,14 @@ python3 tools/build_plugin.py                            # rebuild plugin skills
 
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
-python3 -m unittest discover -s router/tests       # 29 tests: determinism, MCP, plugin freshness
+python3 -m unittest discover -s router/tests       # 30 tests: determinism, MCP, plugin freshness
 ```
 
 CI runs both suites, checks the generated artefacts are current, and fails on a high-severity
 pattern in this repository's own code: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
+A second workflow re-runs the whole verification **quarterly** and opens a pull request with the
+diff: [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml). The loop is scheduled rather
+than promised.
 
 ## Licence
 

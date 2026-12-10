@@ -147,7 +147,7 @@ What it will not do:
 | `cli.py` | Argument parsing and human output |
 | `sync_data.py` | Copies the live catalogue into the package for offline installs |
 | `data/` | The packaged copy — checked into git so `pip install` works with no network |
-| `tests/` | 29 offline tests: counts, determinism, empty results, MCP handshake, plugin freshness |
+| `tests/` | 30 offline tests: counts, determinism, empty results, MCP handshake, plugin freshness |
 
 ```console
 python3 -m unittest discover -s router/tests
@@ -163,3 +163,7 @@ python3 tools/build_plugin.py                            # regenerate plugin ski
 ```
 
 Then commit. CI fails if any of the generated artefacts is stale.
+
+This loop is scheduled, not aspirational: [`.github/workflows/refresh.yml`](../.github/workflows/refresh.yml)
+re-runs the whole pipeline quarterly and opens a pull request with the diff — what was added, removed,
+newly archived, re-licensed or stalled. It never merges its own work.
