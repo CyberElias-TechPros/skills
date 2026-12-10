@@ -7,9 +7,9 @@
       "security/detect-object-injection": 181,
       "security/detect-unsafe-regex": 14
     },
-    "files_with_findings": 56,
-    "js_files_linted": 69,
-    "total": 509
+    "js_files": 69,
+    "total": 509,
+    "ts_files": 0
   },
   "Jeffallan/claude-skills": {
     "by_rule": {
@@ -17,38 +17,38 @@
       "security/detect-non-literal-regexp": 1,
       "security/detect-object-injection": 5
     },
-    "files_with_findings": 4,
-    "js_files_linted": 12,
-    "total": 40
+    "js_files": 12,
+    "total": 40,
+    "ts_files": 7
   },
   "K-Dense-AI/scientific-agent-skills": {
     "by_rule": {
       "security/detect-object-injection": 5
     },
-    "files_with_findings": 1,
-    "js_files_linted": 2,
-    "total": 5
+    "js_files": 2,
+    "total": 5,
+    "ts_files": 0
   },
   "Orchestra-Research/AI-Research-SKILLs": {
     "by_rule": {
       "security/detect-non-literal-fs-filename": 75,
-      "security/detect-object-injection": 7
+      "security/detect-object-injection": 10
     },
-    "files_with_findings": 3,
-    "js_files_linted": 6,
-    "total": 82
+    "js_files": 6,
+    "total": 85,
+    "ts_files": 12
   },
   "RefoundAI/lenny-skills": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "Trystan-SA/product-engineer-skills": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "addyosmani/agent-skills": {
     "by_rule": {
@@ -58,9 +58,9 @@
       "security/detect-object-injection": 28,
       "security/detect-unsafe-regex": 7
     },
-    "files_with_findings": 23,
-    "js_files_linted": 43,
-    "total": 306
+    "js_files": 43,
+    "total": 306,
+    "ts_files": 1
   },
   "alirezarezvani/claude-skills": {
     "by_rule": {
@@ -69,9 +69,9 @@
       "security/detect-non-literal-require": 1,
       "security/detect-object-injection": 43
     },
-    "files_with_findings": 19,
-    "js_files_linted": 19,
-    "total": 76
+    "js_files": 19,
+    "total": 76,
+    "ts_files": 7
   },
   "anthropics/skills": {
     "by_rule": {
@@ -79,37 +79,38 @@
       "security/detect-non-literal-require": 1,
       "security/detect-object-injection": 43
     },
-    "files_with_findings": 4,
-    "js_files_linted": 4,
-    "total": 71
+    "js_files": 4,
+    "total": 71,
+    "ts_files": 0
   },
   "awesome-skills/code-review-skill": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "berabuddies/Semia": {
     "by_rule": {
       "security/detect-non-literal-fs-filename": 18,
       "security/detect-object-injection": 12
     },
-    "files_with_findings": 7,
-    "js_files_linted": 13,
-    "total": 30
+    "js_files": 13,
+    "total": 30,
+    "ts_files": 0
   },
   "boraoztunc/skills": {
     "by_rule": {
       "parse-error": 1,
+      "react-hooks/exhaustive-deps": 11,
       "security/detect-non-literal-fs-filename": 24,
       "security/detect-non-literal-regexp": 3,
-      "security/detect-object-injection": 187,
+      "security/detect-object-injection": 351,
       "security/detect-possible-timing-attacks": 2,
       "security/detect-unsafe-regex": 11
     },
-    "files_with_findings": 19,
-    "js_files_linted": 21,
-    "total": 228
+    "js_files": 21,
+    "total": 403,
+    "ts_files": 180
   },
   "cloudflare/security-audit-skill": {
     "by_rule": {
@@ -120,21 +121,21 @@
       "security/detect-possible-timing-attacks": 4,
       "security/detect-unsafe-regex": 27
     },
-    "files_with_findings": 32,
-    "js_files_linted": 32,
-    "total": 988
+    "js_files": 32,
+    "total": 988,
+    "ts_files": 0
   },
   "content-designer/ux-writing-skill": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "cookiy-ai/user-research-skill": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "coreyhaines31/marketingskills": {
     "by_rule": {
@@ -144,56 +145,56 @@
       "security/detect-possible-timing-attacks": 3,
       "security/detect-unsafe-regex": 18
     },
-    "files_with_findings": 144,
-    "js_files_linted": 275,
-    "total": 695
+    "js_files": 275,
+    "total": 695,
+    "ts_files": 0
   },
   "deanpeters/Product-Manager-Skills": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "evolsb/claude-legal-skill": {
     "by_rule": {},
-    "files_with_findings": 0,
-    "js_files_linted": 0,
-    "total": 0
+    "js_files": 0,
+    "total": 0,
+    "ts_files": 0
   },
   "github/awesome-copilot": {
     "by_rule": {
       "parse-error": 53,
       "security/detect-bidi-characters": 6,
-      "security/detect-non-literal-fs-filename": 1289,
-      "security/detect-non-literal-regexp": 50,
+      "security/detect-non-literal-fs-filename": 1303,
+      "security/detect-non-literal-regexp": 51,
       "security/detect-non-literal-require": 1,
-      "security/detect-object-injection": 5439,
-      "security/detect-possible-timing-attacks": 11,
-      "security/detect-unsafe-regex": 145
+      "security/detect-object-injection": 5468,
+      "security/detect-possible-timing-attacks": 13,
+      "security/detect-unsafe-regex": 151
     },
-    "files_with_findings": 377,
-    "js_files_linted": 589,
-    "total": 6994
+    "js_files": 589,
+    "total": 7046,
+    "ts_files": 95
   },
   "gnurio/nurijanian-skills": {
     "by_rule": {
       "security/detect-non-literal-fs-filename": 13,
       "security/detect-non-literal-require": 1
     },
-    "files_with_findings": 1,
-    "js_files_linted": 1,
-    "total": 14
+    "js_files": 1,
+    "total": 14,
+    "ts_files": 0
   },
   "obra/superpowers": {
     "by_rule": {
       "security/detect-child-process": 1,
       "security/detect-non-literal-fs-filename": 84,
       "security/detect-non-literal-require": 1,
-      "security/detect-object-injection": 15
+      "security/detect-object-injection": 16
     },
-    "files_with_findings": 13,
-    "js_files_linted": 17,
-    "total": 101
+    "js_files": 17,
+    "total": 102,
+    "ts_files": 2
   },
   "petrkindlmann/qa-skills": {
     "by_rule": {
@@ -202,9 +203,9 @@
       "security/detect-object-injection": 237,
       "security/detect-unsafe-regex": 12
     },
-    "files_with_findings": 90,
-    "js_files_linted": 248,
-    "total": 517
+    "js_files": 248,
+    "total": 517,
+    "ts_files": 0
   },
   "plugin87/ux-ui-agent-skills": {
     "by_rule": {
@@ -216,51 +217,61 @@
       "security/detect-object-injection": 110,
       "security/detect-unsafe-regex": 16
     },
-    "files_with_findings": 76,
-    "js_files_linted": 104,
-    "total": 593
+    "js_files": 104,
+    "total": 593,
+    "ts_files": 12
   },
   "proffesor-for-testing/agentic-qe": {
     "by_rule": {
-      "@typescript-eslint/no-var-requires": 1,
-      "parse-error": 5,
-      "security/detect-child-process": 6,
-      "security/detect-non-literal-fs-filename": 479,
-      "security/detect-non-literal-regexp": 11,
-      "security/detect-non-literal-require": 3,
-      "security/detect-object-injection": 405,
-      "security/detect-unsafe-regex": 29
+      "@typescript-eslint/no-empty-object-type": 2,
+      "@typescript-eslint/no-explicit-any": 37,
+      "@typescript-eslint/no-invalid-void-type": 1,
+      "@typescript-eslint/no-require-imports": 20,
+      "@typescript-eslint/no-this-alias": 5,
+      "@typescript-eslint/no-unused-expressions": 1,
+      "@typescript-eslint/no-unused-vars": 1,
+      "@typescript-eslint/no-var-requires": 2,
+      "parse-error": 41,
+      "parse-error-ts": 36,
+      "security/detect-bidi-characters": 1,
+      "security/detect-child-process": 7,
+      "security/detect-non-literal-fs-filename": 5558,
+      "security/detect-non-literal-regexp": 209,
+      "security/detect-non-literal-require": 6,
+      "security/detect-object-injection": 4553,
+      "security/detect-possible-timing-attacks": 10,
+      "security/detect-unsafe-regex": 274
     },
-    "files_with_findings": 101,
-    "js_files_linted": 144,
-    "total": 939
+    "js_files": 144,
+    "total": 10764,
+    "ts_files": 3305
   },
   "vercel-labs/agent-skills": {
     "by_rule": {
-      "security/detect-non-literal-fs-filename": 324,
+      "security/detect-non-literal-fs-filename": 343,
       "security/detect-non-literal-regexp": 21,
-      "security/detect-object-injection": 120,
-      "security/detect-unsafe-regex": 40
+      "security/detect-object-injection": 136,
+      "security/detect-unsafe-regex": 45
     },
-    "files_with_findings": 65,
-    "js_files_linted": 156,
-    "total": 505
+    "js_files": 156,
+    "total": 545,
+    "ts_files": 8
   },
   "wondelai/skills": {
     "by_rule": {
       "security/detect-non-literal-fs-filename": 2,
       "security/detect-object-injection": 1
     },
-    "files_with_findings": 1,
-    "js_files_linted": 1,
-    "total": 3
+    "js_files": 1,
+    "total": 3,
+    "ts_files": 0
   },
   "wshobson/agents": {
     "by_rule": {
       "security/detect-non-literal-fs-filename": 30
     },
-    "files_with_findings": 2,
-    "js_files_linted": 2,
-    "total": 30
+    "js_files": 2,
+    "total": 30,
+    "ts_files": 0
   }
 }

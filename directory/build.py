@@ -529,12 +529,12 @@ def write_acceptance():
              "",
              "## What is still *not* checked", "",
              "**No repository was executed.** Nothing was installed, served or run, so nothing here is a reproduction of a "
-             "defect. **No dependency advisory check.** OSV and `npm audit` need network access this environment does not "
-             "have; lockfile presence is recorded, whether those locks are clean is not. **No JavaScript or TypeScript "
-             "security lint** — the `--select S` rules cover Python, so the mostly-JavaScript repositories were "
-             "pattern-scanned only. **242 repositories have no code scan at all**, only the four hygiene facts. And **the "
-             "accuracy of each repository's own claims was not tested**: a `quality_score` of 5 means \"widely adopted, "
-             "recently maintained, clearly licensed\" — nothing more.", "",
+             "defect. **Python dependency advisories were not checked** — no advisory service was reachable for the "
+             "`pyproject` dependencies of the scanned repositories; `npm audit` did cover the six that ship a lockfile "
+             "(1,295 production dependencies, zero known advisories). **36 TypeScript files would not parse**, so they "
+             "are a coverage gap rather than linted. **240 repositories have no code scan at all**, only the four hygiene "
+             "facts. And **the accuracy of each repository's own claims was not tested**: a `quality_score` of 5 means "
+             "'widely adopted, recently maintained, clearly licensed' — nothing more.", "",
              "← [Directory index](README.md) · [Verification data](verification.csv) · [Audit](audit/FINDINGS.md)", ""]
     open("ACCEPTANCE.md","w",encoding="utf-8").write("\n".join(lines))
 
@@ -608,11 +608,11 @@ def write_readme(reg):
               f"| Rows that are packaged agent skills | {types.get('Agent skill',0)} |", "",
               "**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — "
               "`SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned "
-              "and statically scanned (7.1M lines, 18 rules, plus `ruff --select S` and `eslint-plugin-security` over 1,758 "
-              "JavaScript files). What came out: one substantive "
+              "and statically scanned (7.1M lines, 18 rules, `ruff --select S`, `eslint-plugin-security` over 5,387 JS/TS files, "
+              "and `npm audit` over 1,295 production dependencies). What came out: one substantive "
               "finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. "
-              "See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed, and no dependency advisory check "
-              "was possible offline.", "",
+              "See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed; dependency advisories were checked "
+              "for the six projects that ship a lockfile, not for Python.", "",
               "Stars, licences, last-push dates and archived flags are **API reads on " + TODAY + "**, not estimates. "
               "They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this "
               "more than a quarter after that date, re-run it before you rely on a number.", "",

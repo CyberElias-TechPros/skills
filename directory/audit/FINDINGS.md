@@ -101,23 +101,45 @@ scripts.**
 
 Full per-repository numbers: [results.csv](results.csv). Raw hits: [scan-result.json](scan-result.json).
 
-## JavaScript and TypeScript: 1,758 files, 12,726 findings, none of them a backdoor
+## JavaScript and TypeScript: 5,387 files, 22,822 findings, none of them a backdoor
 
-`eslint` 9 with `eslint-plugin-security`, flat config, over every `.js/.mjs/.cjs` file in the 27 scanned repositories.
+`eslint` 9 with `eslint-plugin-security`, flat config, over every `.js/.mjs/.cjs` file and, through
+`@typescript-eslint/parser`, every `.ts/.tsx` file in the 27 scanned repositories: 1,758 JavaScript files and 3,629
+TypeScript files.
 
 | Rule | Findings | Reading |
 |---|---:|---|
-| `detect-object-injection` | 7,637 | noise-dominated by design — it fires on every `obj[key]`. Ignore unless the key is attacker-controlled. |
-| `detect-non-literal-fs-filename` | 4,457 | file paths built at runtime; normal for CLI tooling, worth a look only where the path comes from user input |
-| `detect-unsafe-regex` | 319 | **the only category worth a follow-up**: 145 in `github/awesome-copilot`, 40 in `vercel-labs/agent-skills`, 29 in `agentic-qe`. ReDoS risk, not exploitable on its own |
-| `detect-non-literal-regexp` | 198 | regexes built from strings — same reading as above |
-| `parse-error` | 66 | `.ts` files espree cannot parse; **not findings**, a coverage gap |
-| `detect-possible-timing-attacks` | 20 | all `=== true` comparisons on booleans; false positives |
-| `detect-non-literal-require` | 11 | dynamic `require` in installers and CLI entry points; expected |
-| `detect-bidi-characters` | 9 | **all nine are in test fixtures or in code that detects bidi characters in other content** — e.g. `cloudflare/security-audit-skill/gate.test.cjs` testing its own detector |
-| `detect-child-process` | 8 | `child_process.exec()` with a non-literal argument: 5 in `proffesor-for-testing/agentic-qe` (the same two files mirrored across `.claude/`, `.kiro/` and `assets/`), 2 in `plugin87/ux-ui-agent-skills`, 1 in `obra/superpowers`. These are the JS hits most worth reading before installing a skill |
+| `detect-object-injection` | 11,998 | noise-dominated by design — it fires on every `obj[key]`. Ignore unless the key is attacker-controlled. |
+| `detect-non-literal-fs-filename` | 9,569 | file paths built at runtime; normal for CLI tooling, worth a look only where the path comes from user input |
+| `detect-unsafe-regex` | 575 | **the category worth a follow-up**: ReDoS risk, worst in `github/awesome-copilot` and `proffesor-for-testing/agentic-qe`. Not exploitable on its own |
+| `detect-non-literal-regexp` | 397 | regexes built from strings — same reading |
+| `parse-error` | 102 | 36 are TypeScript the parser still rejects (decorators, generated files); the rest are JS with syntax the default parser cannot read. **A coverage gap, not a finding** |
+| `detect-possible-timing-attacks` | 32 | all `=== true` comparisons on booleans; false positives |
+| `detect-non-literal-require` | 14 | dynamic `require` in installers and CLI entry points; expected |
+| `detect-bidi-characters` | 10 | **all ten are in test fixtures or in code that detects bidi characters in other content** — e.g. `cloudflare/security-audit-skill/gate.test.cjs` testing its own detector |
+| `detect-child-process` | 9 | `child_process.exec()` with a non-literal argument: mostly `proffesor-for-testing/agentic-qe` (the same files mirrored across `.claude/`, `.kiro/` and `assets/`), 2 in `plugin87/ux-ui-agent-skills`, 1 in `obra/superpowers`. These are the JS hits most worth reading before installing a skill |
 
 No trojan-source payload, no obfuscated loader, no unexpected network exfiltration in any of the 27.
+
+## Dependency advisories: 1,295 production dependencies, zero known vulnerabilities
+
+`npm audit --omit=dev` against every lockfile in the corpus. Six of the 27 repositories ship one:
+
+| Repository | Production dependencies | Known advisories |
+|---|---:|---:|
+| `proffesor-for-testing/agentic-qe` | 787 | 0 |
+| `github/awesome-copilot` | 235 | 0 |
+| `Community-Access/accessibility-agents` | 179 | 0 |
+| `petrkindlmann/qa-skills` | 60 | 0 |
+| `plugin87/ux-ui-agent-skills` | 33 | 0 |
+| `vercel-labs/agent-skills` | 1 | 0 |
+
+**The zero is credible because the method was tested against a known-bad input:** a throwaway lockfile pinning
+`lodash@4.17.15` and `minimist@1.2.0` returns 2 vulnerabilities (1 high, 1 critical) from the same command. Raw data in
+[`advisories.json`](advisories.json).
+
+**Python dependencies were not checked** — none of the 27 repositories ships a `requirements.txt`, and their `pyproject`
+dependencies would need an advisory service this environment cannot reach.
 
 ## Tests and CI now guard the output
 

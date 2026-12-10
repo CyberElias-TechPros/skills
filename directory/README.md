@@ -55,7 +55,7 @@ Every pack holds twenty slots. Where a pack lists one repository twice — or wh
 | Archived | 8 |
 | Rows that are packaged agent skills | 31 |
 
-**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — `SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned and statically scanned (7.1M lines, 18 rules, plus `ruff --select S` and `eslint-plugin-security` over 1,758 JavaScript files). What came out: one substantive finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed, and no dependency advisory check was possible offline.
+**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — `SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned and statically scanned (7.1M lines, 18 rules, `ruff --select S`, `eslint-plugin-security` over 5,387 JS/TS files, and `npm audit` over 1,295 production dependencies). What came out: one substantive finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed; dependency advisories were checked for the six projects that ship a lockfile, not for Python.
 
 Stars, licences, last-push dates and archived flags are **API reads on 2026-12-10**, not estimates. They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this more than a quarter after that date, re-run it before you rely on a number.
 

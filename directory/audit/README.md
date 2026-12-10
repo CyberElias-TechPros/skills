@@ -8,7 +8,8 @@ repository you intend to install.
 | Repository hygiene | all 267 repositories | GitHub contents API: `SECURITY.md`, dependabot config, CI workflow count, lockfile | [`hygiene.csv`](hygiene.csv) |
 | Static risk scan | 27 agent-skill repositories, 7.1M lines | 18 pattern rules over `.sh/.py/.js/.ts/.yml/.json/.md`, offline | [`scan-result.json`](scan-result.json), [`results.csv`](results.csv) |
 | Python lint | the same 27, Python only | `ruff check --select S` (flake8-bandit rules) and `--select E,F,W` | [`ruff.json`](ruff.json) |
-| JavaScript lint | the same 27, 1,758 files | `eslint` 9 with `eslint-plugin-security` (flat config) | [`eslint.json`](eslint.json) |
+| JavaScript and TypeScript lint | the same 27, 5,387 files | `eslint` 9 with `eslint-plugin-security` and `@typescript-eslint/parser` (flat config) | [`eslint.json`](eslint.json) |
+| Dependency advisories | the 6 repositories with a lockfile, 1,295 production dependencies | `npm audit --omit=dev` | [`advisories.json`](advisories.json) |
 
 The method follows [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) as far as an
 offline, single-agent run allows: reconnaissance, source-first evidence, and a finding only where a principal, a resource
@@ -24,6 +25,7 @@ git clone --depth 1 https://github.com/<owner>/<repo> /tmp/skillsrc/<owner>__<re
 python3 audit/scan.py /tmp/skillsrc/*          # merges into scan-result.json
 ruff check <checkout> --select S --statistics  # counts saved to ruff.json
 npx eslint --config eslint.config.mjs --format json <checkout>   # counts saved to eslint.json
+npm audit --json --omit=dev                    # inside a checkout with a lockfile; counts to advisories.json
 python3 audit/report.py                        # writes results.csv
 ```
 
@@ -53,10 +55,11 @@ build, but a script that does it will.
 ## What this audit does **not** do
 
 - **No execution.** Nothing was installed or run. A finding here is a lead from source, not a reproduction.
-- **No dependency advisories.** No OSV or `npm audit` pass: that needs network access to advisory services this
-  environment does not have. Lockfile presence is recorded; whether those locks are clean is not.
-- **No TypeScript security lint.** The JavaScript pass parses `.js/.mjs/.cjs` with espree; 66 `.ts` files fail to
-  parse and are counted as parse errors, not as findings. Their JS was also pattern-scanned.
+- **No Python dependency advisories.** `npm audit` covered the six repositories that ship a lockfile (1,295 production
+  dependencies, zero known advisories). None of the 27 ships a `requirements.txt`, and their `pyproject` dependencies
+  would need an advisory service this environment cannot reach.
+- **TypeScript coverage is partial.** `@typescript-eslint/parser` reads most of the 3,629 `.ts` files; 36 still fail to
+  parse (decorators, generated code) and are counted as parse errors, not findings.
 - **No judgement about intent.** A skill that installs a cron entry is doing what it says. The question the audit
   answers is "what does this touch", not "should it".
 - **No coverage of the other 240 repositories**, beyond the four hygiene facts. Scanning 7.1M lines took 100 seconds;
