@@ -251,12 +251,14 @@
   function gates(plan) {
     const items = plan.gates.map((gate, index) => {
       const open = index === 0 ? " open" : "";
-      const rows = gate.rows.map((row) => `<div class="gate-row">
+      const rows = gate.rows.map((row) => {
+        const caveat = row.status === "ready to assemble" ? "" :
+          `<div class="blocked">${esc(row.status)}${row.blocked_by.length ? ` — ${esc(row.blocked_by.join(", "))}` : ""}</div>`;
+        return `<div class="gate-row">
         <div class="req">${esc(row.required)}</div>
-        <div><div class="ev">${esc(row.evidence)}</div>
-          ${row.blocked_by.length ? `<div class="blocked">blocked until ${esc(row.blocked_by.join(", "))} answered</div>` : ""}
-        </div>
-      </div>`).join("");
+        <div><div class="ev">${esc(row.evidence)}</div>${caveat}</div>
+      </div>`;
+      }).join("");
       return `<details class="gate"${open}>
         <summary><span class="gate-id">${esc(gate.id)}</span>
           <span class="gate-title">${esc(gate.title)}</span>

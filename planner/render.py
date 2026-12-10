@@ -143,9 +143,10 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
         rows = []
         for row in gate["rows"]:
             areas = ", ".join(row["applies_to"]) or "—"
-            blocked = f"blocked by {', '.join(row['blocked_by'])}" if row["blocked_by"] else ""
-            rows.append([row["required"], _cells(row["evidence"], 200), areas, blocked])
-        lines += [_table(["Required", "Evidence", "Your areas", "Status"], rows), ""]
+            if row["blocked_by"]:
+                areas += f" · waits on {', '.join(row['blocked_by'])}"
+            rows.append([row["required"], _cells(row["evidence"], 190), areas, row["status"]])
+        lines += [_table(["Required", "Evidence", "Your areas", "Where you stand"], rows), ""]
 
     # 8 ─ roles
     lines += ["## 8 · Who owns it", "",
