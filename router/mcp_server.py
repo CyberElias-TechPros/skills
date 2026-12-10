@@ -60,6 +60,22 @@ TOOLS: List[Dict[str, Any]] = [
         },
     },
     {
+        "name": "plan_app",
+        "description": ("Turn an app idea into a whole plan: archetype, profile tiers, the mandatory and "
+                        "conditional areas with the evidence each needs, gates, roles, risks and the "
+                        "questions that must be answered first. Deterministic: same input, same plan."),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "idea": {"type": "string", "description": "One sentence: what the app does and who for."},
+                "answers": {"type": "object", "additionalProperties": {"type": "string"},
+                            "description": "Optional question id → option value, e.g. {\"scale\": \"millions\"}."},
+                "format": {"type": "string", "enum": ["summary", "markdown", "json"], "default": "summary"},
+            },
+            "required": ["idea"],
+        },
+    },
+    {
         "name": "catalogue_status",
         "description": "How fresh and how complete the catalogue is: row counts, verification date, gaps in the data.",
         "inputSchema": {"type": "object", "properties": {}},
@@ -97,6 +113,8 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     if name == "capability_audit":
         result = audit_mod.run(cat, args.get("roles", []), args.get("areas", []))
         return _content(json.dumps(result.as_dict(), indent=2))
+    if name == "plan_app":
+        return _plan_app(args)
     if name == "catalogue_status":
         return _content(json.dumps({"rows": len(cat.rows),
                                     "unique": len({r.slug for r in cat.rows}),
@@ -104,6 +122,48 @@ def call_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
                                     "assignments": len(cat.matrix),
                                     "verified": cat.verified_on(), "data": cat.base}, indent=2))
     return {"content": [{"type": "text", "text": f"unknown tool {name!r}"}], "isError": True}
+
+
+def _plan_app(args: Dict[str, Any]) -> Dict[str, Any]:
+    from planner.engine import Planner
+    from planner.render import render, summary
+
+    idea = str(args.get("idea", "")).strip()
+    if len(idea.split()) < 3:
+        return {"content": [{"type": "text", "text": "idea needs a sentence: what it does and who for"}],
+                "isError": True}
+    planner = Planner()
+    try:
+        result = planner.plan(idea, dict(args.get("answers") or {}))
+    except ValueError as error:
+        return {"content": [{"type": "text", "text": str(error)}], "isError": True}
+
+    fmt = args.get("format", "summary")
+    if fmt == "markdown":
+        document = render(result, planner.areas)
+        cap = 24000
+        if len(document) > cap:
+            document = document[:cap] + "\n\n[plan truncated — raise the limit by asking for format=json]"
+        return _content(document)
+    if fmt == "json":
+        return _content(json.dumps(result, indent=2))
+    digest = {
+        "summary": summary(result),
+        "archetype": {"name": result["archetype"]["name"], "family": result["archetype"]["family"],
+                      "confidence": result["archetype"]["confidence"]},
+        "assumed_answers": result["inferred"],
+        "counts": result["counts"],
+        "focus_areas": result["focus"],
+        "conditional": {area: why for area, why in list(result["conditional"].items())},
+        "coverage_gaps": result["coverage"]["gaps"],
+        "risks": result["risks"][:5],
+        "unknowns": [u["question"] for u in result["unknowns"]],
+        "first_actions": result["actions"][:6],
+        "note": ("This is a plan skeleton with evidence requirements, not a market opinion. Answer the "
+                 "unknowns and re-call with answers to sharpen it. Ask for format=markdown for the "
+                 "full document."),
+    }
+    return _content(json.dumps(digest, indent=2))
 
 
 def handle(request: Dict[str, Any]) -> Dict[str, Any] | None:

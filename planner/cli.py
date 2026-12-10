@@ -1,0 +1,169 @@
+"""Command line for the app planner.
+
+    python3 -m planner "a marketplace where farmers sell to restaurants"
+    python3 -m planner questions
+    python3 -m planner plan "idea" --set scale=hundred_thousands --md plan.md --json plan.json
+    python3 -m planner explain R4 --idea "clinical records for a clinic"
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Dict, List
+
+from planner import VERSION
+from planner.engine import Planner
+from planner.render import render, summary
+
+
+def _load_answers(planner: Planner, path: str | None, pairs: List[str]) -> Dict[str, str]:
+    answers: Dict[str, str] = {}
+    if path:
+        with open(path, encoding="utf-8") as handle:
+            loaded = json.load(handle)
+        if not isinstance(loaded, dict):
+            raise SystemExit(f"{path}: expected an object of question id → answer value")
+        answers.update({str(k): str(v) for k, v in loaded.items()})
+    for pair in pairs or []:
+        if "=" not in pair:
+            raise SystemExit(f"--set expects question=answer, got {pair!r}")
+        key, value = pair.split("=", 1)
+        answers[key.strip()] = value.strip()
+    _validate(planner, answers)
+    return answers
+
+
+def _validate(planner: Planner, answers: Dict[str, str]) -> None:
+    known = {q["id"]: q for q in planner.questions}
+    problems = []
+    for key, value in answers.items():
+        question = known.get(key)
+        if not question:
+            problems.append(f"unknown question {key!r} (run: python3 -m planner questions)")
+            continue
+        allowed = [option["value"] for option in question["options"]]
+        if value not in allowed:
+            problems.append(f"{key}={value!r} is not an option; choose one of {', '.join(allowed)}")
+    if problems:
+        raise SystemExit("\n".join(problems))
+
+
+def _command_questions(planner: Planner, idea: str) -> int:
+    inferred = planner.infer(idea) if idea else {}
+    for question in planner.questions:
+        core = "core" if question.get("core") else "    "
+        print(f"[{question['id']:18}] {core}  {question['text']}")
+        options = ", ".join(option["value"] for option in question["options"])
+        print(f"{'':22}options: {options}")
+        if question["id"] in inferred:
+            print(f"{'':22}inferred from the idea: {inferred[question['id']]['value']} "
+                  f"(“{inferred[question['id']]['evidence']}”)")
+        print()
+    return 0
+
+
+def _command_classify(planner: Planner, idea: str) -> int:
+    candidates = planner.classify(idea)
+    if not candidates:
+        print("No archetype matched.")
+        return 1
+    for candidate in candidates:
+        archetype = candidate["archetype"]
+        print(f"{candidate['score']:3}  {archetype['name']:40} {archetype['family']}")
+        print(f"      matched: {', '.join(candidate['matched'])}")
+    return 0
+
+
+def _command_explain(planner: Planner, idea: str, answers: Dict[str, str], area_id: str) -> int:
+    result = planner.plan(idea, answers)
+    area = planner.areas.get(area_id)
+    if not area:
+        raise SystemExit(f"no area {area_id}; areas are S1–S12, T1–T14, R1–R13, O1–O13, D1–D9, P1–P11")
+    state = result["area_states"][area_id]
+    print(f"{area_id} {area['title']}  →  {state.upper()}")
+    print(f"layer {area['layer']} · accountable: {area.get('roleLabel')}")
+    print(f"evidence: {area.get('evidence')}")
+    print(f"acceptance: {area.get('acceptance')}")
+    print(f"if it is skipped: {area.get('risks')}")
+    if area_id in result["reasons"]:
+        print("why it applies:")
+        for reason in result["reasons"][area_id]:
+            print(f"  - {reason}")
+    if area_id in result["conditional"]:
+        print("fires only when:")
+        for reason in result["conditional"][area_id]:
+            print(f"  - {reason}")
+    return 0
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="planner", description="Turn an app idea into a whole plan.")
+    parser.add_argument("--version", action="version", version=f"app planner {VERSION}")
+    sub = parser.add_subparsers(dest="command")
+
+    def add_plan_flags(target):
+        target.add_argument("idea", help="one sentence describing the app")
+        target.add_argument("--answers", help="JSON file of question id → answer value")
+        target.add_argument("--set", action="append", metavar="Q=V", help="answer one question inline")
+        target.add_argument("--md", help="write the Markdown plan here (default: stdout)")
+        target.add_argument("--json", dest="json_path", help="write the plan data here")
+        target.add_argument("--quiet", action="store_true", help="print only the one-line summary")
+
+    default = sub.add_parser("plan", help="plan an app idea")
+    add_plan_flags(default)
+    questions = sub.add_parser("questions", help="list the questions and what the idea implies")
+    questions.add_argument("idea", nargs="?", default="")
+    classify = sub.add_parser("classify", help="show which archetypes the wording matches")
+    classify.add_argument("idea")
+    explain = sub.add_parser("explain", help="why one area is in scope, conditional or deferred")
+    explain.add_argument("area")
+    explain.add_argument("idea")
+    explain.add_argument("--answers")
+    explain.add_argument("--set", action="append", metavar="Q=V")
+    serve_parser = sub.add_parser("serve", help="serve the browser UI")
+    serve_parser.add_argument("--port", type=int, default=8090)
+    serve_parser.add_argument("--host", default="0.0.0.0")
+
+    args = parser.parse_args(argv)
+    planner = Planner()
+    answers = _load_answers(planner, getattr(args, "answers", None), getattr(args, "set", None) or [])
+
+    if args.command == "questions":
+        return _command_questions(planner, args.idea)
+    if args.command == "classify":
+        return _command_classify(planner, args.idea)
+    if args.command == "explain":
+        return _command_explain(planner, args.idea, answers, args.area)
+    if args.command == "serve":
+        from planner.web.server import serve
+        serve(args.port, args.host)
+        return 0
+    if not args.command:
+        parser.print_help()
+        return 2
+    if not args.idea.strip():
+        raise SystemExit("the plan needs an idea: a sentence describing the app")
+    if args.idea.strip().lower().startswith(("a ", "an ", "the ")) and len(args.idea.split()) < 3:
+        raise SystemExit("that idea is too short to plan; say what it does and who it is for")
+
+    result = planner.plan(args.idea, answers)
+    document = render(result, planner.areas)
+    if args.md:
+        with open(args.md, "w", encoding="utf-8") as handle:
+            handle.write(document + "\n")
+    elif not args.quiet and not args.json_path:
+        sys.stdout.write(document + "\n")
+    if args.json_path:
+        with open(args.json_path, "w", encoding="utf-8") as handle:
+            json.dump(result, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+    if args.quiet or args.json_path or args.md:
+        print(summary(result))
+        if args.md:
+            print(f"plan written to {args.md}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

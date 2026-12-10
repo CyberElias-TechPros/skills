@@ -5,8 +5,8 @@ an MCP server it can query mid-task, and a catalogue you can read.
 
 Most "awesome" lists are unranked, undated and unlinted. This one is 267 repositories, twenty per
 capability domain, each row checked against the GitHub API on **2026-12-10** for licence, last push
-and archived status, with the misses named instead of padded. Around it: a 72-area planning system,
-53 professional roles, and a static security pass whose limits are written down.
+and archived status, with the misses named instead of padded. Around it: a 72-area planning system that turns an idea into
+a plan, 53 professional roles, and a static security pass whose limits are written down.
 
 ```console
 $ skillrouter ask "load testing a checkout flow" -n 3 --licence permissive
@@ -37,6 +37,21 @@ network, no keys:
 **As a package** — `pip install .` gives you `skillrouter` and `skillrouter-mcp`. Or no install at
 all: `./bin/skillrouter ask "wcag audit for procurement"`.
 
+**As an app planner** — an idea in, a whole plan out. One sentence about the app and you get the
+profile, the areas that apply, the evidence each needs, the gates, the roles, the risks and the
+questions nobody has answered:
+
+```console
+$ python3 -m planner "a marketplace where farmers sell produce to restaurants, with delivery and payments"
+Archetype: Two-sided marketplace (close call)
+Profile:   C3 · A2 · P5
+Scope:     65 required, 7 conditional, 0 deferred
+...
+$ python3 -m planner serve --port 8090        # the same thing in a browser
+```
+
+→ How it reasons, and what it refuses to invent: [`planner/README.md`](planner/README.md).
+
 **As an Android app** — the same catalogue offline on a phone: search, the 14 packs, 53 roles, the
 72-area plan with progress, and the capability audit. A PWA you can install from the browser, and a
 Capacitor project that builds a real APK. Download the APK from the
@@ -48,6 +63,7 @@ Capacitor project that builds a real APK. Download the APK from the
 
 | Path | What it is |
 |---|---|
+| [`planner/`](planner/README.md) | The app planner: idea → plan, with a CLI, an HTTP API, a browser UI and an MCP tool |
 | [`app/`](app/README.md) | The Android app and PWA: offline search, packs, roles, the 72-area plan, the audit |
 | [`router/`](router/README.md) | `skillrouter` — CLI + MCP server over the catalogue: ask, role, pack, audit, report, doctor |
 | [`plugin/`](plugin/README.md) | The installable skill pack: 13 skills + `/skills-directory:ask`, generated and checked in CI |

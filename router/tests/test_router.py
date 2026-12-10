@@ -185,6 +185,28 @@ class McpTests(unittest.TestCase):
         self.assertEqual(payload["results"], [])
         self.assertIn("empty", payload)
 
+    def test_plan_app_answers_with_a_digest(self):
+        response = mcp_server.handle({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {
+            "name": "plan_app", "arguments": {"idea": "a marketplace where farmers sell produce to restaurants"}}})
+        payload = json.loads(response["result"]["content"][0]["text"])
+        self.assertFalse(response["result"]["isError"])
+        self.assertEqual(payload["archetype"]["name"], "Two-sided marketplace")
+        self.assertGreater(payload["counts"]["required"], 50)
+        self.assertIn("unknowns", payload)
+
+    def test_plan_app_markdown_and_json_formats(self):
+        for fmt, needle in (("markdown", "# App plan"), ("json", "\"required\"")):
+            with self.subTest(fmt=fmt):
+                response = mcp_server.handle({"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {
+                    "name": "plan_app", "arguments": {"idea": "a cli that lints terraform", "format": fmt}}})
+                self.assertIn(needle, response["result"]["content"][0]["text"])
+
+    def test_plan_app_rejects_a_bad_answer(self):
+        response = mcp_server.handle({"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {
+            "name": "plan_app", "arguments": {"idea": "a cli that lints terraform", "answers": {"scale": "huge"}}}})
+        self.assertTrue(response["result"]["isError"])
+        self.assertIn("thousands", response["result"]["content"][0]["text"])
+
     def test_unknown_method_is_an_error_not_a_crash(self):
         response = mcp_server.handle({"jsonrpc": "2.0", "id": 9, "method": "does/notexist"})
         self.assertEqual(response["error"]["code"], -32601)

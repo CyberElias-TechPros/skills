@@ -21,9 +21,9 @@ jobs:
         working-directory: directory
         run: python3 -m unittest discover -s tests -v
       - name: Generators compile
-        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py
+        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py planner/*.py planner/web/*.py
       - name: No high-severity pattern in this repository's own code
-        run: python3 directory/audit/scan.py directory router tools app --fail-on-high-code
+        run: python3 directory/audit/scan.py directory router tools app planner --fail-on-high-code
 
   router:
     name: router, plugin and packaged data
@@ -45,6 +45,21 @@ jobs:
         run: |
           python3 -m pip install --quiet .
           cd /tmp && skillrouter ask "dependency scanning" -n 1 && skillrouter doctor
+
+  planner:
+    name: planner engine, renderer and API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Source documents still parse
+        run: python3 -m planner.extract
+      - name: Engine, renderer, CLI and web API
+        run: python3 -m unittest planner.tests.test_planner planner.tests.test_web -v
+      - name: A plan can be written without a display
+        run: python3 -m planner plan "a marketplace where farmers sell produce to restaurants" --json /tmp/plan.json --quiet
 
   app:
     name: offline app bundle and JS tests

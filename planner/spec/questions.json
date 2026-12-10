@@ -1,0 +1,1114 @@
+{
+  "version": 1,
+  "note": "The questions that change the plan. Each one maps to trigger rules in rules.json, which are transcribed from app-planning/ASSESSMENT.md Part B. 'core' questions are asked first; the rest refine.",
+  "questions": [
+    {
+      "id": "nature",
+      "core": true,
+      "text": "What is this, structurally?",
+      "why": "Sets the archetype, and with it the default complexity, assurance and purpose depth.",
+      "options": [
+        {
+          "value": "consumer",
+          "label": "Consumer app",
+          "note": "People download it for themselves"
+        },
+        {
+          "value": "internal",
+          "label": "Internal tool",
+          "note": "Used by one organisation's staff"
+        },
+        {
+          "value": "b2b",
+          "label": "B2B product",
+          "note": "Bought by a company, used by its people"
+        },
+        {
+          "value": "marketplace",
+          "label": "Marketplace",
+          "note": "Two sides, listings, matching, payments"
+        },
+        {
+          "value": "platform",
+          "label": "Platform / API",
+          "note": "Others build on it"
+        },
+        {
+          "value": "infrastructure",
+          "label": "Infrastructure",
+          "note": "Runs under other software"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "marketplace",
+            "two-sided",
+            "sellers",
+            "buyers",
+            "vendors",
+            "listings",
+            "gig"
+          ],
+          "value": "marketplace"
+        },
+        {
+          "match": [
+            "internal",
+            "back office",
+            "staff",
+            "employees",
+            "ops team",
+            "admin tool"
+          ],
+          "value": "internal"
+        },
+        {
+          "match": [
+            "api",
+            "sdk",
+            "platform",
+            "developer",
+            "webhook",
+            "infrastructure"
+          ],
+          "value": "platform"
+        },
+        {
+          "match": [
+            "saas",
+            "b2b",
+            "enterprise",
+            "teams",
+            "companies",
+            "clients"
+          ],
+          "value": "b2b"
+        },
+        {
+          "match": [
+            "consumer",
+            "people",
+            "users",
+            "social",
+            "personal"
+          ],
+          "value": "consumer"
+        }
+      ]
+    },
+    {
+      "id": "cadence",
+      "core": true,
+      "text": "How often is it used?",
+      "why": "Habitual products and one-off products fail differently: activation, retention and lifecycle planning diverge sharply.",
+      "options": [
+        {
+          "value": "daily",
+          "label": "Daily"
+        },
+        {
+          "value": "weekly",
+          "label": "Weekly or monthly"
+        },
+        {
+          "value": "seasonal",
+          "label": "Seasonally"
+        },
+        {
+          "value": "once",
+          "label": "Once or rarely"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "once",
+            "one-off",
+            "single use",
+            "annual",
+            "seasonal",
+            "event"
+          ],
+          "value": "seasonal"
+        }
+      ]
+    },
+    {
+      "id": "markets",
+      "core": true,
+      "text": "Where will it operate?",
+      "why": "Each additional market brings its own law, payments, language and support hours.",
+      "options": [
+        {
+          "value": "home",
+          "label": "One market, mine"
+        },
+        {
+          "value": "multi",
+          "label": "Several markets"
+        },
+        {
+          "value": "foreign",
+          "label": "A market that is not mine"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "nigeria",
+            "lagos",
+            "ghana",
+            "kenya",
+            "africa",
+            "ndpa"
+          ],
+          "value": "home"
+        },
+        {
+          "match": [
+            "global",
+            "worldwide",
+            "international",
+            "multi-country",
+            "eu",
+            "europe",
+            "us"
+          ],
+          "value": "multi"
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "core": true,
+      "text": "What does launch demand look like?",
+      "why": "A launch spike makes capacity, readiness and rollback gating rather than nice-to-have.",
+      "options": [
+        {
+          "value": "steady",
+          "label": "Steady growth"
+        },
+        {
+          "value": "spike",
+          "label": "Launch spike or press"
+        },
+        {
+          "value": "seasonal_peak",
+          "label": "Seasonal peak"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "launch",
+            "viral",
+            "press",
+            "campaign",
+            "spike"
+          ],
+          "value": "spike"
+        }
+      ]
+    },
+    {
+      "id": "scale",
+      "core": true,
+      "text": "How big does it need to be at launch + 12 months?",
+      "why": "Complexity is set by the load and distribution you must survive, not by ambition. The archetype's typical tier is shown for comparison.",
+      "options": [
+        {
+          "value": "thousands",
+          "label": "Thousands of users, one region"
+        },
+        {
+          "value": "hundred_thousands",
+          "label": "Hundreds of thousands"
+        },
+        {
+          "value": "millions",
+          "label": "Millions, multi-region"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "millions",
+            "viral",
+            "at scale",
+            "multi-region",
+            "multi region",
+            "nationwide",
+            "national"
+          ],
+          "value": "millions"
+        },
+        {
+          "match": [
+            "thousands",
+            "community",
+            "pilot",
+            "small team",
+            "internal"
+          ],
+          "value": "thousands"
+        }
+      ]
+    },
+    {
+      "id": "devices",
+      "core": true,
+      "text": "What are the users' devices and networks?",
+      "why": "Low-end devices, metered data and unreliable power change the whole front-end and sync design.",
+      "options": [
+        {
+          "value": "modern",
+          "label": "Modern phones, good connectivity"
+        },
+        {
+          "value": "constrained",
+          "label": "Low-end, metered or offline"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "offline",
+            "low-end",
+            "low end",
+            "rural",
+            "metered",
+            "2g",
+            "3g",
+            "unreliable"
+          ],
+          "value": "constrained"
+        }
+      ]
+    },
+    {
+      "id": "distribution",
+      "core": true,
+      "text": "How does it reach people?",
+      "why": "Store policy, privacy labels and accessibility expectations arrive with app-store distribution.",
+      "options": [
+        {
+          "value": "stores",
+          "label": "Public app stores"
+        },
+        {
+          "value": "web",
+          "label": "Open web"
+        },
+        {
+          "value": "enterprise",
+          "label": "Enterprise / private / OEM"
+        },
+        {
+          "value": "open_source",
+          "label": "Open source, self-hosted"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "play store",
+            "app store",
+            "ios",
+            "android",
+            "mobile app"
+          ],
+          "value": "stores"
+        },
+        {
+          "match": [
+            "open source",
+            "self-host",
+            "github"
+          ],
+          "value": "open_source"
+        },
+        {
+          "match": [
+            "enterprise",
+            "on-premise",
+            "on premise",
+            "oem"
+          ],
+          "value": "enterprise"
+        }
+      ]
+    },
+    {
+      "id": "personal_data",
+      "core": true,
+      "text": "What personal data does it hold?",
+      "why": "This is the single most consequential answer: it sets the assurance floor and the privacy work.",
+      "options": [
+        {
+          "value": "none",
+          "label": "None of consequence"
+        },
+        {
+          "value": "personal",
+          "label": "Names, contacts, usage"
+        },
+        {
+          "value": "sensitive",
+          "label": "Financial, location, identity"
+        },
+        {
+          "value": "special",
+          "label": "Health, biometric, beliefs, children"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "health",
+            "medical",
+            "patient",
+            "biometric",
+            "fingerprint",
+            "diagnosis",
+            "mental"
+          ],
+          "value": "special"
+        },
+        {
+          "match": [
+            "payment",
+            "bank",
+            "kyc",
+            "identity",
+            "passport",
+            "location",
+            "gps",
+            "salary"
+          ],
+          "value": "sensitive"
+        },
+        {
+          "match": [
+            "account",
+            "profile",
+            "email",
+            "users",
+            "customer",
+            "contact",
+            "signup"
+          ],
+          "value": "personal"
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "core": true,
+      "text": "Does it move money?",
+      "why": "Money brings licensing, fraud, reconciliation, refunds and dispute handling into the critical path.",
+      "options": [
+        {
+          "value": "none",
+          "label": "No"
+        },
+        {
+          "value": "payments",
+          "label": "Takes payments"
+        },
+        {
+          "value": "holds",
+          "label": "Holds funds or pays third parties"
+        },
+        {
+          "value": "credit",
+          "label": "Credit, lending or underwriting"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "payment",
+            "checkout",
+            "subscription",
+            "billing",
+            "invoice",
+            "payout",
+            "wallet",
+            "escrow",
+            "loan",
+            "credit",
+            "lending"
+          ],
+          "value": "payments"
+        },
+        {
+          "match": [
+            "payout",
+            "wallet",
+            "escrow",
+            "hold funds",
+            "marketplace payments"
+          ],
+          "value": "holds"
+        },
+        {
+          "match": [
+            "credit",
+            "loan",
+            "lending",
+            "underwriting",
+            "bnpl"
+          ],
+          "value": "credit"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "core": true,
+      "text": "Who creates what users see?",
+      "why": "User content and messaging bring moderation, abuse handling and takedown obligations.",
+      "options": [
+        {
+          "value": "none",
+          "label": "We do, or it is structured data"
+        },
+        {
+          "value": "curated",
+          "label": "We curate professional content"
+        },
+        {
+          "value": "ugc",
+          "label": "Users publish content"
+        },
+        {
+          "value": "social",
+          "label": "Public social graph"
+        },
+        {
+          "value": "messaging",
+          "label": "Users message each other"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "chat",
+            "messaging",
+            "dm",
+            "inbox",
+            "threads"
+          ],
+          "value": "messaging"
+        },
+        {
+          "match": [
+            "post",
+            "feed",
+            "social",
+            "followers",
+            "comments",
+            "reviews",
+            "ugc",
+            "upload"
+          ],
+          "value": "ugc"
+        }
+      ]
+    },
+    {
+      "id": "decisions_about_people",
+      "core": true,
+      "text": "Does it make or inform decisions about people?",
+      "why": "Scoring, ranking, moderation and eligibility decisions attract fairness, explainability and sector rules.",
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "recommend",
+          "label": "Recommends, a human decides"
+        },
+        {
+          "value": "decide_review",
+          "label": "Decides, with human review"
+        },
+        {
+          "value": "autonomous",
+          "label": "Decides autonomously"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "score",
+            "scoring",
+            "ranking",
+            "eligibility",
+            "moderation",
+            "approve",
+            "reject",
+            "risk assessment",
+            "matching"
+          ],
+          "value": "recommend"
+        }
+      ]
+    },
+    {
+      "id": "minors",
+      "core": false,
+      "text": "Are users likely to be under 18 or vulnerable?",
+      "why": "Age assurance, safeguarding and spending limits become mandatory.",
+      "options": [
+        {
+          "value": "no",
+          "label": "No"
+        },
+        {
+          "value": "maybe",
+          "label": "Possibly"
+        },
+        {
+          "value": "yes",
+          "label": "Yes, by design"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "children",
+            "kids",
+            "students",
+            "school",
+            "teen",
+            "minors",
+            "education"
+          ],
+          "value": "maybe"
+        }
+      ]
+    },
+    {
+      "id": "harm",
+      "core": true,
+      "text": "Worst realistic harm if it fails or is abused?",
+      "why": "Harm sets the assurance ceiling: inconvenience and loss of life are not the same plan.",
+      "options": [
+        {
+          "value": "inconvenience",
+          "label": "Inconvenience"
+        },
+        {
+          "value": "financial",
+          "label": "Financial loss"
+        },
+        {
+          "value": "legal",
+          "label": "Legal or regulatory consequence"
+        },
+        {
+          "value": "physical",
+          "label": "Physical injury"
+        },
+        {
+          "value": "life",
+          "label": "Loss of life"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "medical",
+            "health",
+            "dose",
+            "emergency",
+            "safety",
+            "vehicle",
+            "industrial"
+          ],
+          "value": "physical"
+        },
+        {
+          "match": [
+            "payment",
+            "money",
+            "bank",
+            "financial",
+            "insurance",
+            "invoice"
+          ],
+          "value": "financial"
+        },
+        {
+          "match": [
+            "health",
+            "children",
+            "legal",
+            "compliance",
+            "gdpr",
+            "ndpa",
+            "regulator"
+          ],
+          "value": "legal"
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "core": false,
+      "text": "Must any data be kept for a set period?",
+      "why": "Statutory retention conflicts with deletion promises; the conflict must be resolved in the design.",
+      "options": [
+        {
+          "value": "none",
+          "label": "No specific obligation"
+        },
+        {
+          "value": "contractual",
+          "label": "Contractually required"
+        },
+        {
+          "value": "statutory",
+          "label": "Statutory (tax, health, finance)"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "tax",
+            "audit trail",
+            "record keeping",
+            "retention",
+            "kyc",
+            "medical records"
+          ],
+          "value": "statutory"
+        }
+      ]
+    },
+    {
+      "id": "realtime",
+      "core": false,
+      "text": "Any timing or hardware constraints?",
+      "why": "Offline, collaboration and hardware access change sync, conflict resolution and testing.",
+      "options": [
+        {
+          "value": "none",
+          "label": "None, async is fine"
+        },
+        {
+          "value": "offline",
+          "label": "Must work offline"
+        },
+        {
+          "value": "collab",
+          "label": "Real-time collaboration"
+        },
+        {
+          "value": "hardware",
+          "label": "Talks to hardware or devices"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "offline",
+            "no signal",
+            "field work"
+          ],
+          "value": "offline"
+        },
+        {
+          "match": [
+            "real-time",
+            "realtime",
+            "collaborative",
+            "live editing",
+            "multiplayer"
+          ],
+          "value": "collab"
+        },
+        {
+          "match": [
+            "sensor",
+            "iot",
+            "device",
+            "bluetooth",
+            "nfc",
+            "printer",
+            "hardware",
+            "pos"
+          ],
+          "value": "hardware"
+        }
+      ]
+    },
+    {
+      "id": "integrations",
+      "core": false,
+      "text": "Which external systems matter most?",
+      "why": "Identity, payment and messaging integrations carry approval lead times and contract surface.",
+      "options": [
+        {
+          "value": "none",
+          "label": "None in particular"
+        },
+        {
+          "value": "identity",
+          "label": "Identity / SSO"
+        },
+        {
+          "value": "payments",
+          "label": "Payments"
+        },
+        {
+          "value": "messaging",
+          "label": "Email, SMS, calendar, chat"
+        },
+        {
+          "value": "sector",
+          "label": "Sector systems (ERP, EMR, banking)"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "sso",
+            "saml",
+            "oauth",
+            "login",
+            "identity",
+            "scim"
+          ],
+          "value": "identity"
+        },
+        {
+          "match": [
+            "stripe",
+            "paystack",
+            "flutterwave",
+            "payment gateway"
+          ],
+          "value": "payments"
+        },
+        {
+          "match": [
+            "whatsapp",
+            "sms",
+            "email",
+            "calendar",
+            "slack",
+            "teams"
+          ],
+          "value": "messaging"
+        },
+        {
+          "match": [
+            "erp",
+            "emr",
+            "ehr",
+            "core banking",
+            "sage",
+            "quickbooks"
+          ],
+          "value": "sector"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "core": true,
+      "text": "Does it use AI or probabilistic models?",
+      "why": "Any model output needs evaluation, disclosure, cost control and a deprecation path.",
+      "options": [
+        {
+          "value": "none",
+          "label": "No"
+        },
+        {
+          "value": "assisted",
+          "label": "Assists a human who decides"
+        },
+        {
+          "value": "generative",
+          "label": "Generates content"
+        },
+        {
+          "value": "agentic",
+          "label": "Acts on the user's behalf"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "ai",
+            "llm",
+            "gpt",
+            "model",
+            "machine learning",
+            "recommendation",
+            "rag",
+            "chatbot",
+            "agent"
+          ],
+          "value": "assisted"
+        },
+        {
+          "match": [
+            "generate",
+            "summarise",
+            "summarize",
+            "draft",
+            "content generation"
+          ],
+          "value": "generative"
+        },
+        {
+          "match": [
+            "autonomous",
+            "agentic",
+            "acts on behalf",
+            "auto-execute"
+          ],
+          "value": "agentic"
+        }
+      ]
+    },
+    {
+      "id": "portability",
+      "core": false,
+      "text": "Must data come in or go out?",
+      "why": "Import and export decide whether the product can be adopted and trusted, and are frequently promised in sales.",
+      "options": [
+        {
+          "value": "none",
+          "label": "Not required"
+        },
+        {
+          "value": "export",
+          "label": "Export required"
+        },
+        {
+          "value": "both",
+          "label": "Import and export"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "import",
+            "export",
+            "migrate",
+            "csv",
+            "integration with existing"
+          ],
+          "value": "both"
+        }
+      ]
+    },
+    {
+      "id": "tenancy",
+      "core": false,
+      "text": "Who shares an account?",
+      "why": "Organisation hierarchy and delegated administration drive roles, isolation and procurement.",
+      "options": [
+        {
+          "value": "single",
+          "label": "Single user"
+        },
+        {
+          "value": "team",
+          "label": "A team"
+        },
+        {
+          "value": "org",
+          "label": "Organisation with roles / hierarchy"
+        },
+        {
+          "value": "reseller",
+          "label": "Resellers or white-label"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "team",
+            "organisation",
+            "organization",
+            "roles",
+            "permissions",
+            "admin",
+            "departments"
+          ],
+          "value": "org"
+        },
+        {
+          "match": [
+            "white-label",
+            "reseller",
+            "franchise",
+            "agency"
+          ],
+          "value": "reseller"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "core": true,
+      "text": "Who is building it?",
+      "why": "A team of one to three must sequence deliberately and cannot own all 53 roles.",
+      "options": [
+        {
+          "value": "solo",
+          "label": "Just me"
+        },
+        {
+          "value": "small",
+          "label": "Two to three"
+        },
+        {
+          "value": "funded",
+          "label": "A funded team with specialists"
+        },
+        {
+          "value": "enterprise",
+          "label": "An enterprise team"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "solo",
+            "myself",
+            "just me",
+            "side project",
+            "indie"
+          ],
+          "value": "solo"
+        },
+        {
+          "match": [
+            "team",
+            "we",
+            "cofounder",
+            "co-founder"
+          ],
+          "value": "small"
+        }
+      ]
+    },
+    {
+      "id": "runway",
+      "core": false,
+      "text": "How much time before it must pay for itself?",
+      "why": "Under six months, pricing and launch scope become survival decisions rather than strategy.",
+      "options": [
+        {
+          "value": "under6",
+          "label": "Under six months"
+        },
+        {
+          "value": "6to18",
+          "label": "Six to eighteen months"
+        },
+        {
+          "value": "18plus",
+          "label": "Eighteen months or more"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "asap",
+            "urgent",
+            "deadline",
+            "months",
+            "launch next"
+          ],
+          "value": "under6"
+        }
+      ]
+    },
+    {
+      "id": "evidence_demanded",
+      "core": false,
+      "text": "Is anyone already demanding evidence?",
+      "why": "A security questionnaire, certification or regulator changes what must exist before the first customer.",
+      "options": [
+        {
+          "value": "none",
+          "label": "Nobody yet"
+        },
+        {
+          "value": "questionnaire",
+          "label": "A customer's security questionnaire"
+        },
+        {
+          "value": "certification",
+          "label": "Certification (SOC 2, ISO 27001)"
+        },
+        {
+          "value": "regulator",
+          "label": "A regulator or auditor"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "soc 2",
+            "soc2",
+            "iso 27001",
+            "questionnaire",
+            "security review"
+          ],
+          "value": "certification"
+        },
+        {
+          "match": [
+            "regulator",
+            "audit",
+            "licensed",
+            "compliance officer"
+          ],
+          "value": "regulator"
+        }
+      ]
+    },
+    {
+      "id": "deadline",
+      "core": false,
+      "text": "Is there a fixed external deadline?",
+      "why": "A deadline moves the plan from scope decisions to critical path and buffer.",
+      "options": [
+        {
+          "value": "none",
+          "label": "No fixed date"
+        },
+        {
+          "value": "internal",
+          "label": "A date we chose"
+        },
+        {
+          "value": "external",
+          "label": "A date someone else set"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "deadline",
+            "must launch by",
+            "contract requires",
+            "demo day",
+            "funding round"
+          ],
+          "value": "external"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,42 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the app planner
+
+The knowledge base becomes a tool: describe an app, get the plan it implies.
+
+### Added
+
+- **`planner/`** — `engine.py` (archetype, profile, applicability, gates, roles, coverage, risks,
+  unknowns, ordered actions), `extract.py` (parses `MASTER.md`, `GATES.md`, the atlas and the
+  ownership matrix, and fails if a document changes shape), `render.py` (Markdown plan and a
+  one-screen summary), `cli.py` (`plan`, `questions`, `classify`, `explain`, `serve`).
+- **`planner/spec/questions.json`** — 23 questions: 22 from Part B of `ASSESSMENT.md`, plus `scale`,
+  which exists because the atlas tiers are aspirational.
+- **`planner/spec/rules.json`** — 24 trigger rules with the document and section each comes from, a
+  60-area universal spine, tier floors for C/A/P, light-by-complexity and depth tables, and one way
+  to close each unanswered question.
+- **Browser UI** (`planner/web/`) — no build step: the page posts `{idea, answers}` to `/api/plan` and
+  renders what the Python engine returns. Assumptions are shown with the word that triggered them;
+  areas filter by state and text; Markdown and JSON download.
+- **`plan_app` MCP tool** — same engine over the MCP server, with `summary`, `markdown` and `json`
+  formats, so an agent plans instead of guessing at scope.
+- **49 tests** — spec integrity (every rule, synonym, gate and light-area points at something real),
+  plan invariants (exactly one state per area, reasons for every required area, gates never mention
+  out-of-scope areas, deterministic output), inference grounding, rendering, CLI validation errors,
+  the HTTP API and the MCP tool.
+- **CI** — a `planner` job: documents parse, the suite passes, and a plan writes without a display.
+
+### Changed
+
+- Classification now weights shape over incidental domain words: “marketplace … restaurants” is a
+  two-sided marketplace, not a restaurant POS. 221 synonyms, each pointing at a real archetype and
+  tested against the atlas.
+- Tier ratings come from what the answers oblige; the atlas rating is shown as a prior, and a
+  two-step disagreement is named in the plan instead of applied silently.
+- Conditional and deferred are now distinct states with distinct sentences; an area with a live
+  trigger is conditional, everything else deferred is listed with what would bring it back.
+
 ## 1.1.0 — 2026-12-10
 
 The catalogue becomes an app. Same data, same ranking, no network.

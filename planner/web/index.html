@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App planner — an idea in, a whole plan out</title>
+<meta name="description" content="Describe an app idea; get the plan: profile, mandatory and conditional areas, gates with evidence, roles, risks and the questions nobody has answered yet.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="/">
+      <span class="mark" aria-hidden="true">◲</span>
+      <span>App planner</span>
+    </a>
+    <div class="top-meta">
+      <span id="profile-badge" class="badge badge-quiet" hidden></span>
+      <button id="download-md" class="ghost" disabled>Markdown</button>
+      <button id="download-json" class="ghost" disabled>JSON</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <aside class="panel" aria-label="Idea and questions">
+    <form id="idea-form" class="idea">
+      <label for="idea">The idea</label>
+      <textarea id="idea" rows="3" maxlength="400" placeholder="What does the app do, and who is it for?"></textarea>
+      <div class="row">
+        <button type="submit" class="primary">Plan it</button>
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="examples" class="examples">
+        <span>Try:</span>
+        <button type="button" class="chip" data-idea="a marketplace where farmers sell produce to restaurants, with delivery and payments">farm marketplace</button>
+        <button type="button" class="chip" data-idea="an internal tool for our support team to manage customer tickets">support tool</button>
+        <button type="button" class="chip" data-idea="a mobile game for children that teaches arithmetic">kids game</button>
+        <button type="button" class="chip" data-idea="clinical records software for a small clinic with two doctors">clinic records</button>
+      </div>
+    </form>
+
+    <section class="questions" aria-label="Questions the plan needs">
+      <div class="qhead">
+        <h2>Questions</h2>
+        <p class="hint">Inferred answers are labelled with the word that triggered them. Change any of them; the plan redraws.</p>
+      </div>
+      <div id="question-list" class="qlist"></div>
+    </section>
+  </aside>
+
+  <section class="plan" id="plan" aria-live="polite">
+    <div class="empty" id="empty">
+      <h1>An idea in. A whole plan out.</h1>
+      <p>Not a checklist of topics: the plan says which areas apply to <em>this</em> product, what evidence
+        each one needs before it counts as answered, which gate that evidence serves, who is accountable,
+        and what nobody has decided yet.</p>
+      <p class="small">Describe the idea on the left. Everything below is generated from the planning system in
+        this repository — no market data is invented, and every assumption is labelled.</p>
+    </div>
+    <div id="result" hidden></div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
