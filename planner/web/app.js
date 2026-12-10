@@ -252,8 +252,7 @@
     const items = plan.gates.map((gate, index) => {
       const open = index === 0 ? " open" : "";
       const rows = gate.rows.map((row) => {
-        const caveat = row.status === "ready to assemble" ? "" :
-          `<div class="blocked">${esc(row.status)}${row.blocked_by.length ? ` — ${esc(row.blocked_by.join(", "))}` : ""}</div>`;
+        const caveat = row.status_kind === "standard" ? "" : `<div class="blocked">${esc(row.status)}</div>`;
         return `<div class="gate-row">
         <div class="req">${esc(row.required)}</div>
         <div><div class="ev">${esc(row.evidence)}</div>${caveat}</div>

@@ -521,10 +521,15 @@ class Planner:
                 pending = [a for a in row["areas"] if a in conditional]
                 if row["areas"] and not hit and not pending:
                     continue
-                status = ("ready to assemble" if hit and not pending else
-                          "in scope, waiting on the artefact" if hit else
-                          "only if the conditional areas fire")
-                rows.append({**row, "applies_to": hit, "blocked_by": pending, "status": status})
+                listed = ", ".join(pending)
+                if hit and not pending:
+                    kind, status = "standard", "in scope — evidence required"
+                elif hit:
+                    kind, status = "partial", f"{listed} must also fire"
+                else:
+                    kind, status = "conditional", f"only if {listed} {'fire' if len(pending) > 1 else 'fires'}"
+                rows.append({**row, "applies_to": hit, "blocked_by": pending,
+                             "status": status, "status_kind": kind})
             if rows:
                 out.append({"id": gate["id"], "title": gate["title"],
                             "question": gate["question"], "rows": rows})

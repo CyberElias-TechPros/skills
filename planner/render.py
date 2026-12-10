@@ -142,9 +142,13 @@ def render(plan: dict, areas_by_id: Dict[str, dict], today: str | None = None) -
         lines += [f"### {gate['id']} · {gate['title']}", "", f"*{gate['question']}*", ""]
         rows = []
         for row in gate["rows"]:
-            areas = ", ".join(row["applies_to"]) or "—"
-            if row["blocked_by"]:
-                areas += f" · waits on {', '.join(row['blocked_by'])}"
+            listed_pending = ", ".join(row["blocked_by"])
+            if row["applies_to"] and row["blocked_by"]:
+                areas = f"{', '.join(row['applies_to'])} · plus {listed_pending}"
+            elif row["applies_to"]:
+                areas = ", ".join(row["applies_to"])
+            else:
+                areas = "—"
             rows.append([row["required"], _cells(row["evidence"], 190), areas, row["status"]])
         lines += [_table(["Required", "Evidence", "Your areas", "Where you stand"], rows), ""]
 
