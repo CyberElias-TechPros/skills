@@ -17,7 +17,8 @@ AGENT_SKILLS = {
  "petrkindlmann/qa-skills","LukasNiessen/kubernetes-skill","evolsb/claude-legal-skill",
  "cookiy-ai/user-research-skill","wondelai/skills","boraoztunc/skills",
  "content-designer/ux-writing-skill","Trystan-SA/product-engineer-skills","gnurio/nurijanian-skills",
- "Digidai/product-manager-skills",
+ "Digidai/product-manager-skills","cloudflare/security-audit-skill","berabuddies/Semia",
+ "awesome-skills/code-review-skill",
 }
 
 PLAYBOOKS = {
@@ -133,8 +134,12 @@ def fmt(n):
     try: return f"{int(n):,}"
     except: return str(n)
 
+def cell(text):
+    """Escape a value for a Markdown table cell."""
+    return " ".join((text or "").split()).replace("|", "\\|")
+
 def short(desc, width=110):
-    desc = (desc or "").strip() or "—"
+    desc = cell((desc or "").strip()) or "—"
     return textwrap.shorten(desc, width=width, placeholder=" …")
 
 DOM_ORDER = [k for k in catalogue.DOMAINS if k != "AGENT"]
@@ -418,9 +423,35 @@ def sec_key(t):
             "Testing / evaluation tool":"test","Professional playbook":"playbook",
             "Reference implementation":"reference"}[t]
 
-import json as _json
+import json as _json, csv as _csv
 try: SCAN = _json.load(open("skillscan.json"))
 except Exception: SCAN = {}
+
+def _load(path, key):
+    try:
+        return {r[key]: r for r in _csv.DictReader(open(path))}
+    except Exception:
+        return {}
+
+HYG = _load("audit/hygiene.csv", "repo")        # metadata hygiene, all repositories
+AUD = _load("audit/results.csv", "repo")        # static scan, agent-skill repositories
+
+def assessment(slug):
+    """One sentence of evidence, not a badge."""
+    h, a = HYG.get(slug), AUD.get(slug)
+    parts = []
+    if h:
+        parts.append(f"SECURITY.md {'yes' if h['security_md']=='yes' else 'no'}")
+        parts.append(f"dependabot {'yes' if h['dependabot']=='yes' else 'no'}")
+        wf = int(h["workflows"] or 0)
+        parts.append("no GitHub Actions workflows" if not wf
+                     else ("1 GitHub Actions workflow" if wf == 1 else f"{wf} GitHub Actions workflows"))
+        parts.append("lockfile " + (h["lockfile"] if h["lockfile"] != "none" else "none"))
+    if a:
+        parts.append(f"static scan: {a['code_high']} code-high, {a['doc_high']} doc-high leads, "
+                     f"ruff S={a['ruff_security']}")
+    parts.append("no runtime test, no advisory check")
+    return "; ".join(parts)
 
 def write_registry():
     rows=[]
@@ -437,7 +468,7 @@ def write_registry():
                 "role_ids": role_ids, "resource_type": t, "compatible_agents": COMPAT[t],
                 "install_method": INSTALL[t], "licence": r["licence"] if r["licence"]!="—" else "none detected",
                 "last_verified": TODAY, "maintenance_status": r["health"],
-                "security_assessment": SECURITY[sec_key(t)], "quality_score": quality(slug),
+                "security_assessment": assessment(slug), "quality_score": quality(slug),
                 "dependencies": deps, "evaluation_tests": "none published — validate in your own context",
                 "skill_files": (SCAN.get(slug) or {}).get("skill_files", "") if t == "Agent skill" else "",
             })
@@ -487,12 +518,24 @@ def write_acceptance():
              "**The sixth type is an addition, and it is deliberate.** The five-type taxonomy in the brief had no home for "
              "link lists, and forcing `awesome-*` repositories into \"reference implementation\" would have been a lie about "
              "what they are. They are catalogues of other people's work; they are useful, and they are not implementations.", "",
-             "## What is *not* checked", "",
-             "Existence, type, licence, activity and non-duplication are checked. **Security posture, code quality, and "
-             "whether the repository's own claims are true are not.** A `quality_score` of 5 means \"widely adopted, recently "
-             "maintained, clearly licensed\" — nothing more. It is a signal calculated from stars, last push and licence "
-             "clarity, and it is documented as such precisely so nobody mistakes it for a review.", "",
-             "← [Directory index](README.md) · [Verification data](verification.csv)", ""]
+             "## What is checked beyond the five gates", "",
+             "Two further passes run over the corpus and write their evidence to [`audit/`](audit/README.md):", "",
+             "| Pass | Scope | Produces |", "|---|---|---|",
+             "| Hygiene, from the GitHub API | all 267 repositories | `SECURITY.md` present, dependabot config, GitHub Actions "
+             "workflow count, lockfile type |",
+             "| Static risk scan | 27 agent-skill repositories, 7.1M lines | 18 pattern rules plus `ruff --select S`, every hit "
+             "triaged as detector, test fixture, instruction or executable |", "",
+             "The result feeds the `security_assessment` field of every row, so the column is evidence rather than a label.",
+             "",
+             "## What is still *not* checked", "",
+             "**No repository was executed.** Nothing was installed, served or run, so nothing here is a reproduction of a "
+             "defect. **No dependency advisory check.** OSV and `npm audit` need network access this environment does not "
+             "have; lockfile presence is recorded, whether those locks are clean is not. **No JavaScript or TypeScript "
+             "security lint** — the `--select S` rules cover Python, so the mostly-JavaScript repositories were "
+             "pattern-scanned only. **242 repositories have no code scan at all**, only the four hygiene facts. And **the "
+             "accuracy of each repository's own claims was not tested**: a `quality_score` of 5 means \"widely adopted, "
+             "recently maintained, clearly licensed\" — nothing more.", "",
+             "← [Directory index](README.md) · [Verification data](verification.csv) · [Audit](audit/FINDINGS.md)", ""]
     open("ACCEPTANCE.md","w",encoding="utf-8").write("\n".join(lines))
 
 # ---------------------------------------------------------------- index
@@ -563,6 +606,12 @@ def write_readme(reg):
               f"| Dormant | {health.get('dormant',0)} |",
               f"| Archived | {health.get('archived',0)} |",
               f"| Rows that are packaged agent skills | {types.get('Agent skill',0)} |", "",
+              "**Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — "
+              "`SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned "
+              "and statically scanned (7.1M lines, 18 rules, plus `ruff --select S`). What came out: one substantive "
+              "finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. "
+              "See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed, and no dependency advisory check "
+              "was possible offline.", "",
               "Stars, licences, last-push dates and archived flags are **API reads on " + TODAY + "**, not estimates. "
               "They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this "
               "more than a quarter after that date, re-run it before you rely on a number.", "",
@@ -579,6 +628,7 @@ def write_readme(reg):
               "| [`registry.csv`](registry.csv) | The fourteen-field schema from the brief, plus a `skill_files` evidence column |",
               "| [`verification.csv`](verification.csv) | The raw API facts behind every row, with the date |",
              "| [`skillscan.json`](skillscan.json) | `SKILL.md` file counts per agent-skill repository, read from the git tree |",
+             "| [`audit/`](audit/README.md) | Hygiene for all 267 repositories, a static scan of 27 agent-skill repositories, and the findings |",
               "| [`PLATFORM.md`](PLATFORM.md) | What it would take to turn this into a live intelligence platform |",
               "| [`catalogue.py`](catalogue.py) · [`verify.py`](verify.py) · [`build.py`](build.py) | The directory is generated, not typed — reproduce it with these |", "",
               "## Method", "",
@@ -746,6 +796,9 @@ ROUTES = [
  ("Threat-model a feature before it is built", "SEC", ["OWASP/threat-dragon","OWASP/ASVS","OWASP/CheatSheetSeries"]),
  ("Find secrets and leaked credentials", "SEC", ["gitleaks/gitleaks","trufflesecurity/trufflehog"]),
  ("Scan a container or an IaC repo", "SEC", ["aquasecurity/trivy","bridgecrewio/checkov","dependency-check/DependencyCheck"]),
+ ("Audit a codebase for security with an agent", "SEC", ["cloudflare/security-audit-skill","OWASP/ASVS","semgrep/semgrep"]),
+ ("Review a pull request or a diff properly", "QA", ["awesome-skills/code-review-skill","testing-library/react-testing-library","microsoft/playwright"]),
+ ("Check whether a skill is safe before installing it", "AGENT", ["berabuddies/Semia","anthropics/skills","obra/superpowers"]),
  ("Write end-to-end tests that survive a redesign", "QA", ["microsoft/playwright","testing-library/react-testing-library","cypress-io/cypress"]),
  ("Load-test before a launch", "QA", ["grafana/k6","locustio/locust","gatling/gatling"]),
  ("Make failures legible in CI", "QA", ["allure-framework/allure2","reportportal/reportportal","chromaui/chromatic-cli"]),

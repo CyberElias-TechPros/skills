@@ -82,16 +82,16 @@ Every role's twenty is spelled out as data in `assignment-matrix.csv`. Two examp
 | 3 | [semgrep/semgrep](https://github.com/semgrep/semgrep) | Testing / evaluation tool |
 | 4 | [zaproxy/zaproxy](https://github.com/zaproxy/zaproxy) | Testing / evaluation tool |
 | 5 | [ossf/scorecard](https://github.com/ossf/scorecard) | Testing / evaluation tool |
-| 6 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | Testing / evaluation tool |
-| 7 | [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei) | Testing / evaluation tool |
-| 8 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | Testing / evaluation tool |
-| 9 | [prowler-cloud/prowler](https://github.com/prowler-cloud/prowler) | Testing / evaluation tool |
-| 10 | [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Testing / evaluation tool |
-| 11 | [google/osv-scanner](https://github.com/google/osv-scanner) | Testing / evaluation tool |
-| 12 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | Testing / evaluation tool |
-| 13 | [falcosecurity/falco](https://github.com/falcosecurity/falco) | Testing / evaluation tool |
-| 14 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool |
-| 15 | [nccgroup/ScoutSuite](https://github.com/nccgroup/ScoutSuite) | Testing / evaluation tool |
+| 6 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | Agent skill |
+| 7 | [aquasecurity/trivy](https://github.com/aquasecurity/trivy) | Testing / evaluation tool |
+| 8 | [projectdiscovery/nuclei](https://github.com/projectdiscovery/nuclei) | Testing / evaluation tool |
+| 9 | [gitleaks/gitleaks](https://github.com/gitleaks/gitleaks) | Testing / evaluation tool |
+| 10 | [prowler-cloud/prowler](https://github.com/prowler-cloud/prowler) | Testing / evaluation tool |
+| 11 | [juice-shop/juice-shop](https://github.com/juice-shop/juice-shop) | Testing / evaluation tool |
+| 12 | [google/osv-scanner](https://github.com/google/osv-scanner) | Testing / evaluation tool |
+| 13 | [wazuh/wazuh](https://github.com/wazuh/wazuh) | Testing / evaluation tool |
+| 14 | [falcosecurity/falco](https://github.com/falcosecurity/falco) | Testing / evaluation tool |
+| 15 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool |
 | 16 | [dependency-check/DependencyCheck](https://github.com/dependency-check/DependencyCheck) | Testing / evaluation tool |
 | 17 | [OISF/suricata](https://github.com/OISF/suricata) | Testing / evaluation tool |
 | 18 | [OWASP/threat-dragon](https://github.com/OWASP/threat-dragon) | Professional playbook |

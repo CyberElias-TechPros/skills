@@ -94,6 +94,22 @@
     "skill_files": 20,
     "truncated": false
   },
+  "awesome-skills/code-review-skill": {
+    "examples": [
+      "SKILL.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "berabuddies/Semia": {
+    "examples": [
+      "packages/semia-plugins/claude-code/skills/semia/SKILL.md",
+      "packages/semia-plugins/codex/skills/semia/SKILL.md",
+      "packages/semia-plugins/openclaw/skills/semia/SKILL.md"
+    ],
+    "skill_files": 56,
+    "truncated": false
+  },
   "boraoztunc/skills": {
     "examples": [
       "adversarial-review/SKILL.md",
@@ -101,6 +117,14 @@
       "animate-expo/SKILL.md"
     ],
     "skill_files": 88,
+    "truncated": false
+  },
+  "cloudflare/security-audit-skill": {
+    "examples": [
+      "bench/audit-variants/lean/SKILL.md",
+      "skills/security-audit/SKILL.md"
+    ],
+    "skill_files": 2,
     "truncated": false
   },
   "content-designer/ux-writing-skill": {

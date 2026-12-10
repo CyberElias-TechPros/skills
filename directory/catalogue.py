@@ -22,7 +22,7 @@ DOMAINS = {
 "SEC": ("Security", [
 "OWASP/CheatSheetSeries","OWASP/ASVS","juice-shop/juice-shop","WebGoat/WebGoat","zaproxy/zaproxy",
 "semgrep/semgrep","aquasecurity/trivy","projectdiscovery/nuclei","gitleaks/gitleaks",
-"bridgecrewio/checkov","prowler-cloud/prowler","nccgroup/ScoutSuite","falcosecurity/falco",
+"bridgecrewio/checkov","prowler-cloud/prowler","cloudflare/security-audit-skill","falcosecurity/falco",
 "wazuh/wazuh","OISF/suricata","zeek/zeek","ossf/scorecard","dependency-check/DependencyCheck",
 "google/osv-scanner","OWASP/threat-dragon"]),
 "A11Y": ("Accessibility", [
@@ -48,7 +48,7 @@ DOMAINS = {
 "testing-library/react-testing-library","storybookjs/storybook","chromaui/chromatic-cli","percy/percy-cypress",
 "grafana/k6","apache/jmeter","locustio/locust","gatling/gatling","allure-framework/allure2",
 "reportportal/reportportal","pact-foundation/pact","schemathesis/schemathesis",
-"HypothesisWorks/hypothesis","boxed/mutmut","faker-js/faker","stryker-mutator/stryker"]),
+"HypothesisWorks/hypothesis","boxed/mutmut","faker-js/faker","awesome-skills/code-review-skill"]),
 "BE": ("Backend and APIs", [
 "nestjs/nest","expressjs/express","fastify/fastify","fastapi/fastapi","django/django",
 "encode/django-rest-framework","laravel/laravel","spring-projects/spring-boot","dotnet/aspnetcore",
@@ -84,7 +84,7 @@ DOMAINS = {
 "github/awesome-copilot","Trystan-SA/product-engineer-skills","K-Dense-AI/scientific-agent-skills",
 "Orchestra-Research/AI-Research-SKILLs","coreyhaines31/marketingskills","deanpeters/Product-Manager-Skills",
 "RefoundAI/lenny-skills","plugin87/ux-ui-agent-skills","Community-Access/accessibility-agents",
-"petrkindlmann/qa-skills","LukasNiessen/kubernetes-skill","evolsb/claude-legal-skill"]),
+"petrkindlmann/qa-skills","berabuddies/Semia","evolsb/claude-legal-skill"]),
 }
 
 ROLES = {

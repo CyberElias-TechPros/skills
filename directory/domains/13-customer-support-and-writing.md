@@ -14,9 +14,9 @@
 | 4 | [errata-ai/vale](https://github.com/errata-ai/vale) | Testing / evaluation tool | 3 | 6,497 | MIT | 2026-12-09 | :pencil: A markup-aware linter for prose built with speed and extensibility in mind. |
 | 5 | [outline/outline](https://github.com/outline/outline) | Framework / library | 3 | 41,509 | NOASSERTION (unclear) | 2026-12-09 | The fastest knowledge base for growing teams. Beautiful, realtime collaborative, feature packed, and … |
 | 6 | [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library | 5 | 69,054 | MIT | 2026-12-10 | Stop renting your intelligence. Own it with AnythingLLM. Everything you need for a powerful local-first … |
-| 7 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library | 4 | 162,754 | NOASSERTION (unclear) | 2026-12-10 | Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. … |
+| 7 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library | 4 | 162,756 | NOASSERTION (unclear) | 2026-12-10 | Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. … |
 | 8 | [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Framework / library | 4 | 21,413 | Apache-2.0 | 2026-07-24 | 💬 Open source machine learning framework to automate text- and voice-based conversations: NLU, dialogue … |
-| 9 | [BookStackApp/BookStack](https://github.com/BookStackApp/BookStack) | Framework / library | 4 | 19,165 | MIT | 2026-12-10 | NOW MANAGED ON CODEBERG |
+| 9 | [BookStackApp/BookStack](https://github.com/BookStackApp/BookStack) | Framework / library | 4 | 19,166 | MIT | 2026-12-10 | NOW MANAGED ON CODEBERG |
 | 10 | [documenso/documenso](https://github.com/documenso/documenso) | Framework / library | 4 | 16,049 | AGPL-3.0 | 2026-12-10 | The Open Source DocuSign Alternative. |
 | 11 | [languagetool-org/languagetool](https://github.com/languagetool-org/languagetool) | Testing / evaluation tool | 4 | 15,346 | LGPL-2.1 | 2026-12-09 | Style and Grammar Checker for 25+ Languages |
 | 12 | [botpress/botpress](https://github.com/botpress/botpress) | Framework / library | 4 | 15,019 | MIT | 2026-12-09 | The open-source hub to build & deploy GPT/LLM Agents ⚡️ |

@@ -1,0 +1,28 @@
+repo,loc,code_high,code_medium,doc_high,doc_medium,detector_hits,ruff_security,ruff_quality,examples
+Community-Access/accessibility-agents,101514,0,21,3,4,9,4,26,instruction: CHANGELOG.md:209 (shell-pipe-exec) | instruction: UNINSTALL.md:380 (persistence) | instruction: UNINSTALL.md:381 (persistence)
+Jeffallan/claude-skills,227997,0,10,5,42,0,239,21,instruction: docs/SUPPORTED_AGENTS.md:167 (shell-pipe-exec) | instruction: plugin/skills/devops-engineer/references/gitlab-ci.md:64 (cloud-credentials) | instruction: plugin/skills/kubernetes-specialist/references/multi-cluster.md:151 (shell-pipe-exec)
+K-Dense-AI/scientific-agent-skills,687294,0,2,3,55,51,4015,9405,instruction: README.md:321 (shell-pipe-exec) | instruction: skills/paperclip/references/installation.md:13 (shell-pipe-exec) | instruction: skills/pi-agent/references/overview.md:28 (shell-pipe-exec)
+Orchestra-Research/AI-Research-SKILLs,199122,0,3,16,42,0,1,28,instruction: 03-fine-tuning/axolotl/references/other.md:310 (shell-pipe-exec) | instruction: 03-fine-tuning/unsloth/references/llms-txt.md:188 (shell-pipe-exec) | instruction: 03-fine-tuning/unsloth/references/llms-txt.md:1263 (shell-pipe-exec)
+RefoundAI/lenny-skills,104021,0,0,0,2,0,0,0,
+Trystan-SA/product-engineer-skills,1791,0,0,0,0,0,0,58,
+addyosmani/agent-skills,30897,0,1,0,3,1,0,0,
+alirezarezvani/claude-skills,825844,6,52,19,120,48,349,29078,instruction: docs/plugins/index.md:84 (shell-pipe-exec) | instruction: engineering-team/google-workspace-cli/skills/google-workspace-cli/references/troubleshooting.md:97 (keychain-access) | instruction: engineering-team/google-workspace-cli/skills/google-workspace-cli/references/troubleshooting.md:275 (keychain-access)
+anthropics/skills,59563,2,3,1,32,0,51,1983,instruction: skills/claude-api/shared/managed-agents-onboarding-from-url.md:32 (shell-pipe-exec) | executes: skills/claude-api/shared/evals/report/build-report-lite.mjs:28 (ssh-key-access) | executes: skills/claude-api/shared/evals/report/runner-scaffold.mjs:112 (ssh-key-access)
+boraoztunc/skills,91624,0,8,0,0,0,1,29,
+cloudflare/security-audit-skill,63001,0,16,0,11,12,55,1952,
+content-designer/ux-writing-skill,3791,0,3,0,0,0,0,0,
+cookiy-ai/user-research-skill,3298,0,0,0,0,0,0,0,
+coreyhaines31/marketingskills,142305,0,20,2,9,31,6,114,instruction: CONTRIBUTING.md:110 (shell-pipe-exec) | detector: scripts/check-hidden-content.mjs:19 (shell-pipe-exec) | detector: scripts/check-hidden-content.mjs:19 (shell-pipe-exec)
+deanpeters/Product-Manager-Skills,157193,0,2,0,1,0,5,451,
+evolsb/claude-legal-skill,1143,0,0,0,0,0,0,0,
+github/awesome-copilot,846042,3,194,24,93,81,106,5662,test-fixture: .github/scripts/review/submission-gate.test.mjs:203 (shell-pipe-exec) | test-fixture: .github/scripts/review/submission-gate.test.mjs:208 (shell-pipe-exec) | instruction: agents/droid.agent.md:21 (shell-pipe-exec)
+gnurio/nurijanian-skills,5854,0,0,0,0,0,0,8,
+obra/superpowers,35830,0,2,0,0,0,39,11,
+petrkindlmann/qa-skills,215049,0,5,3,9,26,49,480,instruction: skills/ai-system-testing/SKILL.md:281 (ssh-key-access) | detector: skills/ai-system-testing/scripts/detect_injection.py:94 (ssh-key-access) | instruction: skills/mobile-testing/SKILL.md:123 (shell-pipe-exec)
+plugin87/ux-ui-agent-skills,488028,0,6,4,0,1,1,129,instruction: design-systems/library/bun/DESIGN.md:169 (shell-pipe-exec) | instruction: design-systems/library/ollama/DESIGN.md:278 (shell-pipe-exec) | instruction: design-systems/library/opencode-ai/DESIGN.md:111 (shell-pipe-exec)
+proffesor-for-testing/agentic-qe,1914157,1,235,10,135,416,0,21,instruction: CHANGELOG.md:10108 (rm-rf-root) | instruction: .agentic-qe/docs/accessibility-agent-updates.md:139 (shell-pipe-exec) | instruction: .claude/agents/n8n/n8n-security-auditor.md:530 (rm-rf-root)
+awesome-skills/code-review-skill,26403,0,0,0,11,0,0,12,
+berabuddies/Semia,55788,2,0,35,22,32,17,14,instruction: EXAMPLE.md:69 (persistence) | instruction: EXAMPLE.md:118 (persistence) | executes: packages/semia-core/src/semia_core/pipeline.py:630 (shell-pipe-exec)
+vercel-labs/agent-skills,232876,0,33,0,0,43,0,0,
+wondelai/skills,344558,0,2,3,0,0,0,0,instruction: plugins/code-craftsmanship/skills/technical-documentation/references/audit-checklist.md:255 (shell-pipe-exec) | instruction: plugins/wondelai-skills/skills/technical-documentation/references/audit-checklist.md:255 (shell-pipe-exec) | instruction: technical-documentation/references/audit-checklist.md:255 (shell-pipe-exec)
+wshobson/agents,242385,0,1,0,27,0,1230,883,

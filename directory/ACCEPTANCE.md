@@ -45,8 +45,19 @@ No two rows in the same pack may do the same job. Cross-pack duplication is allo
 
 **The sixth type is an addition, and it is deliberate.** The five-type taxonomy in the brief had no home for link lists, and forcing `awesome-*` repositories into "reference implementation" would have been a lie about what they are. They are catalogues of other people's work; they are useful, and they are not implementations.
 
-## What is *not* checked
+## What is checked beyond the five gates
 
-Existence, type, licence, activity and non-duplication are checked. **Security posture, code quality, and whether the repository's own claims are true are not.** A `quality_score` of 5 means "widely adopted, recently maintained, clearly licensed" — nothing more. It is a signal calculated from stars, last push and licence clarity, and it is documented as such precisely so nobody mistakes it for a review.
+Two further passes run over the corpus and write their evidence to [`audit/`](audit/README.md):
 
-← [Directory index](README.md) · [Verification data](verification.csv)
+| Pass | Scope | Produces |
+|---|---|---|
+| Hygiene, from the GitHub API | all 267 repositories | `SECURITY.md` present, dependabot config, GitHub Actions workflow count, lockfile type |
+| Static risk scan | 27 agent-skill repositories, 7.1M lines | 18 pattern rules plus `ruff --select S`, every hit triaged as detector, test fixture, instruction or executable |
+
+The result feeds the `security_assessment` field of every row, so the column is evidence rather than a label.
+
+## What is still *not* checked
+
+**No repository was executed.** Nothing was installed, served or run, so nothing here is a reproduction of a defect. **No dependency advisory check.** OSV and `npm audit` need network access this environment does not have; lockfile presence is recorded, whether those locks are clean is not. **No JavaScript or TypeScript security lint** — the `--select S` rules cover Python, so the mostly-JavaScript repositories were pattern-scanned only. **242 repositories have no code scan at all**, only the four hygiene facts. And **the accuracy of each repository's own claims was not tested**: a `quality_score` of 5 means "widely adopted, recently maintained, clearly licensed" — nothing more.
+
+← [Directory index](README.md) · [Verification data](verification.csv) · [Audit](audit/FINDINGS.md)

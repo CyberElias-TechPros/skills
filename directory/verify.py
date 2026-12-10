@@ -16,6 +16,11 @@ STRONG = {"GPL-2.0","GPL-3.0","AGPL-3.0","OSL-3.0","GPL-3.0-or-later","AGPL-3.0-
 SOURCE_AVAILABLE = {"BUSL-1.1","SSPL-1.0","Elastic-2.0","Commons-Clause","CC-BY-NC-4.0","CC-BY-NC-SA-4.0"}
 DOCS = {"CC-BY-4.0","CC-BY-SA-4.0","CC-BY-3.0"}
 
+def csv_safe(text):
+    """Neutralise spreadsheet formulas in third-party text (CSV injection)."""
+    text = " ".join((text or "").split())
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
 def classify_licence(spdx):
     if spdx in (None, "", "none"):      return "absent"
     if spdx in PERMISSIVE:              return "permissive"
@@ -67,7 +72,7 @@ def main():
                 "stars": r.get("stars",""), "licence": lic, "licence_class": cls,
                 "last_push": pushed, "created": (r.get("created","") or "")[:10],
                 "health": health, "archived": r.get("archived",""),
-                "description": " ".join((r.get("desc","") or "").split())[:160],
+                "description": csv_safe(r.get("desc",""))[:160],
                 "verified_on": now, "note": r.get("note",""),
             })
 

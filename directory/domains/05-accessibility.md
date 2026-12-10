@@ -11,9 +11,9 @@
 | 1 | [dequelabs/axe-core](https://github.com/dequelabs/axe-core) | Testing / evaluation tool | 3 | 8,003 | MPL-2.0 | 2026-12-09 | Accessibility engine for automated Web UI testing |
 | 2 | [w3c/wcag](https://github.com/w3c/wcag) | Professional playbook | 3 | 1,543 | NOASSERTION (unclear) | 2026-12-10 | Web Content Accessibility Guidelines |
 | 3 | [w3c/wai-tutorials](https://github.com/w3c/wai-tutorials) ⚠ | Professional playbook | 3 | 304 | none | 2024-07-11 | — |
-| 4 | [microsoft/accessibility-insights-web](https://github.com/microsoft/accessibility-insights-web) | Framework / library | 2 | 964 | MIT | 2026-12-02 | Accessibility Insights for Web |
+| 4 | [microsoft/accessibility-insights-web](https://github.com/microsoft/accessibility-insights-web) | Framework / library | 2 | 964 | MIT | 2026-12-10 | Accessibility Insights for Web |
 | 5 | [Community-Access/accessibility-agents](https://github.com/Community-Access/accessibility-agents) | Agent skill | 2 | 472 | MIT | 2026-12-09 | WCAG 2.2 AA accessibility review for AI coding tools: Agent Skills, an edit gate and accessibility scanners … |
-| 6 | [microsoft/playwright](https://github.com/microsoft/playwright) | Testing / evaluation tool | 5 | 102,223 | Apache-2.0 | 2026-12-10 | Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit … |
+| 6 | [microsoft/playwright](https://github.com/microsoft/playwright) | Testing / evaluation tool | 5 | 102,224 | Apache-2.0 | 2026-12-10 | Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit … |
 | 7 | [GoogleChrome/lighthouse](https://github.com/GoogleChrome/lighthouse) | Testing / evaluation tool | 4 | 31,345 | Apache-2.0 | 2026-12-10 | Automated auditing, performance metrics, and best practices for the web. |
 | 8 | [adobe/react-spectrum](https://github.com/adobe/react-spectrum) | Framework / library | 4 | 16,122 | Apache-2.0 | 2026-12-10 | A collection of libraries and tools that help you build adaptive, accessible, and robust user experiences. |
 | 9 | [argyleink/open-props](https://github.com/argyleink/open-props) | Framework / library | 3 | 5,600 | MIT | 2026-10-11 | CSS custom properties to help accelerate adaptive and consistent design. |

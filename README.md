@@ -52,6 +52,7 @@ no security review claimed, and every pack names its own gaps rather than paddin
 | --- | --- |
 | [`directory/README.md`](directory/README.md) | Index, method, verification results, the qualification |
 | [`directory/INDEX.md`](directory/INDEX.md) | Router: 35 questions → the two to four repositories that answer each |
+| [`directory/audit/FINDINGS.md`](directory/audit/FINDINGS.md) | Security and code-quality pass: hygiene for all 267 repositories, static scan of 27 agent-skill repositories |
 | [`directory/domains/`](directory/domains/) | 13 packs × 20 repositories, typed and dated |
 | [`directory/roles/`](directory/roles/README.md) | 53 roles → packs, plus 1,060 role-to-repository assignments as CSV |
 | [`directory/agent-skills.md`](directory/agent-skills.md) | Part III: twenty agent-skill repositories and how to vet one |

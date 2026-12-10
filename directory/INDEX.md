@@ -1,6 +1,6 @@
 # Index — start from the question, not the pack
 
-*35 routes · every link resolves to a row in a verified pack · 2026-12-10*
+*38 routes · every link resolves to a row in a verified pack · 2026-12-10*
 
 Packs answer "what is my domain?". This page answers "what am I trying to do in the next hour?" — each route names the two to four repositories that actually do the job, in the order to open them.
 
@@ -21,6 +21,9 @@ Packs answer "what is my domain?". This page answers "what am I trying to do in 
 | Threat-model a feature before it is built | [`SEC-20`](domains/04-security.md) | [`OWASP/threat-dragon`](https://github.com/OWASP/threat-dragon) · [`OWASP/ASVS`](https://github.com/OWASP/ASVS) · [`OWASP/CheatSheetSeries`](https://github.com/OWASP/CheatSheetSeries) |
 | Find secrets and leaked credentials | [`SEC-20`](domains/04-security.md) | [`gitleaks/gitleaks`](https://github.com/gitleaks/gitleaks) · [`trufflesecurity/trufflehog`](https://github.com/trufflesecurity/trufflehog) |
 | Scan a container or an IaC repo | [`SEC-20`](domains/04-security.md) | [`aquasecurity/trivy`](https://github.com/aquasecurity/trivy) · [`bridgecrewio/checkov`](https://github.com/bridgecrewio/checkov) · [`dependency-check/DependencyCheck`](https://github.com/dependency-check/DependencyCheck) |
+| Audit a codebase for security with an agent | [`SEC-20`](domains/04-security.md) | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) · [`OWASP/ASVS`](https://github.com/OWASP/ASVS) · [`semgrep/semgrep`](https://github.com/semgrep/semgrep) |
+| Review a pull request or a diff properly | [`QA-20`](domains/08-testing-and-qa.md) | [`awesome-skills/code-review-skill`](https://github.com/awesome-skills/code-review-skill) · [`testing-library/react-testing-library`](https://github.com/testing-library/react-testing-library) · [`microsoft/playwright`](https://github.com/microsoft/playwright) |
+| Check whether a skill is safe before installing it | [`AGENT-20`](agent-skills.md) | [`berabuddies/Semia`](https://github.com/berabuddies/Semia) · [`anthropics/skills`](https://github.com/anthropics/skills) · [`obra/superpowers`](https://github.com/obra/superpowers) |
 | Write end-to-end tests that survive a redesign | [`QA-20`](domains/08-testing-and-qa.md) | [`microsoft/playwright`](https://github.com/microsoft/playwright) · [`testing-library/react-testing-library`](https://github.com/testing-library/react-testing-library) · [`cypress-io/cypress`](https://github.com/cypress-io/cypress) |
 | Load-test before a launch | [`QA-20`](domains/08-testing-and-qa.md) | [`grafana/k6`](https://github.com/grafana/k6) · [`locustio/locust`](https://github.com/locustio/locust) · [`gatling/gatling`](https://github.com/gatling/gatling) |
 | Make failures legible in CI | [`QA-20`](domains/08-testing-and-qa.md) | [`allure-framework/allure2`](https://github.com/allure-framework/allure2) · [`reportportal/reportportal`](https://github.com/reportportal/reportportal) · [`chromaui/chromatic-cli`](https://github.com/chromaui/chromatic-cli) |
@@ -50,13 +53,13 @@ Packs answer "what is my domain?". This page answers "what am I trying to do in 
 
 ### Your agent has to run it
 
-25 rows are packaged agent skills (a `SKILL.md` and supporting files). All twenty in [Part III](agent-skills.md) ship at least one; the rest sit inside domain packs. Read the scripts before the first install — a listing here is not a review.
+27 rows are packaged agent skills (a `SKILL.md` and supporting files). All twenty in [Part III](agent-skills.md) ship at least one; the rest sit inside domain packs. Read the scripts before the first install — a listing here is not a review.
 
 ### Licence discipline
 
 - **No detected licence (9):** `anthropics/skills`, `erxes/erxes`, `full-stack-deep-learning/fsdl-text-recognizer-project`, `greensock/GSAP`, `laravel/laravel`, `redpanda-data/redpanda`, `vercel-labs/agent-skills`, `w3c/wai-evaluation-tools-list`, `w3c/wai-tutorials`. Read and link only.
 
-- **Strong copyleft (22):** `LINCnil/GDPR-Developer-Guide`, `OISF/suricata`, `ansible/ansible`, `astuto/astuto`, `documenso/documenso`, `freescout-helpdesk/freescout`, `grafana/grafana`, `grafana/k6`, `grafana/loki`, `grafana/tempo`, `knadh/listmonk`, `makeplane/plane`, `matomo-org/matomo`, `nccgroup/ScoutSuite`, `netdata/netdata`, `osTicket/osTicket`, `pentacent/keila`, `plausible/analytics`, `tosdr/tosdr.org`, `trufflesecurity/trufflehog`, `writefreely/writefreely`, `zammad/zammad`. Fine to use; the obligations attach on distribution (GPL) and on network use (AGPL).
+- **Strong copyleft (21):** `LINCnil/GDPR-Developer-Guide`, `OISF/suricata`, `ansible/ansible`, `astuto/astuto`, `documenso/documenso`, `freescout-helpdesk/freescout`, `grafana/grafana`, `grafana/k6`, `grafana/loki`, `grafana/tempo`, `knadh/listmonk`, `makeplane/plane`, `matomo-org/matomo`, `netdata/netdata`, `osTicket/osTicket`, `pentacent/keila`, `plausible/analytics`, `tosdr/tosdr.org`, `trufflesecurity/trufflehog`, `writefreely/writefreely`, `zammad/zammad`. Fine to use; the obligations attach on distribution (GPL) and on network use (AGPL).
 
 ### Where the signal is weakest
 

@@ -8,18 +8,18 @@
 
 | # | Repository | Type | Q | Stars | Licence | Last push | What it contributes (repository's own summary) |
 |---|---|---|---:|---:|---|---|---|
-| 1 | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | Framework / library | 5 | 130,391 | MIT | 2026-12-08 | Composable, accessible components with thoughtful defaults. Build your own component library with code you … |
+| 1 | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | Framework / library | 5 | 130,393 | MIT | 2026-12-08 | Composable, accessible components with thoughtful defaults. Build your own component library with code you … |
 | 2 | [storybookjs/storybook](https://github.com/storybookjs/storybook) | Testing / evaluation tool | 5 | 91,954 | MIT | 2026-12-09 | Storybook is the industry standard workshop for building, documenting, and testing UI components in isolation |
 | 3 | [style-dictionary/style-dictionary](https://github.com/style-dictionary/style-dictionary) | Framework / library | 3 | 4,933 | Apache-2.0 | 2026-11-03 | A build system for creating cross-platform styles. |
 | 4 | [plugin87/ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) | Agent skill | 3 | 3,301 | MIT | 2026-11-18 | Design-system skills for Claude Code, Codex, Cursor, Copilot and Gemini CLI: DTCG tokens, WCAG 2.2 AA to … |
-| 5 | [penpot/penpot](https://github.com/penpot/penpot) | Framework / library | 5 | 63,348 | MPL-2.0 | 2026-12-09 | Penpot: The open-source design platform for Product teams that need scalable collaboration. |
-| 6 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | Framework / library | 5 | 137,184 | MIT | 2026-12-09 | Virtual whiteboard for sketching hand-drawn like diagrams |
+| 5 | [penpot/penpot](https://github.com/penpot/penpot) | Framework / library | 5 | 63,350 | MPL-2.0 | 2026-12-10 | Penpot: The open-source design platform for Product teams that need scalable collaboration. |
+| 6 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | Framework / library | 5 | 137,183 | MIT | 2026-12-09 | Virtual whiteboard for sketching hand-drawn like diagrams |
 | 7 | [ant-design/ant-design](https://github.com/ant-design/ant-design) | Framework / library | 5 | 100,536 | MIT | 2026-12-10 | An enterprise-class UI design language and React UI library |
 | 8 | [mui/material-ui](https://github.com/mui/material-ui) | Framework / library | 5 | 99,474 | MIT | 2026-12-10 | Material UI: Comprehensive React component library that implements Google's Material Design. Free forever. |
 | 9 | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) | Framework / library | 5 | 99,242 | MIT | 2026-12-09 | A utility-first CSS framework for rapid UI development. |
 | 10 | [tldraw/tldraw](https://github.com/tldraw/tldraw) | Framework / library | 4 | 51,804 | NOASSERTION (unclear) | 2026-12-09 | Build infinite canvas apps in React with the tldraw SDK. World's best, top-most agent recommended #1 five … |
-| 11 | [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui) | Framework / library | 4 | 40,790 | MIT | 2026-12-09 | Chakra UI is a component system for building SaaS products with speed ⚡️ |
-| 12 | [motiondivision/motion](https://github.com/motiondivision/motion) | Framework / library | 4 | 36,248 | MIT | 2026-12-08 | A modern animation library for React and JavaScript |
+| 11 | [chakra-ui/chakra-ui](https://github.com/chakra-ui/chakra-ui) | Framework / library | 4 | 40,791 | MIT | 2026-12-09 | Chakra UI is a component system for building SaaS products with speed ⚡️ |
+| 12 | [motiondivision/motion](https://github.com/motiondivision/motion) | Framework / library | 4 | 36,248 | MIT | 2026-12-10 | A modern animation library for React and JavaScript |
 | 13 | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | Framework / library | 4 | 32,857 | MIT | 2025-09-01 | Render After Effects animations natively on Web, Android and iOS, and React Native. http://airbnb.io/lottie/ |
 | 14 | [mantinedev/mantine](https://github.com/mantinedev/mantine) | Framework / library | 4 | 32,096 | MIT | 2026-12-09 | A fully featured React components library |
 | 15 | [heroui-inc/heroui](https://github.com/heroui-inc/heroui) | Framework / library | 4 | 31,394 | Apache-2.0 | 2026-12-09 | 🚀 Beautiful, fast and modern React UI library. (Previously NextUI) |
