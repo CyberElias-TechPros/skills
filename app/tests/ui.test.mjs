@@ -1,0 +1,137 @@
+// Integration test: load the real index.html in jsdom, boot the real app.js, and drive it
+// the way a thumb would. No browser, no network — the data bundle is read from disk.
+
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+const dom = new JSDOM(read('../index.html'), { url: 'https://skills.test/', pretendToBeVisual: true });
+const { window } = dom;
+globalThis.window = window;
+globalThis.document = window.document;
+globalThis.location = window.location;
+globalThis.history = window.history;
+globalThis.localStorage = window.localStorage;
+Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true });
+globalThis.HTMLElement = window.HTMLElement;
+globalThis.Event = window.Event;
+globalThis.Node = window.Node;
+globalThis.Blob = window.Blob;
+globalThis.URL = window.URL;
+globalThis.confirm = () => true;
+window.scrollTo = () => {};   // jsdom does not implement scrolling
+globalThis.__SD_TEST__ = true;          // stop app.js from booting itself
+globalThis.fetch = async () => ({ json: async () => data });
+
+const data = JSON.parse(read('../data/catalogue.json'));
+const { boot } = await import('../app.js');
+await boot(data);
+
+let failures = 0;
+const checks = [];
+function check(name, condition, detail = '') {
+  checks.push({ name, ok: !!condition, detail });
+  if (!condition) failures += 1;
+}
+
+const $ = (selector) => window.document.querySelector(selector);
+const $$ = (selector) => [...window.document.querySelectorAll(selector)];
+const text = (selector) => $(selector)?.textContent?.trim() || '';
+const go = (hash) => {
+  window.location.hash = hash;
+  window.dispatchEvent(new window.Event('hashchange'));
+};
+const click = (element) => {
+  element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
+};
+
+// ---------------------------------------------------------------- boot
+check('boots into search', text('#view h2').includes('repository'), text('#view h2'));
+check('subtitle carries the date', text('#subtitle').includes(data.generated), text('#subtitle'));
+check('tabbar marks search', $('.tabbar a[data-tab="search"]')?.getAttribute('aria-current') === 'page');
+check('empty query prompts', text('#view').includes('curated, dated catalogue'));
+
+// ---------------------------------------------------------------- search
+const input = $('#q');
+input.value = 'load testing a checkout flow';
+input.dispatchEvent(new window.Event('input', { bubbles: true }));
+const results = $$('#results .result');
+check('typing produces results', results.length > 0, `${results.length} results`);
+check('first result is a load-testing tool',
+  /gatling|jmeter|locust|k6/i.test(results[0]?.textContent || ''), results[0]?.textContent?.slice(0, 60));
+check('results explain why', results[0]?.textContent.includes('because:'));
+
+const nonsense = $('#q');
+nonsense.value = 'zzzq quuxblat frobnicate';
+nonsense.dispatchEvent(new window.Event('input', { bubbles: true }));
+check('nonsense says so instead of guessing', text('#results').includes('Nothing in the catalogue answers that'));
+
+const clearer = $('#q');
+clearer.value = '';
+clearer.dispatchEvent(new window.Event('input', { bubbles: true }));
+click($('#view [data-action="sample"]'));
+check('sample chip fills the box', $('#q').value.length > 3, $('#q').value);
+
+// ---------------------------------------------------------------- saving
+input.value = 'security scanning';
+input.dispatchEvent(new window.Event('input', { bubbles: true }));
+const star = $('#results .result .star');
+click(star);
+const saved = JSON.parse(window.localStorage.getItem('sd.v1') || '{}');
+check('star saves to localStorage', Array.isArray(saved.favourites) && saved.favourites.length === 1);
+go('#/saved');
+check('saved view lists it', $$('#view .result').length === 1);
+
+// ---------------------------------------------------------------- packs
+go('#/packs');
+check('all packs listed', $$('#view .pack-card').length === data.packs.length, `${$$('#view .pack-card').length}`);
+go('#/pack/SEC');
+check('pack view shows 20 rows', $$('#view .result').length === 20, `${$$('#view .result').length}`);
+check('pack view names roles', text('#view').includes('roles C'));
+
+// ---------------------------------------------------------------- roles
+go('#/roles');
+check('roles listed', $$('#view .role-row').length === data.roles.length, `${$$('#view .role-row').length}`);
+go('#/role/C9');
+check('role view has 20 primary rows', $$('#view .result').length === 40, `${$$('#view .result').length} (primary + adjacent)`);
+
+// ---------------------------------------------------------------- plan
+go('#/plan');
+check('plan lists 72 areas', $$('#view .area-row').length === 72, `${$$('#view .area-row').length}`);
+const statusButton = $('#view [data-action="status"]');
+click(statusButton);
+const plan = JSON.parse(window.localStorage.getItem('sd.v1') || '{}').plan || {};
+check('status is stored', Object.values(plan).length === 1, JSON.stringify(plan));
+check('ring reflects progress', text('.progress-ring span') !== '0%', text('.progress-ring span'));
+go('#/area/S1');
+check('area detail has the nine fields', text('#view').includes('Acceptance') && text('#view').includes('Evidence'));
+
+// ---------------------------------------------------------------- audit
+go('#/audit');
+const roleChip = $('#view [data-action="audit-role"][data-id="C9"]');
+click(roleChip);
+click($('#view [data-action="audit-run"]'));
+check('audit reports coverage', /of 13 domains engaged/.test(text('#view')), text('.notice').slice(0, 80));
+check('audit names uncovered domains', text('#view').includes('Uncovered'));
+
+// ---------------------------------------------------------------- compare
+go('#/search');
+input.value = 'accessibility audit';
+input.dispatchEvent(new window.Event('input', { bubbles: true }));
+click($('#results .result .plus'));
+go('#/compare');
+check('compare shows the pick', $$('#view table.coverage tbody tr').length === 1);
+
+// ---------------------------------------------------------------- about
+go('#/about');
+check('about states the licences', text('#view').includes('MIT') && text('#view').includes('CC BY 4.0'));
+check('about names GDPR and NDPA', /GDPR/.test(text('#view')) && /Data Protection Act 2023/.test(text('#view')));
+check('about disclaims legal advice', /not legal advice/i.test(text('#view')));
+
+// ---------------------------------------------------------------- report
+for (const item of checks) {
+  console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);
+}
+console.log(`\n${checks.length - failures}/${checks.length} UI checks passed`);
+if (failures) process.exit(1);

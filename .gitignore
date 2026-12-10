@@ -5,3 +5,5 @@ dist/
 *.egg-info/
 router/data/reports/
 router/data/snapshots/
+node_modules/
+app/www/

@@ -46,6 +46,29 @@ jobs:
           python3 -m pip install --quiet .
           cd /tmp && skillrouter ask "dependency scanning" -n 1 && skillrouter doctor
 
+  app:
+    name: offline app bundle and JS tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: App bundle is regenerated
+        run: python3 tools/build_app.py --check
+      - name: Bundle matches the catalogue
+        run: python3 -m unittest discover -s app/tests -t . -v
+      - name: Ranking parity and UI
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
   plugin-json:
     name: plugin manifests are valid JSON
     runs-on: ubuntu-latest
