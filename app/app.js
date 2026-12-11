@@ -130,6 +130,77 @@ function parseHash() {
   return ROUTES[name] ? { name, arg: decodeURIComponent(arg) } : { name: 'search', arg: '' };
 }
 
+
+// ---------------------------------------------------------------- art
+
+// Every tile, sigil and glow in the app is derived from the data it labels, so nothing here is a
+// stock graphic and nothing needs the network. Two letters, one hue, no images.
+const PALETTE = [
+  ['#f6c453', '#ff8a5c'],
+  ['#52e0b0', '#3ea8ff'],
+  ['#a78bfa', '#f472b6'],
+  ['#38bdf8', '#818cf8'],
+  ['#fb7185', '#f6c453'],
+  ['#34d399', '#52e0b0'],
+];
+
+function hashOf(text) {
+  let hash = 7;
+  for (const char of String(text)) hash = (hash * 31 + char.charCodeAt(0)) % 100003;
+  return hash;
+}
+
+function monogram(row) {
+  const words = String(row.n || row.s || '?').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const letters = (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2)).toUpperCase();
+  const [from, to] = PALETTE[hashOf(row.s || row.n) % PALETTE.length];
+  const angle = hashOf(`${row.s}angle`) % 360;
+  return `<span class="mono-tile" aria-hidden="true" style="--from:${from};--to:${to};--angle:${angle}deg">${esc(letters)}</span>`;
+}
+
+// A pack gets a coat of arms: concentric arcs, cut at a pseudo-random angle, tinted from the same
+// palette as the tiles. Deterministic, so a pack looks the same every time you open it.
+function sigil(code) {
+  const seed = hashOf(code);
+  const [from, to] = PALETTE[seed % PALETTE.length];
+  const id = `sig-${code.replace(/[^A-Za-z0-9]/g, '')}`;
+  const arcs = [15, 22, 29]
+    .map((radius, index) => {
+      const dash = 26 + ((seed >> (index * 3)) % 70);
+      const turn = (seed + index * 47) % 360;
+      return `<circle cx="32" cy="32" r="${radius}" fill="none" stroke="url(#${id})" stroke-width="2.4" `
+        + `stroke-dasharray="${dash} 200" stroke-linecap="round" transform="rotate(${turn} 32 32)"/>`;
+    })
+    .join('');
+  const dotX = 20 + (seed % 24);
+  const dotY = 20 + ((seed >> 2) % 24);
+  return `<span class="sigil" aria-hidden="true"><svg viewBox="0 0 64 64" width="54" height="54" role="presentation">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
+      </linearGradient></defs>
+      <circle cx="32" cy="32" r="31" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="1"/>
+      ${arcs}
+      <circle cx="${dotX}" cy="${dotY}" r="2.6" fill="${from}"/>
+    </svg></span>`;
+}
+
+// The catalogue answering its own question: the strongest quality signal that is still active and
+// permissively licensed. Ranked by the data, labelled as such — not an editor's taste.
+function spotlightCard() {
+  const candidates = state.data.rows.filter((row) => row.m === 'active' && row.lc === 'permissive');
+  if (!candidates.length) return '';
+  const best = candidates.reduce((a, b) => (b.q > a.q ? b : a));
+  return `<a class="spotlight" href="${esc(best.u)}" target="_blank" rel="noopener noreferrer">
+      ${monogram(best)}
+      <span class="spotlight-copy">
+        <span class="eyebrow">Start here · highest Q among active, permissive rows</span>
+        <strong>${esc(best.n)}</strong>
+        <span class="fine">${esc(best.d)} · ${esc(best.l)} · verified ${esc(best.v)}</span>
+      </span>
+      <span class="spotlight-arrow" aria-hidden="true">→</span>
+    </a>`;
+}
+
 // ---------------------------------------------------------------- view helpers
 
 function badge(row) {
@@ -149,9 +220,14 @@ function rowCard(row, index, extra = '') {
   const saved = state.favourites.has(row.u);
   const compared = state.compare.includes(row.u);
   return `<article class="card result">
-    <div>
-      <h3><a href="${esc(row.u)}" target="_blank" rel="noopener noreferrer">${index ? `<span class="slug">${index}. </span>` : ''}${esc(row.n)}</a></h3>
-      <div class="slug">${esc(row.s)}</div>
+    <div class="result-main">
+      <div class="result-head">
+        ${monogram(row)}
+        <div class="result-title">
+          <h3><a href="${esc(row.u)}" target="_blank" rel="noopener noreferrer">${index ? `<span class="rank">${index}</span>` : ''}${esc(row.n)}</a></h3>
+          <div class="slug">${esc(row.s)}</div>
+        </div>
+      </div>
       <div class="meta">${badge(row)}</div>
       ${row.desc ? `<p class="desc">${esc(row.desc)}</p>` : ''}
       ${extra}
@@ -177,32 +253,40 @@ function dominatedRows(code) {
 // ---------------------------------------------------------------- views
 
 function searchView() {
+  const counts = state.data.counts;
   const results = state.query.trim()
     ? search(state.data.rows, state.query, {
       limit: 12, licence: state.licence, agent_only: state.agentOnly, active_only: state.activeOnly,
     })
     : [];
-  return `<div class="view-head">
-      <div>
-        <h2>Find the repository to open</h2>
-        <p>Ask in your own words. The ranking is the same one the command line uses — same data,
-        same date, ${num(state.data.counts.unique)} repositories.</p>
+  return `<section class="hero">
+      <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><span class="grain"></span></div>
+      <p class="eyebrow"><span class="pulse"></span>Offline catalogue · verified ${esc(state.data.generated)}</p>
+      <h2 class="display">Find the <em>repository</em><br>to open</h2>
+      <p class="lede">Ask in your own words. The ranking is the same one the command line uses — same
+      data, same date, ${num(counts.unique)} repositories.</p>
+      <div class="search-box">
+        <svg class="lens" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
+          value="${esc(state.query)}" placeholder="e.g. load testing a checkout flow" aria-label="Search the catalogue"
+          aria-keyshortcuts="/ Control+K">
+        ${state.query ? '<button class="clear" type="button" data-action="clear-search" aria-label="Clear search">✕</button>' : ''}
+        <span class="kbd" aria-hidden="true">/</span>
       </div>
-    </div>
-    <div class="search-box">
-      <svg class="lens" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-      <input id="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
-        value="${esc(state.query)}" placeholder="e.g. load testing a checkout flow" aria-label="Search the catalogue"
-        aria-keyshortcuts="/ Control+K">
-      ${state.query ? '<button class="clear" type="button" data-action="clear-search" aria-label="Clear search">✕</button>' : ''}
-      <span class="kbd" aria-hidden="true">/</span>
-    </div>
-    <div class="chips" role="group" aria-label="Filters">
-      <button class="chip" type="button" data-action="filter" data-key="licence" data-value="any" aria-pressed="${state.licence === 'any'}">Any licence</button>
-      <button class="chip" type="button" data-action="filter" data-key="licence" data-value="permissive" aria-pressed="${state.licence === 'permissive'}">Permissive only</button>
-      <button class="chip" type="button" data-action="filter" data-key="agent" data-value="1" aria-pressed="${state.agentOnly}">Agent skills</button>
-      <button class="chip" type="button" data-action="filter" data-key="active" data-value="1" aria-pressed="${state.activeOnly}">Active only</button>
-    </div>
+      <div class="chips" role="group" aria-label="Filters">
+        <button class="chip" type="button" data-action="filter" data-key="licence" data-value="any" aria-pressed="${state.licence === 'any'}">Any licence</button>
+        <button class="chip" type="button" data-action="filter" data-key="licence" data-value="permissive" aria-pressed="${state.licence === 'permissive'}">Permissive only</button>
+        <button class="chip" type="button" data-action="filter" data-key="agent" data-value="1" aria-pressed="${state.agentOnly}">Agent skills</button>
+        <button class="chip" type="button" data-action="filter" data-key="active" data-value="1" aria-pressed="${state.activeOnly}">Active only</button>
+      </div>
+      <dl class="stats">
+        <div class="stat"><dt>repositories</dt><dd>${num(counts.unique)}</dd></div>
+        <div class="stat"><dt>roles</dt><dd>${counts.roles}</dd></div>
+        <div class="stat"><dt>plan areas</dt><dd>${counts.areas}</dd></div>
+        <div class="stat"><dt>packs</dt><dd>${counts.packs}</dd></div>
+      </dl>
+    </section>
+    ${state.query.trim() ? '' : spotlightCard()}
     <div id="results">${resultsHtml(results)}</div>`;
 }
 
@@ -230,8 +314,13 @@ function packsView() {
     <div class="grid two">${state.data.packs.map((pack) => {
     const pct = Math.round((pack.permissive / pack.count) * 100);
     return `<a class="pack-card" href="#/pack/${esc(pack.code)}">
-        <span class="code">${esc(pack.code)}-20</span>
-        <h3>${esc(pack.domain)}</h3>
+        <div class="pack-top">
+          ${sigil(pack.code)}
+          <div class="pack-title">
+            <span class="code">${esc(pack.code)}-20</span>
+            <h3>${esc(pack.domain)}</h3>
+          </div>
+        </div>
         <div class="bar"><span style="width:${pct}%"></span></div>
         <div class="fine">${pack.permissive} of ${pack.count} permissive · ${pack.roles.length} role${pack.roles.length === 1 ? '' : 's'}${pack.archived ? ` · ${pack.archived} archived` : ''}</div>
       </a>`;
@@ -243,7 +332,7 @@ function packView(code) {
   if (!rows.length) return `<div class="empty"><strong>No pack ${esc(code)}.</strong> Open Packs to see the list.</div>`;
   const pack = state.data.packs.find((p) => p.code === code.toUpperCase());
   return `${backLink('#/packs', 'All packs')}
-    <div class="view-head"><div><h2>${esc(pack.domain)}</h2>
+    <div class="view-head">${sigil(pack.code)}<div><h2>${esc(pack.domain)}</h2>
       <p><span class="code" style="font-family:ui-monospace,monospace;color:var(--amber)">${esc(pack.code)}-20</span>
       · ${pack.count} rows · ${Math.round((pack.permissive / pack.count) * 100)}% permissive
       ${pack.roles.length ? `· roles ${pack.roles.map((r) => `<a href="#/role/${esc(r)}">${esc(r)}</a>`).join(' ')}` : ''}</p></div></div>
@@ -305,7 +394,8 @@ function planView() {
             <div class="a-owner">${esc(area.roleLabel)}${area.type === 'C' ? ' · conditional' : ''}</div>
           </div>
           <button class="status-btn" type="button" data-action="status" data-area="${esc(area.id)}" data-status="${status}"
-            aria-label="Cycle status for ${esc(area.title)}, currently ${status}">${status === 'done' ? '✓ Done' : status === 'skip' ? 'Skipped' : 'Mark'}</button>
+            aria-label="Cycle status for ${esc(area.title)}, currently ${status}"
+            title="Click to cycle: open → done → skipped">${status === 'done' ? '✓ Done' : status === 'skip' ? '⊘ Skipped' : '○ Open'}</button>
         </div>`;
   }).join('')}
     </details>`).join('')}

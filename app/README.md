@@ -89,8 +89,29 @@ same in a tunnel as it does on fibre, and every glyph is inline SVG.
 - **It prints.** `@media print` drops the chrome, flattens the shadows and keeps cards unbroken,
   so a plan can leave the screen.
 
-`app/tests/ui.test.mjs` drives all of it in jsdom — 45 checks today, including the theme cycle, the
-keyboard shortcut and the live region — so a redesign that breaks a promise fails CI.
+### The art is generated from the data
+
+There is no logo pack, no stock illustration, no icon font, and no image file in the bundle — so
+there is nothing to 404 and nothing to load. The identity is computed:
+
+- **A tile per repository.** Two letters from its name, a gradient picked from a six-colour palette by
+  hashing its slug, a light angle from the same hash. The 267 rows look like a system, not like
+  confetti, and the same row always looks the same.
+- **A coat of arms per pack.** Three concentric arcs, cut at angles and dash lengths derived from the
+  pack code, over one shared gradient. Thirteen sigils that are each that pack's own, and the pack
+  view carries it into the header where the list starts.
+- **One aurora behind the search.** Three blurred orbs in amber, teal and violet, drifting on long
+  alternating timers, under an SVG grain at 5% that keeps the gradients from banding. The search
+  field sits on top of it as the one lit object on the page.
+- **Display type that is allowed to be large.** A fluid clamp up to 3.5rem at −0.045em, with the
+  operative word carried in an amber-to-teal gradient — the only gradient text in the app.
+- **A start-here card the catalogue picks for itself**: the highest quality signal among rows that are
+  active and permissively licensed, labelled with the rule that chose it rather than with taste.
+- **Six threads for six layers** of the plan, each a colour on the left edge of its card.
+
+`app/tests/ui.test.mjs` drives all of it in jsdom — 63 checks today, including the theme cycle, the
+keyboard shortcut, the live region, the tiles, the sigils, and that the spotlight is the data's pick
+and not a favourite — so a redesign that breaks a promise fails CI.
 
 ## How it is built
 

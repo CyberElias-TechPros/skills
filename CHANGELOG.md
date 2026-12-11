@@ -8,6 +8,28 @@ rather than versioned.
 
 A redesign, not a repaint: the app now has a design system instead of a stylesheet.
 
+### The second pass: the app gets art, not decoration
+
+The first pass made the app coherent. This one gives it an identity, generated from its own data so
+the offline bundle gains no images and makes no requests.
+
+- **A tile per repository.** Initials, a gradient from a six-colour palette chosen by hashing the
+  slug, and a light angle from the same hash — 267 rows that read as one system, deterministic per
+  row.
+- **A coat of arms per pack.** Three arcs cut at seeded angles over a shared gradient, unique ids and
+  all, carried into the pack view's header where its twenty rows start.
+- **A hero instead of a header.** Three drifting orbs in amber, teal and violet under SVG grain, an
+  eyebrow with a live pulse, display type to 3.5rem with the operative word in gradient text, a
+  raised search field, and four stats that state the catalogue's size.
+- **A start-here card**: the highest-Q row among active, permissive repositories, labelled with the
+  rule that picked it. The data chooses; the page says so.
+- **Ranked rows are numbered**, status buttons say `○ Open / ✓ Done / ⊘ Skipped`, and the six plan
+  layers each carry a coloured thread on their left edge.
+
+`app/tests/ui.test.mjs` grew from 45 to 63 checks: the hero and its stats, one spotlight and that it
+matches the data's own pick, a tile per row and its palette, a sigil per pack with unique gradient
+ids, drawn from geometry rather than an image, the rank pills, and the plan's six layers.
+
 ### Changed
 
 - **`app/styles.css` is a token sheet.** Colour, radius, depth, rhythm, motion and type live in

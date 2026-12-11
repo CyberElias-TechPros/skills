@@ -130,6 +130,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
+  overflow-x: clip;
   padding-bottom: calc(var(--tab-h) + var(--safe-b) + 20px);
   scrollbar-color: var(--border-strong) transparent;
 }
@@ -1456,6 +1457,401 @@ table.coverage td.gap {
   }
 }
 
+
+/* ---------------------------------------------------------------- art direction
+
+   The app is a catalogue of software, so the art is generated from the software: a tile per row, a
+   coat of arms per pack, and one aurora behind the search. Nothing here is an image file, so nothing
+   here can 404, and the whole identity travels inside the offline bundle. */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: 26px 0 8px;
+  margin-bottom: 6px;
+}
+
+.hero-art {
+  position: absolute;
+  inset: -70px 0 auto;
+  height: 420px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+.hero-art i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(52px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.hero-art i:nth-child(1) {
+  width: 260px;
+  height: 260px;
+  left: -60px;
+  top: -40px;
+  background: radial-gradient(circle, var(--amber) 0%, transparent 68%);
+  animation: drift 19s var(--ease) infinite alternate;
+}
+
+.hero-art i:nth-child(2) {
+  width: 300px;
+  height: 300px;
+  right: -80px;
+  top: -70px;
+  background: radial-gradient(circle, var(--teal) 0%, transparent 66%);
+  animation: drift 23s var(--ease) infinite alternate-reverse;
+}
+
+.hero-art i:nth-child(3) {
+  width: 240px;
+  height: 240px;
+  left: 40%;
+  top: 90px;
+  background: radial-gradient(circle, #a78bfa 0%, transparent 68%);
+  opacity: 0.32;
+  animation: drift 29s var(--ease) infinite alternate;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--teal) 60%, transparent);
+  animation: pulse 2.6s var(--ease) infinite;
+}
+
+.display {
+  margin: 0 0 12px;
+  font-size: clamp(2.05rem, 1.15rem + 4.6vw, 3.5rem);
+  font-weight: 720;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.display em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--amber) 10%, var(--teal) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero .lede {
+  margin: 0 0 22px;
+  max-width: 48ch;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--text-dim);
+}
+
+/* the search field is the centrepiece, so it gets the light */
+.hero .search-box {
+  position: sticky;
+  top: calc(var(--safe-t) + 62px);
+  z-index: 20;
+  margin: 0 0 12px;
+  padding: 6px 0 8px;
+  background: transparent;
+}
+
+.hero .search-box input {
+  height: 58px;
+  padding: 0 96px 0 50px;
+  font-size: 16.5px;
+  border-radius: var(--r-lg);
+  border-color: color-mix(in srgb, var(--amber) 22%, var(--border));
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--amber) 10%, transparent),
+    0 18px 50px -28px color-mix(in srgb, var(--amber) 60%, transparent),
+    var(--shadow-2);
+}
+
+.hero .search-box input:focus {
+  border-color: color-mix(in srgb, var(--amber) 65%, var(--border));
+  box-shadow: var(--glow), 0 22px 60px -30px color-mix(in srgb, var(--amber) 75%, transparent);
+}
+
+.hero .search-box .lens {
+  left: 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 22px 0 4px;
+  padding: 16px 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+@media (min-width: 620px) {
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stat {
+  animation: card-in var(--slow) var(--ease-out) both;
+}
+
+.stat:nth-child(2) { animation-delay: 70ms; }
+.stat:nth-child(3) { animation-delay: 140ms; }
+.stat:nth-child(4) { animation-delay: 210ms; }
+
+.stat dt {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.stat dd {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 1rem + 1vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* the catalogue's own pick, not an editor's */
+.spotlight {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 18px;
+  padding: 16px 18px;
+  border-radius: var(--r-xl);
+  border: 1px solid transparent;
+  background: var(--surface);
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, color-mix(in srgb, var(--amber) 70%, transparent), color-mix(in srgb, var(--teal) 70%, transparent)) border-box;
+  box-shadow: var(--shadow-3);
+  color: inherit;
+  transition: transform var(--base) var(--ease), box-shadow var(--base) var(--ease);
+}
+
+.spotlight:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+  box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--teal) 70%, transparent);
+}
+
+.spotlight-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.spotlight-copy .eyebrow {
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: var(--faint);
+}
+
+.spotlight-copy strong {
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.spotlight-copy .fine {
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.spotlight-arrow {
+  margin-left: auto;
+  font-size: 20px;
+  color: var(--amber);
+  transition: transform var(--base) var(--ease-out);
+}
+
+.spotlight:hover .spotlight-arrow {
+  transform: translateX(4px);
+}
+
+/* a tile per repository, coloured by its own slug */
+.mono-tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 13px;
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: rgba(8, 12, 16, 0.86);
+  background: linear-gradient(var(--angle, 140deg), var(--from, var(--amber)), var(--to, var(--teal)));
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.45) inset,
+    0 8px 20px -12px rgb(0 0 0 / 0.8);
+}
+
+[data-theme='light'] .mono-tile {
+  color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 6px 16px -12px rgb(16 24 40 / 0.6);
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.result-title {
+  min-width: 0;
+}
+
+.result-main {
+  min-width: 0;
+}
+
+.rank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  vertical-align: 2px;
+}
+
+/* a coat of arms per pack */
+.sigil {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  border-radius: 17px;
+  color: var(--text);
+  background: var(--surface-2);
+  background:
+    radial-gradient(120% 120% at 20% 10%, color-mix(in srgb, var(--amber) 14%, transparent), transparent 60%),
+    color-mix(in srgb, var(--surface-2) 85%, transparent);
+  border: 1px solid var(--border);
+  transition: transform var(--slow) var(--ease-out), border-color var(--base) var(--ease);
+}
+
+.pack-card:hover .sigil {
+  transform: rotate(-6deg) scale(1.04);
+  border-color: var(--border-strong);
+}
+
+.pack-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 6px;
+}
+
+.pack-title {
+  min-width: 0;
+}
+
+.pack-title h3 {
+  margin: 3px 0 0;
+}
+
+/* white is less forgiving than black: the orbs step back, the grain stays */
+[data-theme='light'] .hero-art i {
+  opacity: 0.26;
+}
+
+[data-theme='light'] .grain {
+  opacity: 0.03;
+  mix-blend-mode: multiply;
+}
+
+@media (forced-colors: active) {
+  .display em {
+    color: CanvasText;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+  }
+
+  .mono-tile,
+  .sigil {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* the drift behind the hero, and the pulse in its eyebrow */
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(22px, -18px, 0) scale(1.12);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--teal) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--teal) 0%, transparent);
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    padding-top: 34px;
+  }
+
+  .hero .search-box {
+    top: calc(var(--safe-t) + 70px);
+  }
+}
+
 /* ---------------------------------------------------------------- motion */
 
 @keyframes view-in {
@@ -1522,6 +1918,61 @@ table.coverage td.gap {
   from {
     opacity: 0;
   }
+}
+
+
+/* the layers of the plan each carry their own thread */
+details.layer {
+  position: relative;
+}
+
+details.layer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--layer-tint, var(--border-strong));
+  opacity: 0.85;
+}
+
+details.layer:nth-of-type(1) { --layer-tint: #f6c453; }
+details.layer:nth-of-type(2) { --layer-tint: #ff8a5c; }
+details.layer:nth-of-type(3) { --layer-tint: #52e0b0; }
+details.layer:nth-of-type(4) { --layer-tint: #38bdf8; }
+details.layer:nth-of-type(5) { --layer-tint: #a78bfa; }
+details.layer:nth-of-type(6) { --layer-tint: #f472b6; }
+
+details.layer > summary {
+  padding-left: 18px;
+}
+
+/* a role's id is a tile too, so the list reads as a grid of people */
+.role-row .id {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 30px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--amber);
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+
+a.role-row:hover .id {
+  border-color: color-mix(in srgb, var(--amber) 45%, var(--border));
+  background: var(--amber-soft);
+}
+
+.view-head > .sigil {
+  margin-top: 2px;
 }
 
 /* ---------------------------------------------------------------- print */

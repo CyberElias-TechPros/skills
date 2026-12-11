@@ -171,6 +171,47 @@ check('escape clears the box and the results', box.value === '' && $('#q').value
 check('the shell declares both colour schemes', $('meta[name="color-scheme"]')?.getAttribute('content') === 'dark light');
 check('nothing in the shell needs a script from elsewhere', $$('script[src]').every((el) => el.getAttribute('src').startsWith('./')));
 
+// ---------------------------------------------------------------- art
+
+go('#/search');
+check('the hero states the question in display type', $('#view .display') && /repository/.test(text('#view .display')), text('#view .display'));
+check('the hero carries one ember per accent', $$('#view .hero-art i').length === 3);
+check('the hero counts what the catalogue holds', $$('#view .stats .stat').length === 4);
+check('the stats agree with the data',
+  text('#view .stats').replace(/\s+/g, ' ').includes(String(data.counts.unique))
+  && text('#view .stats').replace(/\s+/g, ' ').includes(String(data.counts.roles)),
+  text('#view .stats').replace(/\s+/g, ' '));
+
+const spot = $('#view .spotlight');
+check('one spotlight, and it is a link to a repository', $$('#view .spotlight').length === 1 && /^https:\/\/github\.com\//.test(spot?.getAttribute('href') || ''), spot?.getAttribute('href') || 'none');
+const bestq = Math.max(...data.rows.filter((r) => r.m === 'active' && r.lc === 'permissive').map((r) => r.q));
+const spotName = spot?.querySelector('strong')?.textContent || '';
+const spotRow = data.rows.find((r) => r.n === spotName);
+check('the spotlight is the data pick, not a favourite', !!spotRow && spotRow.q === bestq && spotRow.m === 'active', `${spotName} Q${spotRow?.q} vs ${bestq}`);
+check('the spotlight says where the pick comes from', /highest Q among active, permissive rows/.test(text('#view .spotlight')));
+
+const artInput = $('#q');
+artInput.value = 'load testing a checkout flow';
+artInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+check('every result carries a monogram tile', $$('#results .result').length > 0 && $$('#results .mono-tile').length === $$('#results .result').length, `${$$('#results .mono-tile').length} tiles / ${$$('#results .result').length} rows`);
+check('the tile letters come from the repository name', $$('#results .mono-tile').every((tile) => /^[A-Z0-9]{1,2}$/.test(tile.textContent.trim())), $$('#results .mono-tile')[0]?.textContent);
+check('the tiles are coloured from a palette, not at random', $$('#results .result')[0].querySelector('.mono-tile').getAttribute('style').includes('--from'));
+
+go('#/packs');
+check('every pack has a coat of arms', $$('#view .pack-card .sigil').length === data.packs.length, `${$$('#view .pack-card .sigil').length} / ${data.packs.length}`);
+const ids = $$('#view .sigil linearGradient').map((node) => node.id);
+check('sigil gradients have unique ids', new Set(ids).size === ids.length, `${ids.length} ids`);
+check('a sigil is drawn from geometry, not an image', $$('#view .sigil svg circle').length > 0 && $$('#view .sigil image').length === 0);
+
+go('#/pack/UX');
+check('the pack view keeps its coat of arms', !!$('#view .view-head .sigil'));
+check('ranked rows are numbered', $$('#view .result .rank').length === 20, `${$$('#view .result .rank').length}`);
+check('the rank pills count from one', text('#view .result .rank') === '1', text('#view .result .rank'));
+
+go('#/plan');
+check('the plan shows six layers', $$('#view details.layer').length === 6, `${$$('#view details.layer').length}`);
+check('status buttons name their state', /Open|Done|Skipped/.test(text('#view .status-btn')), text('#view .status-btn'));
+
 // ---------------------------------------------------------------- report
 for (const item of checks) {
   console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);
