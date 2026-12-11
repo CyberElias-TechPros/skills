@@ -20,6 +20,11 @@ The engine was a thing you ran. This is a thing you sign into.
   prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
   workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
   the job summary, so a signed-off gate is a fact in the pipeline.
+- **Ask the plan, and be told when it does not know** — `POST /api/versions/<id>/ask` retrieves the
+  plan's own passages (areas, evidence, risks, roles, gates, sections) and answers with quotations and
+  their sources. No model in the path, so an answer can always be checked; no match means "the plan
+  does not say", not a guess. Ten curated templates with the answers and the scope each produces give
+  the composer a starting point without a gallery of other people's plans.
 - **Teams: invite by email, comment on the plan, read the audit trail** — `POST
   /api/projects/<id>/members` invites an address; whoever registers with it sees the project with
   their role, reads every version and comments on it (optionally against an area id). Teammates cannot

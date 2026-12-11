@@ -278,6 +278,17 @@ diff — areas entering or leaving scope, what is deferred, which questions clos
 It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
 variants per request; nothing is written and no credit is spent.
 
+**Ask the plan** (`planner/ask.py`) answers a question from the plan's own text — area requirements,
+evidence, risks, roles, gates and composed sections — and shows the source of every passage. There is
+no model in the path: the answer is a quotation, so it can be checked by opening the area it came from,
+and when nothing matches the answer is "the plan does not say", which is the most useful thing a
+planning tool can tell you. `POST /api/versions/<id>/ask {"question": "..."}`.
+
+**Templates** (`planner/templates.py`) are ten curated starting points — marketplace, internal tool,
+subscription, health, AI-assisted, payments, consumer mobile, developer tool, education, analytics —
+each with the answers that go with it and the scope the engine actually produces for it, computed at
+request time. Curated and tested, not a gallery: supply before a marketplace.
+
 **A team** is a project shared by email: the owner invites an address, and whoever registers with it
 sees the project in their list with the role they were given. Teammates read every version, its
 digest, issues and exports, and comment on it — comments carry the area id so a remark lands on P4 and

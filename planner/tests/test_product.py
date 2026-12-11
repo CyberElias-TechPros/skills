@@ -408,6 +408,29 @@ class PlanAsWork(ProductTest):
         self.assertTrue(all(repo["licence"] for repo in repos), "a licence must never be blank")
         self.assertIn("not an endorsement", data["stack"]["note"])
 
+    def test_templates_are_listed_with_their_real_scope(self):
+        status, data, _ = self.call("GET", "/api/templates")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data["templates"]), 10)
+        for template in data["templates"]:
+            self.assertGreaterEqual(template["scope"]["required"], 50)
+            self.assertTrue(template["why"])
+
+    def test_ask_quotes_the_plan_or_admits_it_cannot(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/ask",
+                                    {"question": "what evidence closes privacy?"}, cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        self.assertTrue(data["grounded"])
+        self.assertTrue(data["passages"][0]["source"])
+        status, nothing, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/ask",
+                                       {"question": "what is the carbon footprint of the datacentre?"},
+                                       cookie=self.cookie)
+        self.assertFalse(nothing["grounded"])
+        self.assertIn("does not", nothing["note"])
+        status, _, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/ask", {"question": ""},
+                                 cookie=self.cookie)
+        self.assertEqual(status, 400)
+
     def test_the_compliance_pack_says_what_it_is(self):
         status, data, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/compliance",
                                     cookie=self.cookie)

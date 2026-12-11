@@ -116,6 +116,10 @@ class App:
         if method == "GET" and path == "/api/config":
             return 200, self.config()
 
+        if method == "GET" and path == "/api/templates":
+            from planner.templates import list_templates
+            return 200, {"templates": list_templates()}
+
         # The open playground at /play uses these two; no account, rate-limited per address.
         if method == "GET" and path == "/api/questions":
             return 200, {"questions": self.planner.questions}
@@ -527,6 +531,15 @@ class App:
             # digest and the next reader see the same evidence rather than a blank template.
             self.store.merge_version_meta(version["id"], {"register": register})
             return 200, {"review": result, "markdown": render_review(result), "saved": True}
+        if action == "ask" and method == "POST":
+            if not self.limiter.allow(f"ask:{user['id']}", 60, 600):
+                raise HttpError(429, "too many questions; wait a minute")
+            question = str(body.get("question") or "").strip()
+            if len(question) < 3:
+                raise HttpError(400, "ask a question about this plan")
+            from planner.ask import ask as ask_plan
+            composed = json.loads(version["composed"] or "{}")
+            return 200, ask_plan(plan, composed, question[:300], areas=self.planner.areas)
         if action == "comments":
             return 200, self.comments(version, user, method, body)
         if action == "compliance" and method == "GET":

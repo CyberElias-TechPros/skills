@@ -254,6 +254,7 @@
         <label for="idea">The app</label>
         <textarea id="idea" rows="3" maxlength="600" placeholder="a marketplace where farmers sell produce to restaurants, with delivery and payments"></textarea>
       </div>
+      <div id="templates"></div>
       <div class="chips">
         <button data-action="example" data-idea="a marketplace where farmers sell produce to restaurants, with delivery and payments">farm marketplace</button>
         <button data-action="example" data-idea="a mobile app that helps new runners train without injury">running coach</button>
@@ -275,6 +276,20 @@
       <div id="progress"></div>`;
   }
 
+  async function loadTemplates() {
+    const box = document.getElementById("templates");
+    if (!box || state.templates) return;
+    try {
+      const data = await api("/api/templates");
+      state.templates = data.templates || [];
+      const live = document.getElementById("templates");
+      if (!live) return;
+      live.innerHTML = `<details class="questions"><summary>Start from a template — each one says what scope it produces</summary>
+        <div class="chips" style="margin-top:10px">${state.templates.map((item) => `<button data-action="template"
+          data-template="${esc(item.id)}" title="${esc(item.why)}">${esc(item.name)} · ${item.scope.required} areas</button>`).join("")}</div></details>`;
+    } catch { /* the composer still works without templates */ }
+  }
+
   function questionGridHtml() {
     return state.questions.slice(0, 12).map((question) => `
       <div class="q">
@@ -289,6 +304,7 @@
   function wireComposer() {
     const idea = document.getElementById("idea");
     if (!idea) return;
+    loadTemplates();
     const carried = takeIdea();
     if (carried && !idea.value) {
       idea.value = carried;
@@ -595,6 +611,16 @@
         <dt>Open questions</dt><dd>${plan.unknowns.length} unanswered</dd>
       </dl>
       <div id="digest"></div>
+      <div class="section" style="padding-left:0;padding-right:0">
+        <h3>Ask this plan</h3>
+        <p class="meta-line">Answers are quotations from the plan with their source, not a model's summary:
+          if the plan does not say, the answer says so.</p>
+        <div class="actions-row">
+          <input type="text" id="ask-question" placeholder="What evidence closes privacy?" style="max-width:420px">
+          <button class="ghost small" data-action="ask">Ask</button>
+        </div>
+        <div id="ask-answer"></div>
+      </div>
       <div id="team"></div>
       <h3>Next moves</h3>
       ${plan.actions.slice(0, 5).map((action) => `<p><strong>${esc(action.area)} ${esc(action.title)}</strong> — ${esc(action.action)} <span class="meta-line">${esc(action.gate)}</span></p>`).join("")}
@@ -1233,6 +1259,32 @@
         toast(`Invited ${email}. They need an account with that address.`);
         await loadTeam();
       } catch (error) { toast(error.message, true); }
+    },
+    template: (node) => {
+      const template = (state.templates || []).find((item) => item.id === node.dataset.template);
+      if (!template) return;
+      document.getElementById("idea").value = template.idea;
+      Object.entries(template.answers || {}).forEach(([key, value]) => {
+        const field = document.querySelector(`#q-${key}`);
+        if (field) field.value = value;
+      });
+      toast(`${template.name}: ${template.scope.required} areas in scope (${template.profile}).`);
+    },
+    ask: async () => {
+      const question = document.getElementById("ask-question")?.value?.trim();
+      const out = document.getElementById("ask-answer");
+      if (!question || !out) return;
+      out.innerHTML = `<p class="meta-line">Reading the plan…</p>`;
+      try {
+        const data = await api(`/api/versions/${state.version.id}/ask`, { method: "POST", body: { question } });
+        out.innerHTML = data.grounded
+          ? `<div class="delta"><div>${esc(data.answer)}</div>
+               ${data.passages.map((item) => `<div class="meta-line"><strong>${esc(item.source)}</strong> — ${esc(item.kind)}</div>`).join("")}
+               <div class="meta-line">${esc(data.note)}</div></div>`
+          : `<div class="banner">${esc(data.note)}</div>`;
+      } catch (error) {
+        out.innerHTML = `<div class="banner bad">${esc(error.message)}</div>`;
+      }
     },
     "digest-md": async () => {
       try {

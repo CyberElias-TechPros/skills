@@ -85,6 +85,17 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/templates$/, () => json({ templates: [
+      { id: "marketplace", name: "Two-sided marketplace", idea: "a marketplace where farmers sell produce to restaurants",
+        answers: { nature: "marketplace" }, why: "the hardest archetype", profile: "C3 · A2 · P5",
+        scope: { required: 65, conditional: 6, deferred: 1, roles: 26 } },
+      { id: "internal-tool", name: "Internal operations tool", idea: "an internal tool for deliveries",
+        answers: { nature: "internal" }, why: "small scope", profile: "C3 · A1 · P3",
+        scope: { required: 61, conditional: 10, deferred: 1, roles: 25 } }] })],
+  [/\/api\/versions\/[a-z0-9]+\/ask$/, () => json({ question: "what evidence closes privacy?", grounded: true,
+      answer: "Documented evidence of behaviour, not enthusiasm.", passages: [
+        { source: "S2 · Problem evidence", id: "S2", kind: "area evidence that closes it", text: "Documented evidence", score: 3.1 }],
+      note: "Quoted from the plan, not paraphrased." })],
   [/\/api\/versions\/[a-z0-9]+\/comments$/, (method) => method === "POST"
     ? json({ comment: { id: "c1", author: "runner@example.com", body: "R2 is wrong", area: "R2",
         created_at: "2026-12-10T12:00:00+00:00" } })
@@ -177,6 +188,12 @@ check("renders the workspace for a signed-in user", window.document.body.textCon
 check("shows the composer", Boolean(window.document.querySelector("#idea")));
 check("shows credits in the header", window.document.body.textContent.includes("3 AI credits"));
 check("offers the example ideas", window.document.querySelectorAll('[data-action="example"]').length >= 3);
+check("offers templates with their scope", window.document.querySelectorAll('[data-action="template"]').length === 2);
+window.document.querySelector('[data-action="template"]').click();
+await tick(60);
+check("a template fills the idea", window.document.querySelector("#idea").value.includes("farmers"));
+check("a template fills the answers", window.document.querySelector("#q-nature")?.value === "marketplace",
+  window.document.querySelector("#q-nature")?.value);
 
 window.document.querySelector('#idea').value = "a mobile app that helps new runners train without injury";
 window.document.querySelector('[data-action="generate"]').click();
@@ -271,6 +288,14 @@ if (process.env.DEBUG) {
 check("the overview says whether the plan is still true", digestText.includes("Is this plan still true?"), digestText.slice(0, 120));
 check("the digest counts stale evidence", digestText.includes("older than 180 days"));
 check("the digest names the first gate not open", digestText.includes("G1"));
+
+// Ask the plan: retrieval with citations, never a paraphrase.
+window.document.querySelector("#ask-question").value = "what evidence closes privacy?";
+window.document.querySelector('[data-action="ask"]').click();
+await tick(150);
+const asked = window.document.querySelector("#ask-answer")?.textContent || "";
+check("the plan answers with its own words", asked.includes("Documented evidence"), asked.slice(0, 120));
+check("the answer carries its source", asked.includes("S2 · Problem evidence"));
 
 // Team: comments, invitations, and the audit trail the owner can read.
 const teamText = window.document.querySelector("#team")?.textContent || "";
