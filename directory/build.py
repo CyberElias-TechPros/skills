@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Generate the directory deliverables from verification.csv + catalogue.py."""
-import csv, json, os, re, textwrap
+import csv
+import os
+import re
+import textwrap
 from collections import OrderedDict, Counter
-from datetime import datetime
 import catalogue
 
 VER = {r["repo"]: r for r in csv.DictReader(open("verification.csv", encoding="utf-8"))}
@@ -43,7 +45,7 @@ TEST_TOOLS = {
  "schemathesis/schemathesis","HypothesisWorks/hypothesis","boxed/mutmut","faker-js/faker",
  "stryker-mutator/stryker","allure-framework/allure2","reportportal/reportportal",
  "great-expectations/great_expectations","unionai-oss/pandera","evidentlyai/evidently",
- "explodinggradients/ragas","chromaui/chromatic","percy/percy","microsoft/playwright","GoogleChrome/accessibility-developer-tools",
+ "explodinggradients/ragas","chromaui/chromatic","percy/percy","GoogleChrome/accessibility-developer-tools",
  "nvaccess/nvda","languagetool-org/languagetool","errata-ai/vale","textlint/textlint",
 }
 
@@ -51,7 +53,7 @@ CATALOGUES = {
  "dend/awesome-product-management","gztchan/awesome-design","onurakpolat/awesome-analytics",
  "VoltAgent/awesome-agent-skills","travisvn/awesome-claude-skills","ComposioHQ/awesome-claude-skills",
  "github/awesome-copilot","w3c/wai-evaluation-tools-list","jqueryscript/awesome-agent-skills",
- "VoltAgent/awesome-agent-skills","travisvn/awesome-claude-skills","microsoft/ai-agents-for-beginners",
+ "microsoft/ai-agents-for-beginners",
 }
 
 REFERENCE = {
@@ -80,7 +82,7 @@ STANDARDS_BODIES = {"w3c","OWASP","a11yproject","ossf","OpenSSF","LINCnil","open
 def quality(slug):
     r = VER[slug]
     try: stars = int(r["stars"])
-    except: stars = 0
+    except (TypeError, ValueError): stars = 0
     q = 5 if stars>=50000 else 4 if stars>=10000 else 3 if stars>=2000 else 2 if stars>=300 else 1
     if r["health"] in ("archived","dormant"): q -= 1
     if r["licence_class"] in ("absent","unclear"): q -= 1
@@ -91,7 +93,7 @@ def quality(slug):
 
 def rank(slug):
     try: stars = int(VER[slug]["stars"])
-    except: stars = 0
+    except (TypeError, ValueError): stars = 0
     return (-quality(slug), -stars)
 
 # Hand-picked openers per pack — the first thing to open, in order. Everything after
@@ -132,7 +134,7 @@ def ordered(code):
 
 def fmt(n):
     try: return f"{int(n):,}"
-    except: return str(n)
+    except (TypeError, ValueError): return str(n)
 
 def cell(text):
     """Escape a value for a Markdown table cell."""
@@ -260,7 +262,7 @@ def write_domain_pages():
                   "repositories in it. After row 5 the order is by the automated signal.",
                   "2. Read the licence column before you copy a line of code. Linking is always safe; copying is not.",
                   "3. Take the *practice* from the playbooks, the *mechanism* from the frameworks, and the *pass/fail* from the test tools.",
-                  "", f"← [Directory index](../README.md) · [All packs](.) · [Roles](../roles/README.md)", ""]
+                  "", "← [Directory index](../README.md) · [All packs](.) · [Roles](../roles/README.md)", ""]
         open(os.path.join("domains", DOM_FILE[code]), "w", encoding="utf-8").write("\n".join(lines))
 
 # ---------------------------------------------------------------- agent skills
@@ -423,7 +425,8 @@ def sec_key(t):
             "Testing / evaluation tool":"test","Professional playbook":"playbook",
             "Reference implementation":"reference"}[t]
 
-import json as _json, csv as _csv
+import json as _json
+import csv as _csv
 try: SCAN = _json.load(open("skillscan.json"))
 except Exception: SCAN = {}
 
@@ -828,7 +831,6 @@ ROUTES = [
 
 def write_index():
     repos_all = {s for c in DOM_ORDER + ["AGENT"] for s in DOM_REPOS[c]}
-    pack_of = {s: c for c in DOM_ORDER + ["AGENT"] for s in DOM_REPOS[c]}
     lines = ["# Index — start from the question, not the pack", "",
              f"*{len(ROUTES)} routes · every link resolves to a row in a verified pack · {TODAY}*", "",
              "Packs answer \"what is my domain?\". This page answers \"what am I trying to do in the next hour?\" — "
@@ -864,7 +866,7 @@ def write_index():
               "[`roles/README.md`](roles/README.md) for the matrix, or `roles/roles.csv` if you want it as data.", "",
               "| Family | Roles | Pack they mostly draw on |", "|---|---|---|"]
     fam_pack = {}
-    for rid, (name, prim, sec) in catalogue.ROLES.items():
+    for rid, (name, _primary, _secondary) in catalogue.ROLES.items():
         fam_pack.setdefault(rid[0], []).append(name)
     fam_target = {"A":"PD","B":"UX","C":"BE","L":"PRIV","E":"SRE","F":"GROWTH","G":"DATA","H":"SEC"}
     for fam, names in fam_pack.items():

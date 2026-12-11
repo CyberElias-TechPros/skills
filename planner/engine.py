@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-from typing import Dict, Iterable, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -278,8 +278,8 @@ class Planner:
             "answers": resolved,
             "inferred": {qid: info for qid, info in inferred.items() if not answers.get(qid)},
             "area_states": applicability,
-            "reasons": {area: why for area, why in self._reasons(resolved).items()},
-            "conditional": {area: why for area, why in sorted(conditional.items())},
+            "reasons": dict(self._reasons(resolved)),
+            "conditional": dict(sorted(conditional.items())),
             "required": required,
             "light": light,
             "deferred": deferred,
@@ -374,16 +374,19 @@ class Planner:
         return bool(value) and value in when["in"]
 
     def _applicability(self, answers) -> tuple[Dict[str, str], Dict[str, List[str]], Dict[str, str]]:
-        states = {area_id: "deferred" for area_id in self.areas}
+        states = dict.fromkeys(self.areas, "deferred")
         reasons: Dict[str, List[str]] = {}
         conditional: Dict[str, List[str]] = {}
         deferred_why: Dict[str, str] = {}
 
+        from_spine = set()
         for area_id in self.rules["spine"]:
             if area_id in states:
                 states[area_id] = "required"
+                from_spine.add(area_id)
                 reasons.setdefault(area_id, []).append("universal spine: every app plan needs this")
 
+        required_by_trigger = set()
         for rule in self.rules["rules"]:
             question = rule["when"]["q"]
             if question not in answers:
@@ -396,7 +399,25 @@ class Planner:
                 for area_id in rule["areas"]:
                     if area_id in states:
                         states[area_id] = "required"
+                        required_by_trigger.add(area_id)
                         reasons.setdefault(area_id, []).append(rule["reason"])
+
+        # Tailoring: the source framework says which areas a smaller team or an internal product can
+        # legitimately defer. Only an area the spine put in scope can be deferred by these rules — a
+        # live trigger always wins, and the seven that "never scale down" are protected by name.
+        protected = set(self.rules.get("never_defers") or [])
+        deferred_by_rule = set()
+        for rule in self.rules.get("defers") or []:
+            if rule["when"]["q"] not in answers or not self._match(rule["when"], answers):
+                continue
+            for area_id in rule["areas"]:
+                if area_id in protected or area_id not in states:
+                    continue
+                if area_id in from_spine and area_id not in required_by_trigger:
+                    states[area_id] = "deferred"
+                    deferred_by_rule.add(area_id)
+                    deferred_why[area_id] = rule["reason"]
+                    reasons.pop(area_id, None)
 
         # A state and its explanation must agree: an area with a live trigger is conditional, not
         # deferred, and an area already required is not also "conditional".
@@ -411,7 +432,8 @@ class Planner:
         # rather than listing every conditional area as "maybe" in every plan.
         for area in self.data["areas"]:
             area_id = area["id"]
-            if states[area_id] == "deferred" and area["type"] == "C":
+            if (states[area_id] == "deferred" and area["type"] == "C"
+                    and area_id not in deferred_by_rule):
                 deferred_why[area_id] = area["trigger"] or "a rule this plan has not met"
         return states, conditional, deferred_why
 

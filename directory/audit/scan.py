@@ -6,7 +6,10 @@ verdict. Reproducible output is the point; the rules are in RULES below.
 
 Usage:  python3 scan.py <checkout> [<checkout> ...]
 """
-import json, os, re, sys
+import json
+import os
+import re
+import sys
 from collections import Counter
 
 TEXT_EXT = {".sh",".bash",".zsh",".py",".js",".mjs",".cjs",".ts",".tsx",".yml",".yaml",".toml",".json",".md"}

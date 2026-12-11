@@ -282,7 +282,7 @@ def _command_ai(args) -> int:
             report["models_error"] = str(error)
 
     if args.probe:
-        names = [name for name in config["names"]] or report["models"]
+        names = list(config["names"]) or report["models"]
         for name in names[: max(1, args.probe_limit)]:
             candidate = ai.Model(provider=seed.provider, name=name, key=seed.key,
                                  base_url=seed.base_url, timeout=seed.timeout)

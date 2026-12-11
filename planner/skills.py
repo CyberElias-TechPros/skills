@@ -281,6 +281,14 @@ def _project(skill_id: str) -> str:
     return PROJECTS.get(skill_id, "Build something small with this and show it to one person who would use it.")
 
 
+def _require(skill_id: str) -> Dict[str, Any]:
+    """The atlas row, or an error naming the id — never a silent None in a path."""
+    skill = by_id(skill_id)
+    if skill is None:
+        raise KeyError(f"{skill_id!r} is not in the atlas")
+    return skill
+
+
 def plan_for(background: str, goal: str, hours_per_week: int = 6, *, language: Optional[str] = None,
              known: Optional[List[str]] = None, permissive_only: bool = False) -> Dict[str, Any]:
     """A three-phase path from where you are to something you can show, in your own hours."""
@@ -316,9 +324,9 @@ def plan_for(background: str, goal: str, hours_per_week: int = 6, *, language: O
         selected = ranked[:3]
 
     chosen = _closure([skill["id"] for skill in selected])
-    picked = [by_id(skill_id) for skill_id in chosen]
+    picked = [_require(skill_id) for skill_id in chosen]
     # Closure must never re-teach something the person already has.
-    picked = [skill for skill in picked if skill and skill["id"] not in known]
+    picked = [skill for skill in picked if skill["id"] not in known]
     # Prerequisites count against the budget too; if closure pushed it over, drop the weakest addition.
     while len(picked) > 4 and sum(skill["hours"] for skill in picked) > budget + 60:
         scores = {skill["id"]: _score(skill, background, goal) for skill in picked}
@@ -412,8 +420,8 @@ def for_plan(plan: dict, areas: Optional[Dict[str, dict]] = None, limit: int = 5
     if not scores:
         # A plan that names no areas still gets the core every build needs.
         core = ["prompting", "python-sql", "ai-apps", "data-engineering", "ai-security"]
-        scores = [(0, by_id(skill_id)["hours"], by_id(skill_id))
-                  for skill_id in core if by_id(skill_id)][:limit]
+        core_skills = [_require(skill_id) for skill_id in core if by_id(skill_id)]
+        scores = [(0, skill["hours"], skill) for skill in core_skills][:limit]
     chosen = [{"id": skill["id"], "name": skill["name"], "hours": skill["hours"],
                "areas": [area for area in SKILL_AREAS.get(skill["id"], []) if area in required],
                "area_titles": ([((areas or {}).get(area) or {}).get("title", area)
@@ -428,7 +436,7 @@ def for_plan(plan: dict, areas: Optional[Dict[str, dict]] = None, limit: int = 5
 
 def render_markdown(data: dict) -> str:
     if "phases" not in data:
-        lines = [f"# Skills for this plan", "",
+        lines = ["# Skills for this plan", "",
                  f"Ranked by how many required areas each serves. Verified {data.get('verified_on')}.", ""]
         for skill in data["skills"]:
             lines.append(f"## {skill['name']} · {skill['hours']}h")

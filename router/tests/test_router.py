@@ -20,7 +20,7 @@ sys.path.insert(0, ROOT)
 
 from router import audit as audit_mod  # noqa: E402
 from router import mcp_server, report as report_mod, search as search_mod  # noqa: E402
-from router.data import Catalogue, load  # noqa: E402
+from router.data import load  # noqa: E402
 
 
 class CatalogueTests(unittest.TestCase):

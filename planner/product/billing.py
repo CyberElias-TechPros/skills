@@ -6,6 +6,7 @@ edition does not need to. Every entitlement change happens server-side, from a s
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import json
@@ -13,7 +14,7 @@ import os
 import time
 import urllib.parse
 import urllib.request
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict
 
 STRIPE_API = "https://api.stripe.com/v1"
 
@@ -83,10 +84,8 @@ def _stripe_post(path: str, form: Dict[str, str], key: str, timeout: int = 30) -
             return json.loads(response.read().decode())
     except urllib.error.HTTPError as error:
         detail = ""
-        try:
+        with contextlib.suppress(Exception):  # pragma: no cover
             detail = json.loads(error.read().decode()).get("error", {}).get("message", "")
-        except Exception:  # pragma: no cover
-            pass
         raise BillingError(f"Stripe refused the request ({error.code}){': ' + detail if detail else ''}") from None
     except (urllib.error.URLError, TimeoutError) as error:
         raise BillingError(f"Stripe could not be reached: {error}") from None

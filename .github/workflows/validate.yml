@@ -17,6 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Lint and type-check
+        run: |
+          python3 -m pip install --quiet ruff mypy
+          ruff check .
+          mypy
       - name: Offline integrity tests
         working-directory: directory
         run: python3 -m unittest discover -s tests -v

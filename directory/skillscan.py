@@ -5,7 +5,9 @@ Writes skillscan.json: {repo: {skill_files, truncated, examples[]}}.
 A repo that advertises skills but ships none is a red flag; this turns the claim
 into a number.
 """
-import json, subprocess, sys
+import json
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 def tree(repo):

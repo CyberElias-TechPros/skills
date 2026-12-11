@@ -6,7 +6,10 @@ Triage: a hit is a *detector* when it sits in a file that scans for the pattern,
 that would actually run it. The distinction is mechanical and stated, not guessed
 per row.
 """
-import csv, json, os, re
+import csv
+import json
+import os
+import re
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))

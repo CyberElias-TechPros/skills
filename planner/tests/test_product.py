@@ -12,7 +12,6 @@ import urllib.request
 from http.server import ThreadingHTTPServer
 
 from planner.ai import Chain, ModelError, Model
-from planner.compose import SYSTEM_PROMPT
 from planner.product import auth
 from planner.product.db import Store
 from planner.product.server import App, Handler
@@ -668,7 +667,7 @@ class TeamWorkspaces(ProductTest):
                   cookie=self.mate)
         status, data, _ = self.call("GET", "/api/activity?limit=20", cookie=self.owner)
         self.assertEqual(status, 200)
-        self.assertTrue(any("comment.added" == event["kind"] for event in data["events"]))
+        self.assertTrue(any(event["kind"] == "comment.added" for event in data["events"]))
 
     def test_removing_someone_closes_the_door(self):
         _, me, _ = self.call("GET", "/api/me", cookie=self.mate)

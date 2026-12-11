@@ -8,7 +8,7 @@ import secrets
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Tuple
 
 ITERATIONS = 210_000
 SESSION_TTL = timedelta(days=30)

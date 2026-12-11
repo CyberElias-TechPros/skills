@@ -173,6 +173,31 @@ reads that dict:
 | `roles`, `coverage` | accountable roles with shares; engaged capability domains, opener repositories, gaps |
 | `risks`, `unknowns`, `actions` | classic failure + area risks; unanswered questions with how to close; ordered first actions |
 
+## Scope is tailored, not fixed
+
+A plan is not the same 65 areas for a bank and for one person with a weekend. `planner/spec/rules.json`
+carries the framework's own tailoring table (`ASSESSMENT.md` Part D) as data:
+
+```json
+"defers": [{"id": "solo-team-keeps-no-ceremony",
+            "when": {"q": "team", "in": ["solo"]},
+            "areas": ["O12", "D2"],
+            "reason": "With one person there is no successor to plan for and no delivery board…",
+            "source": "ASSESSMENT Part D · By team size (1–3)"}]
+```
+
+Three rules govern what a tailoring rule may do: it can only defer an area the **spine** put in scope
+(a live trigger always wins), it may never name one of the seven that `never_defers` protects
+(personal data, authentication, backup, incident path, terms and privacy, accessibility, a named
+owner), and it must carry the reason that a reader sees in `deferred_triggers`. So `team: solo` on a
+marketplace plan turns 65 required areas into 63, with O12 and D2 named and explained — and `team:
+funded` puts them back. A test walks every rule and fails if it defers a protected area or names an
+option that does not exist.
+
+That is deliberately conservative: the framework's stage table (“Idea — skip everything operational”)
+cannot be honoured yet because there is no `stage` question, and inventing one silently would change
+every plan anyone has already saved. It is the next rule to add, with a migration.
+
 ## Questions and answers
 
 23 questions, 22 transcribed from Part B of `app-planning/ASSESSMENT.md` plus one (`scale`) that
@@ -449,10 +474,23 @@ away. On a laptop, leave `PLANNER_ENV` unset.
 - **No claim of completeness.** 72 areas is an opinionated spine, not a proof. If your product has a
   ramification none of them covers, that is a gap in this planner — and worth an issue.
 
+## Lint and types
+
+```console
+$ pip install ruff mypy
+$ ./bin/lint            # ruff check . && mypy
+```
+
+Ruff runs over the whole repository with a defect-finding set (`F`, `E4/E7/E9`, `B`, `UP`, `C4`,
+`SIM`) rather than a style religion; the exceptions are per-file and commented in `pyproject.toml`.
+Mypy checks the modules whose contracts are worth holding — the atlas, the store, billing, auth and
+the atlas builder — while the engine is imported silently, because its data is a document tree and
+typing it would produce forty errors about the same shape. CI runs both before the tests.
+
 ## Tests
 
 ```console
-$ python3 -m unittest discover -s planner/tests -t .   # 231 tests, engine to product
+$ python3 -m unittest discover -s planner/tests -t .   # 234 tests, engine to product
 $ python3 -m unittest router.tests.test_router         # includes plan_app, compose_plan, review_plan
 $ (cd app && npm test)                                 # the pages, in a DOM
 ```

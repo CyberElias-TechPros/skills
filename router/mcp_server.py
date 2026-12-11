@@ -16,7 +16,7 @@ import json
 import sys
 from typing import Any, Dict, List
 
-from . import __version__, audit as audit_mod, report as report_mod, search as search_mod
+from . import __version__, audit as audit_mod, search as search_mod
 from .data import load
 
 PROTOCOL = "2024-11-05"
@@ -205,7 +205,7 @@ def _plan_app(args: Dict[str, Any]) -> Dict[str, Any]:
         "assumed_answers": result["inferred"],
         "counts": result["counts"],
         "focus_areas": result["focus"],
-        "conditional": {area: why for area, why in list(result["conditional"].items())},
+        "conditional": dict(result["conditional"]),
         "coverage_gaps": result["coverage"]["gaps"],
         "risks": result["risks"][:5],
         "unknowns": [u["question"] for u in result["unknowns"]],

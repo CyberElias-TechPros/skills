@@ -107,6 +107,11 @@ Capacitor project that builds a real APK. Download the APK from the
 
 → Full usage, ranking method and limits: [`router/README.md`](router/README.md).
 
+## Where to read what
+
+Six READMEs, one per part, plus the operational notes that do not belong in a feature list:
+[`docs/README.md`](docs/README.md).
+
 ## What is in here
 
 | Path | What it is |
@@ -119,6 +124,7 @@ Capacitor project that builds a real APK. Download the APK from the
 | [`app-planning/`](app-planning/SKILL.md) | The App Planning Master System: 72 areas, profiling for 85 archetypes, assessment instrument, stage gates, registers, checklists, 53 roles, standards, instruments |
 | [`skills/`](skills/README.md) | 13 master domain skills, synthesised from 103 vendored source skills |
 | [`sources/`](sources/registry.csv) · [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | Provenance and licensing for every copied file |
+| [`docs/`](docs/README.md) | Which README to read for which question, and the operational limits |
 | [`SECURITY.md`](SECURITY.md) | What is in scope here, what is not, and how to report a problem |
 
 ## Why this and not a list
@@ -149,10 +155,12 @@ python3 tools/build_ai_skills.py --check                 # offline: the CSV matc
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s planner/tests -t . # 231 tests: engine, review, exports, gates, API, share, teams, atlas, storage
+python3 -m unittest discover -s planner/tests -t . # 234 tests: engine, review, exports, gates, API, share, teams, atlas, storage
 python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
 cd app && npm test                                 # 27 ranking-parity + 100 jsdom UI checks
 ```
+
+Lint and types run too — `./bin/lint` (`ruff check .` and `mypy`) is the same command CI uses.
 
 CI runs every suite, checks the generated artefacts are current, fails on a high-severity
 pattern in this repository's own code, and builds the Android APK: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).

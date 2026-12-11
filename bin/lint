@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# The two checks CI runs, in one place for a laptop: ruff for defects, mypy for the typed modules.
+# `pip install ruff mypy` first; nothing here is a runtime dependency.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ruff check .
+mypy

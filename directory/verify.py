@@ -4,7 +4,9 @@
 Writes directory/verification.csv (raw, date-stamped facts) and summary.json.
 Run:  python3 verify.py      (needs an authenticated `gh`)
 """
-import csv, json, subprocess
+import csv
+import json
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import catalogue

@@ -369,7 +369,6 @@ def validate(raw: dict, plan: dict) -> Tuple[dict, List[str]]:
 
 def framework_sections(plan: dict, areas: Dict[str, dict]) -> dict:
     """A complete worksheet built from the plan, for when no model is configured or the call fails."""
-    required = plan["required"]
 
     def area(area_id: str) -> dict:
         return areas.get(area_id, {})
@@ -503,7 +502,7 @@ def compose(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model
     warnings: List[str] = []
     meta = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "source": "framework", "model": "", "provider": "", "degraded": False,
-            "warnings": warnings, "usage": {}, "sections": {key: "framework" for key in SECTIONS}}
+            "warnings": warnings, "usage": {}, "sections": dict.fromkeys(SECTIONS, "framework")}
 
     if not (model and model.available):
         meta["warnings"] = warnings
@@ -544,7 +543,7 @@ def compose(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model
     sections, problems = validate(raw, plan)
     warnings.extend(problems)
     fallback = framework_sections(plan, areas)
-    meta["sections"] = {key: "model" for key in SECTIONS}
+    meta["sections"] = dict.fromkeys(SECTIONS, "model")
     for key in SECTIONS:
         if (_is_empty(raw.get(key)) or _is_empty(sections.get(key))) and fallback.get(key):
             sections[key] = fallback[key]

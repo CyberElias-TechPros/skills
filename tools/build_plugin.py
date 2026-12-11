@@ -89,7 +89,8 @@ def build(check: bool = False) -> int:
 
     for code, slug in SLUGS.items():
         source = os.path.join(ROOT, "skills", slug, "SKILL.md")
-        meta, body = front_matter(open(source, encoding="utf-8").read())
+        with open(source, encoding="utf-8") as handle:
+            meta, body = front_matter(handle.read())
         header = ("---\n"
                   f"name: {meta['name']}\n"
                   f"description: {meta['description']}\n"
@@ -128,7 +129,10 @@ def build(check: bool = False) -> int:
     changed = []
     for path, content in written.items():
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        current = open(path, encoding="utf-8").read() if os.path.isfile(path) else None
+        current = None
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as handle:
+                current = handle.read()
         if current != content:
             changed.append(os.path.relpath(path, ROOT))
             if not check:

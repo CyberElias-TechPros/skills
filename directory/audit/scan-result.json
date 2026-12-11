@@ -44000,7 +44000,7 @@
       ".json": 5,
       ".md": 22
     },
-    "loc": 3942,
+    "loc": 3955,
     "hits": [
       {
         "rule": "shell-pipe-exec",
@@ -44247,7 +44247,7 @@
     "files": {
       ".py": 5
     },
-    "loc": 1098,
+    "loc": 1112,
     "hits": [],
     "code_by_severity": {},
     "doc_by_severity": {},
@@ -44261,7 +44261,7 @@
       ".mjs": 4,
       ".py": 2
     },
-    "loc": 6354,
+    "loc": 6394,
     "hits": [
       {
         "rule": "eval",
@@ -44288,7 +44288,7 @@
         "severity": "medium",
         "surface": "code",
         "file": "tests/planner-product-ui.test.mjs",
-        "line": 211,
+        "line": 218,
         "match": "eval(",
         "note": "eval/exec of a string",
         "line_text": "window.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
@@ -44298,7 +44298,7 @@
         "severity": "medium",
         "surface": "code",
         "file": "tests/planner-product-ui.test.mjs",
-        "line": 433,
+        "line": 473,
         "match": "eval(",
         "note": "eval/exec of a string",
         "line_text": "guest.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
@@ -44326,12 +44326,12 @@
   },
   "planner": {
     "files": {
-      ".py": 38,
+      ".py": 39,
       ".md": 1,
       ".json": 2,
       ".js": 3
     },
-    "loc": 13966,
+    "loc": 14653,
     "hits": [],
     "code_by_severity": {},
     "doc_by_severity": {},

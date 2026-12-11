@@ -10,7 +10,6 @@ import csv
 import os
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
 
 from .data import Catalogue, Row
@@ -136,7 +135,6 @@ def render(cat: Catalogue, date: Optional[str] = None) -> str:
     date = date or cat.verified_on()
     drift = diff(cat, date)
     stats = domain_stats(cat)
-    lic = Counter(r.licence for r in {x.slug: x for x in cat.rows}.values())
     health = Counter(r.maintenance for r in {x.slug: x for x in cat.rows}.values())
     uniq = {x.slug: x for x in cat.rows}
 

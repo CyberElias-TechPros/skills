@@ -7,10 +7,13 @@ project from a code dump. No code is cloned and nothing is executed.
 
 Usage:  python3 hygiene.py            (writes hygiene.csv + hygiene-summary.json)
 """
-import csv, json, subprocess
+import csv
+import json
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
-import sys, os
+import sys
+import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import catalogue
 

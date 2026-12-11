@@ -58,7 +58,7 @@ def _query(slugs: list[str]) -> dict:
     try:
         payload = json.loads(process.stdout)
     except json.JSONDecodeError:
-        raise SystemExit(f"gh api graphql failed: {process.stderr.strip()[:300]}")
+        raise SystemExit(f"gh api graphql failed: {process.stderr.strip()[:300]}") from None
     return payload.get("data") or {}
 
 
@@ -154,7 +154,7 @@ def main(argv: list[str]) -> int:
     found = verify(wanted)
     missing = [slug for slug in wanted if slug not in found]
     for skill_id, name, category, tier, hours, _, _ in SKILLS:
-        seen = set()
+        seen: set = set()
         for slug in CANDIDATES[skill_id]:
             record = found.get(slug.lower())
             if not record or record.get("isArchived"):

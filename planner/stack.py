@@ -11,10 +11,13 @@ owns Payments" is what the data actually says. No endorsement, nothing executed,
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+from functools import lru_cache
+from typing import Dict, List
 
 
+@lru_cache(maxsize=1)
 def _catalogue():
+    """Parsed once per process: 267 rows and 1,060 assignments do not change while running."""
     try:
         from router.data import load
     except ImportError:  # pragma: no cover - the planner runs without router in some installs

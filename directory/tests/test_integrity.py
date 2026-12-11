@@ -6,7 +6,11 @@ consistent and that the generator still produces what the documents claim.
 
 Run:  cd directory && python3 -m unittest discover -s tests -v
 """
-import csv, glob, os, re, unittest
+import csv
+import glob
+import os
+import re
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -18,7 +22,7 @@ def rows(path):
 
 class Packs(unittest.TestCase):
     def test_every_pack_has_twenty_slots(self):
-        for code, (label, repos) in catalogue.DOMAINS.items():
+        for code, (_label, repos) in catalogue.DOMAINS.items():
             self.assertEqual(len(repos), 20, f"{code} has {len(repos)} slots")
 
     def test_no_duplicate_inside_a_pack(self):

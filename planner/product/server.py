@@ -18,7 +18,7 @@ import traceback
 import urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from planner import VERSION
 from planner.ai import Model, ModelError, load
@@ -35,7 +35,7 @@ from planner.variants import compare as compare_variants, render_markdown as ren
 from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.product import auth, billing
-from planner.product.db import Store, now
+from planner.product.db import Store
 from planner.review import register_template, render_review, review
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -455,7 +455,6 @@ class App:
         try:
             stage("engine", "deciding which of the 72 areas apply")
             plan = self.planner.plan(project["idea"], answers)
-            total = len(SECTIONS)
             stage("composing", "writing the plan with " + (self.model.name if want_model else "the framework"))
 
             def progress(section: str, index: int, count: int) -> None:

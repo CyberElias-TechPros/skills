@@ -1,0 +1,45 @@
+# Where to read what
+
+Six READMEs, one per part of the repository, and they are not interchangeable. Start with the
+question you actually have.
+
+| If you want to… | Read | It covers |
+|---|---|---|
+| Use the thing on the command line | [`../README.md`](../README.md) | Install, the three surfaces (catalogue, planner, skill atlas), regeneration |
+| Turn an app idea into a plan | [`../planner/README.md`](../planner/README.md) | The engine, the plan object, the product, sharing, accounts, the skill generator |
+| Find which repository to open | [`../router/README.md`](../router/README.md) | `skillrouter ask/role/pack/audit/report`, the ranking method, the MCP server |
+| Know what is in the catalogue | [`../directory/README.md`](../directory/README.md) | 13 packs × 20 rows, 53 roles, the verification pipeline, the security audit |
+| Read the planning system itself | [`../app-planning/SKILL.md`](../app-planning/SKILL.md) | 72 areas, 85 archetypes, gates, registers, checklists |
+| Install the agent skill pack | [`../plugin/README.md`](../plugin/README.md) | 13 skills plus `/skills-directory:ask`, generated and checked in CI |
+| Build or run the phone app | [`../app/README.md`](../app/README.md) | The offline PWA, the Capacitor APK build, the ranking-parity tests |
+| Judge whether any of this is safe to use | [`../SECURITY.md`](../SECURITY.md) | In scope, out of scope, and how to report a problem |
+
+## The three surfaces, and how they differ
+
+These are easy to confuse, so, plainly:
+
+- **The catalogue** (`directory/`, `router/`) answers *"which repository should I open for this
+  job?"* It is a verified, dated list — 1,060 assignments across 13 packs — and its claim is that the
+  links are real and the licences are as GitHub reports them.
+- **The planner** (`planner/`) answers *"what does this app need, in what order, with what
+  evidence?"* It is deterministic, and its claim is that a plan can be diffed, reviewed and gated.
+- **The skill generator** (`planner/skills.py`, `tools/ai_skills_source.py`) answers *"what do I need
+  to learn to be able to do this?"* It is a path with hours, prerequisites and repositories, and its
+  claim is that it fits the hours you actually have and says where the atlas is thin.
+
+None of them is a search engine, a marketplace or a promise of employment. Where they are short, they
+say so — see each README's "What it will not do" section.
+
+## Operational notes that do not belong in a feature list
+
+- **Rate limits are per process.** `planner/product/auth.py:RateLimiter` keeps counters in memory, so
+  running two processes behind a load balancer multiplies every limit by the number of processes, and
+  a restart forgets them. One process is the supported deployment today; a shared counter (Redis, or a
+  table) is the change to make before running more than one.
+- **The dev billing switch refuses to boot in a deployable environment.** `PLANNER_ALLOW_DEV_BILLING=1`
+  with `PLANNER_ENV=production` (or `staging`) exits at startup rather than giving Pro away.
+- **The database migrates itself.** `PRAGMA user_version` plus idempotent column checks; see
+  [`../planner/README.md`](../planner/README.md#sharing-expiry-and-leaving).
+- **Nothing here is deployed for you.** `python3 -m planner serve` is the whole deployment: one
+  process, one SQLite file, no build step. A hosted instance is an operational decision (backups, a
+  domain, TLS, a payment account), not a missing feature.

@@ -19,6 +19,7 @@ in order and the model that answers is promoted to the front for the rest of the
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import time
@@ -95,7 +96,7 @@ def env_config() -> dict:
             "base": (base or DEFAULT_BASE.get(provider, "")).rstrip("/"), "timeout": timeout}
 
 
-def list_models(model: "Model") -> List[str]:
+def list_models(model: Model) -> List[str]:
     """The ids an OpenAI-compatible endpoint advertises. Keyless gateways answer this too."""
     url = f"{model.base_url}/models"
     request = urllib.request.Request(url, headers=model.headers(), method="GET")
@@ -137,7 +138,7 @@ class Chain:
 
     # -- construction
     @classmethod
-    def from_env(cls) -> "Chain":
+    def from_env(cls) -> Chain:
         config = env_config()
         if config["provider"] == "none":
             return cls()
@@ -260,7 +261,7 @@ def sectioned(model: object) -> bool:
     return bool(getattr(model, "multi", False))
 
 
-def load() -> "Chain":
+def load() -> Chain:
     """The chain this process should use. Never raises for a bad environment: an unusable
     configuration becomes an unavailable chain, and the product says so instead of crashing."""
     try:
@@ -269,7 +270,7 @@ def load() -> "Chain":
         return Chain()
 
 
-def probe(model: "Model", prompt: str = 'Reply with only the JSON {"ok": true}.') -> dict:
+def probe(model: Model, prompt: str = 'Reply with only the JSON {"ok": true}.') -> dict:
     """One real call, so an operator can see whether a keyless model actually works."""
     started = time.time()
     try:
@@ -291,7 +292,7 @@ class Model:
     usage: Usage = field(default_factory=Usage)
 
     @classmethod
-    def from_env(cls) -> "Model":
+    def from_env(cls) -> Model:
         config = env_config()
         names = config["names"]
         if config["provider"] == "none":
@@ -333,11 +334,8 @@ class Model:
             try:
                 text = self._call(system, user, max_tokens, temperature)
             except urllib.error.HTTPError as error:
-                body = ""
-                try:
+                with contextlib.suppress(Exception):  # pragma: no cover - best effort
                     body = error.read().decode("utf-8", "replace")[:400]
-                except Exception:  # pragma: no cover - best effort
-                    pass
                 if error.code in (429, 500, 502, 503, 504) and attempt < retries:
                     time.sleep(1.5 * (attempt + 1))
                     last = ModelError(f"model endpoint returned {error.code}")

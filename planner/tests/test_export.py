@@ -155,7 +155,8 @@ class GateTests(unittest.TestCase):
         self.directory = tempfile.mkdtemp()
         self.plan_path = os.path.join(self.directory, "plan.json")
         self.assertEqual(main(["plan", IDEA, "--json", self.plan_path, "--quiet"]), 0)
-        self.plan = json.load(open(self.plan_path))
+        with open(self.plan_path, encoding="utf-8") as handle:
+            self.plan = json.load(handle)
 
     def _register(self, fully_evidenced: bool) -> str:
         items = {}
@@ -168,7 +169,8 @@ class GateTests(unittest.TestCase):
                               {"state": "", "artefact": "", "url": "", "date": "", "owner": "",
                                "critical": False})
         path = os.path.join(self.directory, "register.json")
-        json.dump({"items": items, "gates": {}, "waivers": []}, open(path, "w"))
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"items": items, "gates": {}, "waivers": []}, handle)
         return path
 
     def test_an_empty_register_fails_the_build(self):
@@ -187,14 +189,16 @@ class GateTests(unittest.TestCase):
             main(["gate", self.plan_path, "--require", "G9"])
 
     def test_the_review_agrees_with_the_exit_code(self):
-        result = review(self.plan, json.load(open(self._register(True))))
+        with open(self._register(True), encoding="utf-8") as handle:
+            result = review(self.plan, json.load(handle))
         gate = next(gate for gate in result["gates"] if gate["id"] == "G0")
         self.assertIn(gate["verdict"], ("open", "pass"))
 
     def test_export_writes_issues_to_a_file(self):
         out = os.path.join(self.directory, "issues.csv")
         self.assertEqual(main(["export", self.plan_path, "--issues", "csv", "--out", out]), 0)
-        rows = list(csv.DictReader(open(out)))
+        with open(out, newline="", encoding="utf-8") as handle:
+            rows = list(csv.DictReader(handle))
         self.assertGreater(len(rows), 40)
         self.assertIn("body", rows[0])
 

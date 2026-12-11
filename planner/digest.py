@@ -8,7 +8,7 @@ No model, no invention: if the register is empty the digest says so and lists th
 """
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from typing import Any, Dict, List, Optional
 
 STALE_DAYS = 180      # the framework's re-confirmation window
@@ -47,9 +47,7 @@ def digest(plan: dict, register: Optional[dict] = None, *, today: Optional[str] 
         if row.get("state") != "O":
             continue
         age = _days(row.get("date"), today_date)
-        if age is None:
-            overdue.append(row)
-        elif age > 0:
+        if age is None or age > 0:
             overdue.append(row)
         elif -DUE_SOON_DAYS <= age <= 0:
             due_soon.append(row)

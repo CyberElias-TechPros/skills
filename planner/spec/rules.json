@@ -488,6 +488,34 @@
       "source": "ARCHETYPES.md · Work, productivity and enterprise"
     }
   ],
+  "defers": [
+    {
+      "id": "solo-team-keeps-no-ceremony",
+      "when": {
+        "q": "team",
+        "in": [
+          "solo"
+        ]
+      },
+      "areas": [
+        "O12",
+        "D2"
+      ],
+      "reason": "With one person there is no successor to plan for and no delivery board to convene; both stay listed, and both return the moment the team is bigger.",
+      "source": "ASSESSMENT Part D · By team size (1–3)"
+    }
+  ],
+  "never_defers": [
+    "R2",
+    "R4",
+    "T3",
+    "T5",
+    "O4",
+    "R9",
+    "R11",
+    "R12",
+    "D8"
+  ],
   "tiers": {
     "assurance": {
       "default": "A1",

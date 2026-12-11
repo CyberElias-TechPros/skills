@@ -64,7 +64,7 @@ class SpecIntegrity(unittest.TestCase):
             self.assertIn(area_id, self.area_ids)
 
     def test_tier_floors_and_gates_reference_real_questions_and_areas(self):
-        for axis, config in self.data["rules"]["tiers"].items():
+        for _axis, config in self.data["rules"]["tiers"].items():
             for floor in config["floors"]:
                 self.assertIn(floor["when"]["q"], self.question_ids)
         for gate in self.data["gates"]:
@@ -83,8 +83,41 @@ class SpecIntegrity(unittest.TestCase):
     def test_synonyms_and_family_priors_point_at_real_archetypes(self):
         for term, target in SYNONYMS.items():
             self.assertIn(target, self.archetypes, f"synonym {term!r} → unknown archetype {target!r}")
-        for nature, family in FAMILY_BY_NATURE.items():
+        for _nature, family in FAMILY_BY_NATURE.items():
             self.assertTrue(any(a["family"].startswith(family) for a in self.data["archetypes"]), family)
+
+    def test_the_tailoring_rules_defer_only_what_the_framework_allows(self):
+        rules = self.data["rules"]["defers"]
+        protected = set(self.data["rules"]["never_defers"])
+        self.assertTrue(rules, "the framework's tailoring table must reach the engine")
+        for rule in rules:
+            self.assertIn(rule["when"]["q"], self.question_ids)
+            for value in rule["when"]["in"]:
+                options = next(q for q in self.data["questions"] if q["id"] == rule["when"]["q"])["options"]
+                self.assertIn(value, [option["value"] for option in options])
+            for area_id in rule["areas"]:
+                self.assertIn(area_id, self.area_ids)
+                self.assertNotIn(area_id, protected, f"{rule['id']} defers an area that never scales down")
+            self.assertTrue(rule["reason"].strip())
+            self.assertTrue(rule["source"].startswith("ASSESSMENT Part D"))
+
+    def test_a_one_person_team_gets_a_smaller_plan_and_the_reason(self):
+        idea = "an internal tool that tracks equipment maintenance for our factory"
+        funded = self.planner.plan(idea, {"team": "funded"})
+        solo = self.planner.plan(idea, {"team": "solo"})
+        self.assertLess(len(solo["required"]), len(funded["required"]))
+        self.assertIn("O12", solo["deferred"])
+        self.assertNotIn("O12", funded["deferred"])
+        self.assertIn("successor", solo["deferred_triggers"]["O12"])
+        # The seven that never scale down stay required whoever is holding the laptop.
+        for area_id in self.data["rules"]["never_defers"]:
+            if area_id in funded["required"]:
+                self.assertIn(area_id, solo["required"], f"{area_id} was deferred for a solo team")
+
+    def test_an_unanswered_team_question_defers_nothing_on_its_own(self):
+        idea = "an internal tool that tracks equipment maintenance for our factory"
+        silent = self.planner.plan(idea, {})
+        self.assertNotIn("O12", silent["deferred"])
 
     def test_light_tables_reference_real_areas(self):
         for tier, areas in self.data["rules"]["light_by_complexity"].items():

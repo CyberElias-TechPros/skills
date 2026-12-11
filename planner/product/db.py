@@ -5,6 +5,7 @@ that is opened and closed per operation, so the process can be restarted at any 
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import secrets
@@ -164,10 +165,8 @@ class Store:
         with self._conn() as conn:
             conn.executescript(SCHEMA)
             self._migrate(conn)
-        try:
+        with contextlib.suppress(OSError):
             os.chmod(path, 0o600)
-        except OSError:
-            pass
 
     def _migrate(self, conn: sqlite3.Connection) -> None:
         """Bring an older file up to SCHEMA_VERSION, once, without losing a row.
@@ -217,7 +216,10 @@ class Store:
                 "INSERT INTO users (email, password, created_at, credits) VALUES (?, ?, ?, ?)",
                 (email, password, now(), credits))
             user_id = cursor.lastrowid
-        return self.user(user_id)
+        user = self.user(int(user_id or 0))
+        if not user:  # pragma: no cover - the insert just happened on this connection
+            raise RuntimeError("the account was written but cannot be read back")
+        return user
 
     def user(self, user_id: int) -> Optional[Dict[str, Any]]:
         with self._conn() as conn:
@@ -566,15 +568,11 @@ class Store:
                 "SELECT day, kind, count FROM usage_days WHERE user_id = ?", (user_id,)).fetchall()]
         for row in versions:
             for key in ("plan", "composed", "meta"):
-                try:
+                with contextlib.suppress(json.JSONDecodeError):
                     row[key] = json.loads(row[key] or "{}")
-                except json.JSONDecodeError:
-                    pass
         for row in projects:
-            try:
+            with contextlib.suppress(json.JSONDecodeError):
                 row["answers"] = json.loads(row["answers"] or "{}")
-            except json.JSONDecodeError:
-                pass
         return {"user": dict(user), "projects": projects, "versions": versions,
                 "comments": comments, "members": members, "shares": shares,
                 "signoffs": signoffs, "events": events, "usage": usage}
