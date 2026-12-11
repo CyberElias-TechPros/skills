@@ -150,6 +150,7 @@ python3 tools/build_plugin.py                            # rebuild plugin skills
 ./bin/skillrouter report --write                         # dated report + snapshot
 python3 tools/build_ai_skills.py                         # re-verify the 50-skill atlas (needs gh auth)
 python3 tools/build_ai_skills.py --check                 # offline: the CSV matches its source
+python3 tools/e2e.py --base http://127.0.0.1:8090       # one real run: account → plan → share → delete
 ```
 
 ```console

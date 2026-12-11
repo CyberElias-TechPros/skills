@@ -40,6 +40,10 @@ say so — see each README's "What it will not do" section.
   with `PLANNER_ENV=production` (or `staging`) exits at startup rather than giving Pro away.
 - **The database migrates itself.** `PRAGMA user_version` plus idempotent column checks; see
   [`../planner/README.md`](../planner/README.md#sharing-expiry-and-leaving).
+- **The whole loop has a real end-to-end run.** `tools/e2e.py` drives a live server with real HTTP:
+  account, plan (12 sections), review register, ask with citations, the plan's own skills, a public
+  skill path, an expiring share link, a sign-off, the digest, the export as a download, deletion, and
+  the dead link afterwards. Thirteen steps; it fails at the first disagreement.
 - **Nothing here is deployed for you.** `python3 -m planner serve` is the whole deployment: one
   process, one SQLite file, no build step. A hosted instance is an operational decision (backups, a
   domain, TLS, a payment account), not a missing feature.
