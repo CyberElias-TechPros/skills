@@ -37,6 +37,8 @@
 
   function toast(message, bad = false) {
     document.querySelectorAll(".toast").forEach((node) => node.remove());
+    const status = document.getElementById("status");
+    if (status) status.textContent = message;  // announced once, not the whole page on every render
     const node = document.createElement("div");
     node.className = "toast" + (bad ? " bad" : "");
     node.textContent = message;

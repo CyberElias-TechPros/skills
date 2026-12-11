@@ -110,9 +110,10 @@ python3 tools/build_plugin.py                            # rebuild plugin skills
 
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
-python3 -m unittest discover -s router/tests       # 30 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s app/tests -t .     #  8 tests: the app bundle against the CSVs
-cd app && npm test                                 # 14 ranking-parity + 26 jsdom UI checks
+python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
+python3 -m unittest discover -s planner/tests -t . # 196 tests: engine, review, exports, gates, API, share, teams
+python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
+cd app && npm test                                 # 27 ranking-parity + 79 jsdom UI checks
 ```
 
 CI runs every suite, checks the generated artefacts are current, fails on a high-severity

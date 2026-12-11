@@ -64,6 +64,17 @@ class IssueTests(unittest.TestCase):
         self.assertLessEqual(len(questions), 10)
         self.assertIn("How to close it", questions[0]["body"])
 
+    def test_a_cell_cannot_run_a_formula_on_open(self):
+        hostile = [{"title": "=HYPERLINK(\"http://x\")", "body": "@SUM(1)", "labels": ["plan"],
+                    "area": "-A1", "gate": "", "role": "", "role_label": "+cmd"}]
+        rows = list(csv.DictReader(io.StringIO(issue_export.render_csv(hostile))))
+        for value in rows[0].values():
+            self.assertFalse(value.startswith(("=", "+", "@")), value)
+        self.assertTrue(rows[0]["title"].startswith("'="))
+        self.assertTrue(rows[0]["area"].startswith("'-"))
+        self.assertTrue(rows[0]["role_label"].startswith("'+"))
+        self.assertEqual(rows[0]["labels"], "plan", "a harmless cell is left alone")
+
     def test_json_round_trips(self):
         self.assertEqual(json.loads(issue_export.render_json(self.items)), self.items)
 

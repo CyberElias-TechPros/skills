@@ -108,13 +108,23 @@ def render_json(items: List[dict]) -> str:
     return json.dumps(items, indent=2, ensure_ascii=False)
 
 
+def _cell(value: str) -> str:
+    """A spreadsheet is a program: a cell starting with = + - @ is executed on open.
+
+    The catalogue's own tests check for this; an export that other people import needs the same care.
+    """
+    text = str(value if value is not None else "")
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
 def render_csv(items: List[dict]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["title", "body", "labels", "area", "gate", "role", "role_label"])
     for item in items:
-        writer.writerow([item["title"], item["body"], ";".join(item["labels"]),
-                         item["area"], item["gate"], item["role"], item["role_label"]])
+        writer.writerow([_cell(item["title"]), _cell(item["body"]), _cell(";".join(item["labels"])),
+                         _cell(item["area"]), _cell(item["gate"]), _cell(item["role"]),
+                         _cell(item["role_label"])])
     return buffer.getvalue()
 
 
