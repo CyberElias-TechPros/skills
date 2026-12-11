@@ -11,8 +11,10 @@ import secrets
 from contextlib import contextmanager
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+
+SCHEMA_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -89,7 +91,9 @@ CREATE TABLE IF NOT EXISTS shares (
     revoked INTEGER NOT NULL DEFAULT 0,
     opens INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
-    last_opened_at TEXT
+    last_opened_at TEXT,
+    expires_at TEXT,
+    closed_at TEXT
 );
 CREATE TABLE IF NOT EXISTS signoffs (
     id TEXT PRIMARY KEY,
@@ -100,7 +104,8 @@ CREATE TABLE IF NOT EXISTS signoffs (
     decision TEXT NOT NULL,
     note TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL,
-    ip TEXT
+    ip TEXT,
+    email TEXT
 );
 CREATE TABLE IF NOT EXISTS members (
     id TEXT PRIMARY KEY,
@@ -110,6 +115,13 @@ CREATE TABLE IF NOT EXISTS members (
     invited_by INTEGER NOT NULL,
     created_at TEXT NOT NULL,
     UNIQUE(project_id, email)
+);
+CREATE TABLE IF NOT EXISTS usage_days (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day, kind)
 );
 CREATE TABLE IF NOT EXISTS comments (
     id TEXT PRIMARY KEY,
@@ -151,10 +163,36 @@ class Store:
             os.makedirs(parent, exist_ok=True)
         with self._conn() as conn:
             conn.executescript(SCHEMA)
+            self._migrate(conn)
         try:
             os.chmod(path, 0o600)
         except OSError:
             pass
+
+    def _migrate(self, conn: sqlite3.Connection) -> None:
+        """Bring an older file up to SCHEMA_VERSION, once, without losing a row.
+
+        `CREATE TABLE IF NOT EXISTS` cannot add a column to a table that already exists, so every
+        change after v1 is an explicit step here. Steps are idempotent: the column check means the
+        same code is safe on a fresh file and on one written before the column existed.
+        """
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        if version >= SCHEMA_VERSION:
+            return
+
+        def columns(table: str) -> set:
+            return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+
+        def ensure(table: str, column: str, ddl: str) -> None:
+            if column not in columns(table):
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+        if version < 2:
+            # Share links stop working on their own, and a sign-off says who stood behind it.
+            ensure("shares", "expires_at", "TEXT")
+            ensure("shares", "closed_at", "TEXT")
+            ensure("signoffs", "email", "TEXT")
+        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @contextmanager
     def _conn(self):
@@ -392,13 +430,17 @@ class Store:
         return cursor.rowcount > 0
 
     # ----------------------------------------------------------------- shares
-    def create_share(self, version_id: str, user_id: int, label: str = "", signoff: bool = False) -> Dict:
+    def create_share(self, version_id: str, user_id: int, label: str = "", signoff: bool = False,
+                     days: int = 30) -> Dict:
         token = secrets.token_urlsafe(18)
+        expires = None
+        if days > 0:
+            expires = (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
         with self._conn() as conn:
             conn.execute(
-                "INSERT INTO shares (token, version_id, user_id, label, signoff, created_at)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
-                (token, version_id, user_id, label[:80], 1 if signoff else 0, now()))
+                "INSERT INTO shares (token, version_id, user_id, label, signoff, created_at, expires_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (token, version_id, user_id, label[:80], 1 if signoff else 0, now(), expires))
             row = conn.execute("SELECT * FROM shares WHERE token = ?", (token,)).fetchone()
         return dict(row)
 
@@ -419,15 +461,16 @@ class Store:
             for row in rows:
                 share = dict(row)
                 share["signoffs"] = [dict(item) for item in conn.execute(
-                    "SELECT name, role, decision, note, created_at FROM signoffs"
+                    "SELECT name, role, decision, note, created_at, email FROM signoffs"
                     " WHERE token = ? ORDER BY created_at", (row["token"],)).fetchall()]
+                share["state"] = self.share_state(share)
                 result.append(share)
         return result
 
     def signoffs_for(self, token: str) -> List[Dict[str, Any]]:
         with self._conn() as conn:
             rows = conn.execute(
-                "SELECT name, role, decision, note, created_at FROM signoffs"
+                "SELECT name, role, decision, note, created_at, email FROM signoffs"
                 " WHERE token = ? ORDER BY created_at", (token,)).fetchall()
         return [dict(row) for row in rows]
 
@@ -437,21 +480,121 @@ class Store:
                                   (token, user_id))
         return cursor.rowcount > 0
 
+    def close_share(self, token: str, user_id: int) -> bool:
+        """Close a link now, without deleting what was signed against it."""
+        with self._conn() as conn:
+            cursor = conn.execute(
+                "UPDATE shares SET closed_at = ? WHERE token = ? AND user_id = ? AND closed_at IS NULL",
+                (now(), token, user_id))
+        return cursor.rowcount > 0
+
+    def share_state(self, share: Dict[str, Any]) -> str:
+        """open | closed | expired | revoked — the order matters: a revoked link is gone."""
+        if share.get("revoked"):
+            return "revoked"
+        if share.get("closed_at"):
+            return "closed"
+        expires = share.get("expires_at")
+        if expires and expires <= datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"):
+            return "expired"
+        return "open"
+
     def touch_share(self, token: str) -> None:
         with self._conn() as conn:
             conn.execute("UPDATE shares SET opens = opens + 1, last_opened_at = ? WHERE token = ?",
                          (now(), token))
 
     def add_signoff(self, token: str, version_id: str, name: str, role: str, decision: str,
-                    note: str, ip: str) -> Dict[str, Any]:
+                    note: str, ip: str, email: str = "") -> Dict[str, Any]:
         signoff_id = new_id()
         with self._conn() as conn:
             conn.execute(
-                "INSERT INTO signoffs (id, token, version_id, name, role, decision, note, created_at, ip)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (signoff_id, token, version_id, name[:80], role[:80], decision[:20], note[:2000], now(), ip))
+                "INSERT INTO signoffs (id, token, version_id, name, role, decision, note, created_at, ip, email)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (signoff_id, token, version_id, name[:80], role[:80], decision[:20], note[:2000], now(),
+                 ip, email[:120]))
             row = conn.execute("SELECT * FROM signoffs WHERE id = ?", (signoff_id,)).fetchone()
         return dict(row)
+
+    # ------------------------------------------------------------------ account
+    def delete_user(self, user_id: int) -> None:
+        """Delete the account and everything that pointed at it.
+
+        Not a soft flag: the rows go. `shares` and `signoffs` carry no foreign key to a user, so they
+        are removed explicitly; sessions cascade, and projects cascade to versions, jobs, comments and
+        members.
+        """
+        with self._conn() as conn:
+            conn.execute("DELETE FROM signoffs WHERE token IN (SELECT token FROM shares WHERE user_id = ?)",
+                         (user_id,))
+            conn.execute("DELETE FROM shares WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM usage_days WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM events WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            conn.execute("PRAGMA foreign_keys=ON")
+
+    def export_user(self, user_id: int) -> Dict[str, Any]:
+        """Everything this account put into the product, in one object. No password, no hashes."""
+        with self._conn() as conn:
+            user = conn.execute(
+                "SELECT id, email, created_at, tier, credits, subscription_status, current_period_end"
+                " FROM users WHERE id = ?", (user_id,)).fetchone()
+            if not user:
+                return {}
+            projects = [dict(row) for row in conn.execute(
+                "SELECT id, idea, answers, title, created_at, updated_at FROM projects WHERE user_id = ?",
+                (user_id,)).fetchall()]
+            versions = [dict(row) for row in conn.execute(
+                "SELECT v.id, v.project_id, v.number, v.plan, v.composed, v.meta, v.created_at"
+                " FROM versions v JOIN projects p ON p.id = v.project_id WHERE p.user_id = ?",
+                (user_id,)).fetchall()]
+            comments = [dict(row) for row in conn.execute(
+                "SELECT c.id, c.version_id, c.author, c.body, c.created_at FROM comments c"
+                " JOIN projects p ON p.id = c.project_id WHERE p.user_id = ?", (user_id,)).fetchall()]
+            members = [dict(row) for row in conn.execute(
+                "SELECT m.id, m.project_id, m.email, m.role, m.created_at FROM members m"
+                " JOIN projects p ON p.id = m.project_id WHERE p.user_id = ?", (user_id,)).fetchall()]
+            shares = [dict(row) for row in conn.execute(
+                "SELECT token, version_id, label, signoff, revoked, opens, created_at, last_opened_at,"
+                " expires_at, closed_at FROM shares WHERE user_id = ?", (user_id,)).fetchall()]
+            signoffs = [dict(row) for row in conn.execute(
+                "SELECT s.name, s.role, s.decision, s.note, s.created_at, s.email FROM signoffs s"
+                " JOIN shares sh ON sh.token = s.token WHERE sh.user_id = ?", (user_id,)).fetchall()]
+            events = [dict(row) for row in conn.execute(
+                "SELECT kind, detail, created_at FROM events WHERE user_id = ?", (user_id,)).fetchall()]
+            usage = [dict(row) for row in conn.execute(
+                "SELECT day, kind, count FROM usage_days WHERE user_id = ?", (user_id,)).fetchall()]
+        for row in versions:
+            for key in ("plan", "composed", "meta"):
+                try:
+                    row[key] = json.loads(row[key] or "{}")
+                except json.JSONDecodeError:
+                    pass
+        for row in projects:
+            try:
+                row["answers"] = json.loads(row["answers"] or "{}")
+            except json.JSONDecodeError:
+                pass
+        return {"user": dict(user), "projects": projects, "versions": versions,
+                "comments": comments, "members": members, "shares": shares,
+                "signoffs": signoffs, "events": events, "usage": usage}
+
+    # -------------------------------------------------------------------- usage
+    def bump_usage(self, user_id: int, kind: str) -> None:
+        """A counter per person per day. Not a metric to sell; the number the account can see."""
+        day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO usage_days (user_id, day, kind, count) VALUES (?, ?, ?, 1)"
+                " ON CONFLICT(user_id, day, kind) DO UPDATE SET count = count + 1",
+                (user_id, day, kind[:40]))
+
+    def usage_days(self, user_id: int, limit: int = 30) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT day, kind, count FROM usage_days WHERE user_id = ?"
+                " ORDER BY day DESC, kind LIMIT ?", (user_id, limit)).fetchall()
+        return [dict(row) for row in rows]
 
     # ----------------------------------------------------------------- events
     def event(self, user_id: Optional[int], kind: str, detail: str = "") -> None:

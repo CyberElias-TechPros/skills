@@ -403,6 +403,41 @@ promise a job: 34 weeks at 10 hours a week is an estimate of workload, not an ou
 3. Run `python3 -m unittest planner.tests.test_planner` — the suite fails if you name an area, a
    question or a source that does not exist, or if answering the question fails to move the plan.
 
+## Sharing, expiry, and leaving
+
+A review link is a credential, so it has a life: `POST /api/versions/<id>/share` takes `days`
+(default 30, `0` for a link that does not expire, 365 maximum) and the listing shows the date it
+stops. Two ways to end one, because they mean different things:
+
+- `POST /api/shares/<token>/close` stops the link and **keeps** the decisions recorded against it —
+  a client signed that version, and the record is the point.
+- `DELETE /api/shares/<token>` revokes it: the link and its signatures go.
+
+Both are owner-only and both are audited. A closed or expired link answers `410` with a page that
+says which it is, rather than a 404 that pretends it never existed. A sign-off records the name, the
+role, the decision, the address if given, and the IP the request came from.
+
+The account is the user's too:
+
+```console
+GET    /api/account/export   # one JSON file: profile, projects, every version, comments, shares,
+                             #   signatures, events, daily counters — no password, no hashes
+DELETE /api/account          # {"password": "..."} — the password, not the session, is the proof
+GET    /api/account/usage    # per-day counters the account can read about itself
+```
+
+Deleting is a delete, not a flag: sign-offs and share tokens first (they carry no foreign key to a
+user), then the user, which cascades to sessions, projects, versions, jobs, comments and members.
+
+**Storage is versioned.** `SCHEMA_VERSION` and `Store._migrate` bring an older SQLite file up in
+place, with an idempotent `PRAGMA table_info` check per column, so a file written before share
+expiry existed opens with its rows intact and its `PRAGMA user_version` current. `planner/tests/test_storage.py`
+builds a v1 file and proves it.
+
+**The dev switch cannot ship.** `PLANNER_ALLOW_DEV_BILLING=1` grants Pro without money. If
+`PLANNER_ENV` is `production` or `staging`, `serve` refuses to start rather than give the product
+away. On a laptop, leave `PLANNER_ENV` unset.
+
 ## What it will not do
 
 - **No market facts.** No market size, competitor list, price, growth rate or user count is invented.
@@ -417,7 +452,7 @@ promise a job: 34 weeks at 10 hours a week is an estimate of workload, not an ou
 ## Tests
 
 ```console
-$ python3 -m unittest discover -s planner/tests -t .   # 218 tests, engine to product
+$ python3 -m unittest discover -s planner/tests -t .   # 231 tests, engine to product
 $ python3 -m unittest router.tests.test_router         # includes plan_app, compose_plan, review_plan
 $ (cd app && npm test)                                 # the pages, in a DOM
 ```

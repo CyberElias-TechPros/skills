@@ -17,6 +17,22 @@ from typing import Any, Dict, Optional, Tuple
 
 STRIPE_API = "https://api.stripe.com/v1"
 
+DEPLOY_ENVIRONMENTS = ("prod", "production", "staging")
+
+
+def guard_environment() -> None:
+    """Refuse to start a deployable server with the test upgrade switch on.
+
+    `PLANNER_ALLOW_DEV_BILLING=1` grants Pro without money. That is useful on a laptop and a
+    privilege escalation anywhere else, so the process refuses to boot when it says it is deployed.
+    """
+    dev = (os.environ.get("PLANNER_ALLOW_DEV_BILLING") or "").strip() in ("1", "true", "yes")
+    where = (os.environ.get("PLANNER_ENV") or "").strip().lower()
+    if dev and where in DEPLOY_ENVIRONMENTS:
+        raise SystemExit(
+            f"PLANNER_ALLOW_DEV_BILLING is set and PLANNER_ENV says {where!r}: that combination would "
+            "give away Pro on a deployed server. Unset the switch, or run with PLANNER_ENV=dev.")
+
 
 def config() -> Dict[str, Any]:
     key = (os.environ.get("STRIPE_SECRET_KEY") or "").strip()

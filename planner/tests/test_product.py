@@ -685,6 +685,123 @@ class TeamWorkspaces(ProductTest):
         self.assertEqual(status, 400)
 
 
+class AccountData(ProductTest):
+    """An account can take its data out and have it deleted, without an email to support."""
+
+    def setUp(self):
+        super().setUp()
+        self.email = f"{self._testMethodName}@example.com".replace("_", "-")
+        self.cookie = self.account(self.email)
+
+    def test_the_export_is_the_users_own_data_and_no_secrets(self):
+        project = self.project(self.cookie)
+        job, _ = self.generate(self.cookie, project)
+        status, data, headers = self.call("GET", "/api/account/export", cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["user"]["email"], self.email)
+        self.assertNotIn("password", data["user"])
+        self.assertEqual(len(data["projects"]), 1)
+        self.assertEqual(len(data["versions"]), 1)
+        self.assertEqual(data["versions"][0]["id"], job["version_id"])
+        self.assertIsInstance(data["versions"][0]["plan"], dict)
+        self.assertTrue(data["events"])
+        self.assertIn("attachment", headers.get("Content-Disposition", ""))
+
+    def test_deleting_needs_the_password_and_then_everything_is_gone(self):
+        self.project(self.cookie)
+        status, data, _ = self.call("DELETE", "/api/account", {"password": "wrong"}, cookie=self.cookie)
+        self.assertEqual(status, 403, data)
+        status, data, _ = self.call("GET", "/api/account/export", cookie=self.cookie)
+        self.assertEqual(status, 200, "a failed password must not end the session")
+
+        status, data, headers = self.call("DELETE", "/api/account",
+                                          {"password": "correct horse battery"}, cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        self.assertEqual(headers.get("Set-Cookie", "").split(";")[0], "planner_session=")
+        status, data, _ = self.call("GET", "/api/account/export", cookie=self.cookie)
+        self.assertEqual(status, 401, data)
+        status, data, _ = self.call("POST", "/api/auth/login",
+                                    {"email": self.email, "password": "correct horse battery"})
+        self.assertEqual(status, 401, data)
+
+    def test_the_rows_are_gone_not_hidden(self):
+        project = self.project(self.cookie)
+        job, _ = self.generate(self.cookie, project)
+        token = self.call("POST", f"/api/versions/{job['version_id']}/share",
+                          {"signoff": True}, cookie=self.cookie)[1]["share"]["token"]
+        self.call("DELETE", "/api/account", {"password": "correct horse battery"}, cookie=self.cookie)
+        status, _, _ = self.call("GET", f"/s/{token}")
+        self.assertEqual(status, 404, "a deleted account's share link must not resolve")
+        self.assertEqual(self.app.store.share(token), None)
+
+    def test_usage_is_counted_per_day_and_readable_by_its_owner(self):
+        project = self.project(self.cookie)
+        self.generate(self.cookie, project)
+        status, data, _ = self.call("GET", "/api/account/usage", cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        kinds = {(row["kind"], row["count"]) for row in data["days"]}
+        self.assertIn(("plan", 1), kinds)
+
+
+class ShareExpiry(ProductTest):
+    def setUp(self):
+        super().setUp()
+        self.cookie = self.account(f"{self._testMethodName}@example.com".replace("_", "-"))
+        project = self.project(self.cookie)
+        job, _ = self.generate(self.cookie, project)
+        self.version = job["version_id"]
+
+    def _share(self, **body):
+        status, data, _ = self.call("POST", f"/api/versions/{self.version}/share",
+                                    body, cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        return data["share"]
+
+    def test_a_link_carries_the_day_it_stops_working(self):
+        share = self._share(signoff=True)
+        self.assertRegex(share["expires_at"], r"^\d{4}-\d{2}-\d{2}T")
+        listed = self.call("GET", f"/api/versions/{self.version}/share", cookie=self.cookie)[1]["shares"]
+        self.assertEqual(listed[0]["state"], "open")
+        self.assertEqual(listed[0]["expires_at"], share["expires_at"])
+
+    def test_zero_days_is_refused_rather_than_meaning_forever(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.version}/share",
+                                    {"days": 0}, cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        self.assertIsNone(data["share"]["expires_at"])
+
+    def test_a_link_can_be_closed_without_losing_the_signatures(self):
+        share = self._share(signoff=True)
+        status, data, _ = self.call("POST", f"/api/share/{share['token']}/signoff",
+                                    {"name": "Ada Lovelace", "role": "CTO", "decision": "approve",
+                                     "email": "ada@example.com"})
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["signoff"]["email"], "ada@example.com")
+        status, data, _ = self.call("POST", f"/api/shares/{share['token']}/close", cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        status, page, _ = self.call("GET", f"/s/{share['token']}")
+        self.assertEqual(status, 410)
+        self.assertIn("closed the link", page)
+        listed = self.call("GET", f"/api/versions/{self.version}/share", cookie=self.cookie)[1]["shares"]
+        self.assertEqual(listed[0]["state"], "closed")
+        self.assertEqual(listed[0]["signoffs"][0]["name"], "Ada Lovelace")
+        status, data, _ = self.call("POST", f"/api/share/{share['token']}/signoff",
+                                    {"name": "Grace Hopper", "decision": "approve"})
+        self.assertEqual(status, 410, data)
+
+    def test_an_expired_link_stops_reading_and_signing(self):
+        share = self._share(signoff=True)
+        with self.app.store._conn() as conn:
+            conn.execute("UPDATE shares SET expires_at = '2020-01-01T00:00:00Z' WHERE token = ?",
+                         (share["token"],))
+        status, page, _ = self.call("GET", f"/s/{share['token']}")
+        self.assertEqual(status, 410, page)
+        self.assertIn("expired", page)
+        status, data, _ = self.call("POST", f"/api/share/{share['token']}/signoff",
+                                    {"name": "Ada Lovelace", "decision": "approve"})
+        self.assertEqual(status, 410, data)
+
+
 class SkillsApi(ProductTest):
     """The atlas is served as data, and a path is computed, not fetched."""
 

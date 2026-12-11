@@ -216,6 +216,35 @@ class App:
             self.store.event(user["id"], "member.invited", f"{project['id'][:8]} {email}")
             return 200, {"member": member}
 
+        if path == "/api/account/export":
+            self.require(user)
+            if method != "GET":
+                raise HttpError(405, "method not allowed")
+            bundle = self.store.export_user(user["id"])
+            bundle["exported_at"] = BUILD
+            ctx["headers"] = {"Content-Disposition": 'attachment; filename="planner-account.json"'}
+            return 200, bundle
+
+        if path == "/api/account/usage":
+            self.require(user)
+            if method != "GET":
+                raise HttpError(405, "method not allowed")
+            return 200, {"days": self.store.usage_days(user["id"]), "scope": "last 30 entries"}
+
+        if path == "/api/account":
+            self.require(user)
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            # A borrowed session must not be enough to destroy an account: the password is the proof.
+            password = str(body.get("password") or "")
+            stored = self.store.user(user["id"]) or {}
+            if not auth.verify_password(password, stored.get("password") or ""):
+                raise HttpError(403, "the password is wrong, so nothing was deleted")
+            self.store.event(user["id"], "account.deleted", "self-serve")
+            self.store.delete_user(user["id"])
+            ctx["set_cookie"] = auth.clear_cookie()
+            return 200, {"ok": True, "deleted": True}
+
         if method == "GET" and path == "/api/activity":
             self.require(user)
             limit = max(1, min(200, int(query.get("limit") or 50)))
@@ -250,6 +279,16 @@ class App:
             if method != "POST":
                 raise HttpError(405, "method not allowed")
             return 200, self.sign_off(match.group(1), body, ctx)
+        match = re.fullmatch(r"/api/shares/([A-Za-z0-9_-]{16,64})/close", path)
+        if match:
+            self.require(user)
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            if not self.store.close_share(match.group(1), user["id"]):
+                raise HttpError(404, "no such open link")
+            self.store.event(user["id"], "share.closed", match.group(1)[:8])
+            return 200, {"ok": True, "closed": True}
+
         match = re.fullmatch(r"/api/shares/([A-Za-z0-9_-]{16,64})", path)
         if match:
             self.require(user)
@@ -441,6 +480,7 @@ class App:
                 if user:
                     auth.spend_credit(self.store, user)
             self.store.touch_project(project["id"])
+            self.store.bump_usage(user_id, "plan")
             self.store.update_job(job_id, status="done", stage="finished", version_id=version["id"],
                                   detail=f"version {version['number']}")
         except Exception as error:  # noqa: BLE001 - a failed job must never kill the process
@@ -532,19 +572,28 @@ class App:
                     {"token": item["token"], "url": f"/s/{item['token']}", "label": item["label"],
                      "signoff": bool(item["signoff"]), "revoked": bool(item["revoked"]),
                      "opens": item["opens"], "created_at": item["created_at"],
-                     "last_opened_at": item["last_opened_at"], "signoffs": item["signoffs"]}
+                     "last_opened_at": item["last_opened_at"], "signoffs": item["signoffs"],
+                     "expires_at": item["expires_at"], "closed_at": item["closed_at"],
+                     "state": item["state"]}
                     for item in self.store.shares_for(version["id"], user["id"])]}
             if method != "POST":
                 raise HttpError(405, "method not allowed")
             if not self.limiter.allow(f"share:{user['id']}", 30, 3600):
                 raise HttpError(429, "too many links; wait a little")
+            try:
+                days = int(body.get("days", 30))
+            except (TypeError, ValueError):
+                raise HttpError(400, "days must be a whole number") from None
+            if not 0 <= days <= 365:
+                raise HttpError(400, "a link can last between 0 (today) and 365 days")
             record = self.store.create_share(version["id"], user["id"],
                                              label=str(body.get("label") or "")[:80],
-                                             signoff=bool(body.get("signoff")))
+                                             signoff=bool(body.get("signoff")), days=days)
             self.store.event(user["id"], "share.created", f"{version['id']}:{record['token'][:8]}")
             return 200, {"share": {"token": record["token"], "url": f"/s/{record['token']}",
                                    "label": record["label"], "signoff": bool(record["signoff"]),
-                                   "created_at": record["created_at"], "signoffs": []}}
+                                   "created_at": record["created_at"], "signoffs": [],
+                                   "expires_at": record["expires_at"], "state": "open"}}
         if action == "clarify":
             if method != "POST":
                 raise HttpError(405, "method not allowed")
@@ -564,6 +613,7 @@ class App:
                 raise HttpError(400, "ask a question about this plan")
             from planner.ask import ask as ask_plan
             composed = json.loads(version["composed"] or "{}")
+            self.store.bump_usage(user["id"], "ask")
             return 200, ask_plan(plan, composed, question[:300], areas=self.planner.areas)
         if action == "skills" and method == "GET":
             from planner.skills import for_plan
@@ -620,11 +670,15 @@ class App:
     def share_page_html(self, token: str, *, signed: bool = False, error: str = "") -> Tuple[int, str]:
         """The page a client opens. Server-rendered, no account, no script, nothing editable."""
         record = self.store.share(token)
-        if not record or record["revoked"]:
-            return 404, ("<!doctype html><meta charset='utf-8'><title>Link closed</title>"
-                         "<main style='font:16px/1.6 system-ui;max-width:38rem;margin:15vh auto;padding:0 22px'>"
-                         "<h1>This link is closed</h1><p>It was revoked, or it never existed. Ask whoever "
-                         "sent it for a current one.</p></main>")
+        state = self.store.share_state(record or {})
+        if not record or state != "open":
+            reason = {"expired": "This link expired. Ask whoever sent it for a fresh one.",
+                      "closed": "Whoever shared this plan closed the link.",
+                      "revoked": "This link was revoked."}.get(state, "It never existed.")
+            return 410 if state in ("expired", "closed") else 404, (
+                "<!doctype html><meta charset='utf-8'><title>Link closed</title>"
+                "<main style='font:16px/1.6 system-ui;max-width:38rem;margin:15vh auto;padding:0 22px'>"
+                f"<h1>This link is closed</h1><p>{reason}</p></main>")
         plan = json.loads(record["plan"])
         composed = json.loads(record["composed"] or "{}")
         meta = json.loads(record["meta"] or "{}")
@@ -646,8 +700,11 @@ class App:
         if not self.limiter.allow(f"sign:{ctx.get('ip', '')}", 20, 3600):
             raise HttpError(429, "too many attempts; wait a little")
         record = self.store.share(token)
-        if not record or record["revoked"]:
+        state = self.store.share_state(record or {})
+        if not record or state == "revoked":
             raise HttpError(404, "no such link")
+        if state != "open":
+            raise HttpError(410, f"this link is {state}; ask for a current one")
         if not record["signoff"]:
             raise HttpError(403, "this link does not accept sign-off")
         name = str(body.get("name") or "").strip()
@@ -658,10 +715,11 @@ class App:
             raise HttpError(400, "decision must be approve or changes")
         saved = self.store.add_signoff(token, record["version_id"], name,
                                       str(body.get("role") or "").strip(), decision,
-                                      str(body.get("note") or "").strip(), ctx.get("ip", ""))
+                                      str(body.get("note") or "").strip(), ctx.get("ip", ""),
+                                      str(body.get("email") or "").strip())
         self.store.event(record["user_id"], "signoff.recorded",
                          f"v{record['number']} {decision} by {name[:40]}")
-        return {"signoff": {key: saved[key] for key in ("name", "role", "decision", "note", "created_at")},
+        return {"signoff": {key: saved[key] for key in ("name", "role", "decision", "note", "created_at", "email")},
                 "version": record["number"]}
 
     def variants(self, version: dict, plan: dict, user: dict, body: dict) -> dict:
@@ -761,6 +819,7 @@ class App:
         refreshed = self.store.user(user["id"])
         if refreshed:
             auth.spend_credit(self.store, refreshed)
+        self.store.bump_usage(user["id"], "rewrite")
         self.store.event(user["id"], "rewrite", f"{version_id} {key}")
         return 200, {"version": self.version_summary(new_version), "section": key,
                      "warnings": meta["warnings"], "model": self.model.name}
@@ -932,13 +991,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if method in ("POST", "DELETE", "PUT") and not self._same_origin(ctx):
                 raise HttpError(403, "cross-origin request refused")
-            body, raw = self._body() if method in ("POST", "PUT") else ({}, b"")
+            body, raw = self._body() if method in ("POST", "PUT", "DELETE") else ({}, b"")
             ctx["raw_body"] = raw
             status, payload = self.app.route(method, path, query, body, ctx)
             if ctx.get("set_cookie"):
                 extra["Set-Cookie"] = ctx["set_cookie"]
             if ctx.get("clear_cookie"):
                 extra["Set-Cookie"] = auth.clear_cookie()
+            extra.update(ctx.get("headers") or {})
             self._json(status, payload, extra)
         except HttpError as error:
             self._json(error.status, {"error": error.message})
@@ -985,6 +1045,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def serve(port: int = 8090, host: str = "0.0.0.0", db_path: Optional[str] = None,
           model: Optional[Model] = None) -> None:  # noqa: S104 - the preview proxy needs 0.0.0.0
+    billing.guard_environment()
     store = Store(db_path) if db_path else Store()
     Handler.app = App(store, model)
     httpd = ThreadingHTTPServer((host, port), Handler)

@@ -79,6 +79,7 @@
     if (parts[0] === "signup") { state.authMode = "register"; return viewAuth(); }
     if (parts[0] === "pricing") return viewPricing();
     if (parts[0] === "skills") return viewSkills();
+    if (parts[0] === "account") return viewAccount();
     if (parts[0] === "p" && parts[1]) {
       if (!state.user) return (location.hash = "#/signin");
       return openProject(parts[1], parts[3] || null, parts[5] || "overview");
@@ -100,12 +101,58 @@
         <span class="build">${buildTag()}</span>
         ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
                   <span class="who">${esc(user.email)}</span>
+                  <a class="ghost small" href="#/account" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:6px">Account</a>
                   <button class="ghost small" data-action="pricing">Plan</button>
                   <button class="ghost small" data-action="logout">Sign out</button>`
                 : `<a class="ghost small" href="#/pricing" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Pricing</a>
                    <a class="ghost small" href="#/signin" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Sign in</a>`}
       </div>
       ${inner}`;
+  }
+
+  // ── account ────────────────────────────────────────────────
+  async function viewAccount() {
+    if (!state.user) { location.hash = "#/signin"; return; }
+    root.innerHTML = chrome(`
+      <div class="landing">
+        <div class="hero">
+          <div class="eyebrow">Your account</div>
+          <h1>${esc(state.user.email)}</h1>
+          <p class="lede">Your plans are yours: take the whole file with you, or delete the account and
+            everything in it. No email to support, no retention you did not ask for.</p>
+        </div>
+        <div class="section">
+          <h2>What happens to your data</h2>
+          <p>Deleting removes the account, its projects, every plan version, comments, invitations,
+            share links and the decisions recorded against them. It is immediate and cannot be undone.</p>
+          <div class="actions-row">
+            <button class="ghost" data-action="export-account">Download my data (JSON)</button>
+          </div>
+          <div id="account-usage" class="meta-line"></div>
+        </div>
+        <div class="section">
+          <h2>Delete this account</h2>
+          <div class="q"><label for="account-password">Your password</label>
+            <input id="account-password" type="password" autocomplete="current-password"></div>
+          <div class="q"><label for="account-confirm">Type delete to confirm</label>
+            <input id="account-confirm" type="text" placeholder="delete"></div>
+          <div class="actions-row">
+            <button class="bad" data-action="delete-account">Delete everything</button>
+            <span class="hint">The password is the proof it is you, not the session.</span>
+          </div>
+        </div>
+      </div>`);
+    try {
+      const usage = await api("/api/account/usage");
+      const box = document.getElementById("account-usage");
+      if (box) {
+        const totals = {};
+        (usage.days || []).forEach((row) => { totals[row.kind] = (totals[row.kind] || 0) + row.count; });
+        box.textContent = Object.keys(totals).length
+          ? `Counted on this account: ${Object.entries(totals).map(([kind, count]) => `${count} ${kind}`).join(", ")}.`
+          : "Nothing counted yet.";
+      }
+    } catch { /* usage is a nicety, not a reason to break the page */ }
   }
 
   // ── skills ─────────────────────────────────────────────────
@@ -1074,16 +1121,26 @@
       const data = await api(`/api/versions/${state.version.id}/share`);
       const shares = (data.shares || []).filter((item) => !item.revoked);
       if (!shares.length) { box.innerHTML = ""; return; }
+      const stateLabel = { open: "open", closed: "closed", expired: "expired", revoked: "revoked" };
       box.innerHTML = `<table class="stack-table"><thead><tr><th>Link</th><th>Opened</th>
         <th>Decisions</th><th></th></tr></thead><tbody>${shares.map((item) => `<tr>
-          <td><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.label || "review link")}</a>
-            <div class="meta-line">${esc(item.created_at.slice(0, 10))}${item.signoff ? " · sign-off on" : " · read only"}</div></td>
+          <td>${item.state === "open"
+              ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.label || "review link")}</a>`
+              : `<span>${esc(item.label || "review link")}</span>`}
+            <div class="meta-line">${esc(item.created_at.slice(0, 10))} · ${esc(stateLabel[item.state] || item.state)}
+              · ${item.expires_at ? `stops ${esc(item.expires_at.slice(0, 10))}` : "no expiry"}
+              ${item.signoff ? " · sign-off on" : " · read only"}</div></td>
           <td class="meta-line">${item.opens} time${item.opens === 1 ? "" : "s"}</td>
           <td class="meta-line">${item.signoffs.length
-            ? item.signoffs.map((who) => `${esc(who.name)} ${who.decision === "approve" ? "approved" : "wants changes"}`).join("<br>")
+            ? item.signoffs.map((who) => `${esc(who.name)} ${who.decision === "approve" ? "approved" : "wants changes"}${who.email ? ` <span class="meta-line">${esc(who.email)}</span>` : ""}`).join("<br>")
             : "none yet"}</td>
-          <td><button class="ghost small" data-action="revoke-share" data-token="${esc(item.token)}">Close</button></td>
-          </tr>`).join("")}</tbody></table>`;
+          <td>${item.state === "open"
+              ? `<button class="ghost small" data-action="close-share" data-token="${esc(item.token)}">Close</button>
+                 <button class="ghost small" data-action="revoke-share" data-token="${esc(item.token)}">Revoke</button>`
+              : ""}</td>
+          </tr>`).join("")}</tbody></table>
+        <p class="meta-line">Closing stops the link and keeps what was signed against it. Revoking deletes
+          the link and its decisions.</p>`;
     } catch (error) { box.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`; }
   }
 
@@ -1303,6 +1360,43 @@
         catch { window.prompt("Copy this link:", url); }
       } catch (error) { toast(error.message, true); }
       finally { node.disabled = false; }
+    },
+    "export-account": async () => {
+      try {
+        const response = await fetch("/api/account/export", { credentials: "same-origin" });
+        if (!response.ok) throw new Error((await response.json()).error || "the export failed");
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "planner-account.json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        toast("Downloaded. That file is the whole account.");
+      } catch (error) { toast(error.message, true); }
+    },
+    "delete-account": async (node) => {
+      const password = document.getElementById("account-password")?.value || "";
+      const confirm = (document.getElementById("account-confirm")?.value || "").trim().toLowerCase();
+      if (confirm !== "delete") return toast("Type delete in the confirmation box.", true);
+      if (!password) return toast("Your password is required.", true);
+      node.disabled = true;
+      try {
+        await api("/api/account", { method: "DELETE", body: { password } });
+        state.user = null;
+        toast("Account deleted.");
+        location.hash = "#/";
+        route();
+      } catch (error) { toast(error.message, true); node.disabled = false; }
+    },
+    "close-share": async (node) => {
+      try {
+        await api(`/api/shares/${node.dataset.token}/close`, { method: "POST" });
+        await loadShares();
+        toast("Link closed; the signatures stay on the record.");
+      } catch (error) { toast(error.message, true); }
     },
     "revoke-share": async (node) => {
       try {

@@ -92,7 +92,9 @@ unlimited framework drafts. Accounts, saved versions, diffs, a review register a
 the same process. A key is optional: point it at a local keyless gateway (FreeLLMAPI, LiteLLM,
 Ollama) with `PLANNER_AI_BASE_URL` and a list of models, and `python3 -m planner ai --probe` tells you
 which of them answer. **Payments are web-only**: Stripe Checkout on the web, never inside the
-installed app and never through a store. Without a model key it still plans; it says the sections are
+installed app and never through a store. Shared review links expire on their own and can be closed
+without losing what was signed; an account can download everything it put in and delete itself,
+password in hand. Without a model key it still plans; it says the sections are
 a framework draft instead of pretending.
 
 → How it reasons, what the model may write, and what it refuses to invent:
@@ -147,9 +149,9 @@ python3 tools/build_ai_skills.py --check                 # offline: the CSV matc
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s planner/tests -t . # 218 tests: engine, review, exports, gates, API, share, teams, atlas
+python3 -m unittest discover -s planner/tests -t . # 231 tests: engine, review, exports, gates, API, share, teams, atlas, storage
 python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
-cd app && npm test                                 # 27 ranking-parity + 89 jsdom UI checks
+cd app && npm test                                 # 27 ranking-parity + 100 jsdom UI checks
 ```
 
 CI runs every suite, checks the generated artefacts are current, fails on a high-severity

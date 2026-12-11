@@ -166,10 +166,17 @@ const routes = [
     : json({ shares: calls.some((call) => call.method === "POST" && /\/share$/.test(call.path))
         ? [{ token: "tok_abcdefghijkl123456", url: "/s/tok_abcdefghijkl123456", label: "client review",
              signoff: true, revoked: false, opens: 2, created_at: "2026-12-10T10:00:00+00:00", last_opened_at: null,
+             expires_at: "2027-01-09T10:00:00Z", closed_at: null, state: "open",
              signoffs: [{ name: "Ada Okafor", role: "CFO", decision: "approve", note: "budget ok",
-                          created_at: "2026-12-10T12:00:00+00:00" }] }]
+                          email: "ada@example.com", created_at: "2026-12-10T12:00:00+00:00" }] }]
         : [] })],
   [/\/api\/shares\/[^/]+$/, () => json({ ok: true })],
+  [/\/api\/shares\/[^/]+\/close$/, () => json({ ok: true, closed: true })],
+  [/\/api\/account\/usage$/, () => json({ days: [{ day: "2026-12-10", kind: "plan", count: 2 },
+                                                     { day: "2026-12-10", kind: "ask", count: 1 }] })],
+  [/\/api\/account\/export$/, () => new Response(JSON.stringify({ user: { email: "ada@example.com" } }),
+      { status: 200, headers: { "content-type": "application/json" } })],
+  [/\/api\/account$/, () => json({ ok: true, deleted: true })],
   [/\/api\/versions\/[a-z0-9]+\/stack/, () => json({ stack: { roles: [
       { id: "A2", role: "Product Manager", pack: "PD-20", areas: ["S2", "P4"],
         repositories: [{ name: "plane", url: "https://github.com/makeplane/plane", licence: "AGPL-3.0",
@@ -301,6 +308,14 @@ check("a link can be closed", Boolean(revoke));
 revoke.click();
 await tick(120);
 check("closing a link deletes it", calls.some((call) => call.method === "DELETE" && /\/api\/shares\//.test(call.path)));
+check("a link says the day it stops working", sharesBox.includes("stops 2027-01-09"), sharesBox.slice(0, 200));
+check("a sign-off carries the address behind it", sharesBox.includes("ada@example.com"));
+const closeButton = window.document.querySelector('[data-action="close-share"]');
+check("a link can be closed without erasing what was signed", Boolean(closeButton));
+closeButton.click();
+await tick(120);
+check("closing posts to the close route, not the delete route",
+  calls.some((call) => call.method === "POST" && /\/close$/.test(call.path)));
 
 // The living plan: a digest on the overview, saying what is stale and what needs a person.
 window.document.querySelector('.snav button[data-section="overview"]').click();
@@ -396,6 +411,31 @@ check("a draft section says whose wording it is",
 window.document.querySelector('.snav button[data-section="use_cases"]').click();
 check("a model-written section does not carry the note",
   !window.document.querySelector("#section-body").textContent.includes("The model did not write this section"));
+
+// The account page: take the data out, or delete the account entirely.
+window.location.hash = "#/account";
+window.dispatchEvent(new window.Event("hashchange"));
+await tick(150);
+check("the account page names the email", window.document.body.textContent.includes("runner@example.com"));
+check("it offers the export", Boolean(window.document.querySelector('[data-action="export-account"]')));
+check("it says what deleting removes", window.document.body.textContent.includes("share links and the decisions"));
+check("it shows what this account has used", window.document.body.textContent.includes("2 plan"), 
+  window.document.querySelector("#account-usage")?.textContent);
+const deleteButton = window.document.querySelector('[data-action="delete-account"]');
+deleteButton.click();
+await tick(80);
+check("deleting refuses without the typed word", !calls.some((call) => call.method === "DELETE" && /\/api\/account$/.test(call.path)));
+window.document.querySelector("#account-confirm").value = "delete";
+window.document.querySelector("#account-password").value = "correct horse battery";
+deleteButton.click();
+await tick(150);
+check("deleting sends the password with the request",
+  calls.some((call) => call.method === "DELETE" && /\/api\/account$/.test(call.path)));
+check("a deleted account is signed out", window.document.body.textContent.includes("Sign in"), 
+  window.document.body.textContent.slice(0, 80));
+window.location.hash = "#/";
+window.dispatchEvent(new window.Event("hashchange"));
+await tick(100);
 
 // The pricing page must be explicit that payments are a web thing.
 window.location.hash = "#/pricing";
