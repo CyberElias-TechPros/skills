@@ -20,6 +20,11 @@ The engine was a thing you ran. This is a thing you sign into.
   prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
   workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
   the job summary, so a signed-off gate is a fact in the pipeline.
+- **Teams: invite by email, comment on the plan, read the audit trail** — `POST
+  /api/projects/<id>/members` invites an address; whoever registers with it sees the project with
+  their role, reads every version and comments on it (optionally against an area id). Teammates cannot
+  generate, clarify, rewrite, invite or delete: those stay with the owner, and each attempt is a 403 in
+  a test. `GET /api/activity` lists what happened, and a teammate's comment reaches the owner's trail.
 - **A compliance starter pack that counts its own gaps** — DPIA, data map, WCAG 2.2 AA and ASVS
   documents generated from the plan's in-scope areas and the version's data entities, each with the
   role who must sign it, each TODO counted and named. Labelled, on every page, as a starting document

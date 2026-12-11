@@ -152,6 +152,55 @@ class App:
         if method == "POST" and path == "/api/projects":
             self.require(user)
             return 200, self.create_project(user, body)
+        match = re.fullmatch(r"/api/projects/([a-f0-9]{20})/members/([a-f0-9]{20})", path)
+        if match:
+            self.require(user)
+            project = self.store.project(match.group(1), user["id"])
+            if not project:
+                raise HttpError(404, "no such project")
+            if project.get("access") != "owner":
+                raise HttpError(403, "only the owner can remove people")
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            if not self.store.remove_member(match.group(2), project["id"]):
+                raise HttpError(404, "no such member")
+            return 200, {"ok": True}
+
+        match = re.fullmatch(r"/api/projects/([a-f0-9]{20})/members", path)
+        if match:
+            self.require(user)
+            project = self.store.project(match.group(1), user["id"])
+            if not project:
+                raise HttpError(404, "no such project")
+            if method == "GET":
+                return 200, {"members": self.store.members(project["id"]),
+                             "access": project.get("access", "owner")}
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            if project.get("access") != "owner":
+                raise HttpError(403, "only the owner can invite")
+            email = str(body.get("email") or "").strip().lower()
+            if "@" not in email or len(email) < 5:
+                raise HttpError(400, "an email address is required")
+            role = "viewer" if str(body.get("role") or "viewer") != "commenter" else "commenter"
+            member = self.store.add_member(project["id"], email, role, user["id"])
+            self.store.event(user["id"], "member.invited", f"{project['id'][:8]} {email}")
+            return 200, {"member": member}
+
+        if method == "GET" and path == "/api/activity":
+            self.require(user)
+            limit = max(1, min(200, int(query.get("limit") or 50)))
+            return 200, {"events": self.store.events_for(user["id"], limit)}
+
+        match = re.fullmatch(r"/api/comments/([a-f0-9]{20})", path)
+        if match:
+            self.require(user)
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            if not self.store.delete_comment(match.group(1), user["id"]):
+                raise HttpError(404, "no such comment, or not yours")
+            return 200, {"ok": True}
+
         match = re.fullmatch(r"/api/projects/([a-f0-9]{20})/diff", path)
         if match:
             self.require(user)
@@ -290,9 +339,13 @@ class App:
             return 200, {"project": project, "versions": versions,
                          "latest": self.version_summary(latest) if latest else None}
         if method == "DELETE":
+            if project.get("access") != "owner":
+                raise HttpError(403, "only the owner can delete this project")
             self.store.delete_project(project_id, user["id"])
             return 200, {"ok": True}
         if method == "POST":
+            if project.get("access") != "owner":
+                raise HttpError(403, "only the owner can generate versions of this plan")
             action = query.get("action", "generate")
             if action == "generate":
                 return 200, self.start_generation(project, user, body)
@@ -401,16 +454,20 @@ class App:
         plan = json.loads(version["plan"])
         composed = json.loads(version["composed"])
         meta = json.loads(version["meta"] or "{}")
+        project = self.store.project(version["project_id"], user["id"]) or {}
         return 200, {"version": {**self.version_summary(version)},
                      "plan": plan, "composed": composed, "meta": meta,
-                     "questions": self.planner.questions,
-                     "areas": self.planner.areas}
+                     "questions": self.planner.questions, "areas": self.planner.areas,
+                     "access": project.get("access", "owner"),
+                     "project": {key: project.get(key) for key in ("id", "title", "user_id", "access")}}
 
     def version_subroute(self, method: str, version_id: str, action: str, user: dict,
                          query: dict, body: dict):
         version = self.store.version(version_id, user["id"])
         if not version:
             raise HttpError(404, "no such plan")
+        access = (self.store.project(version["project_id"], user["id"]) or {}).get("access", "owner")
+        ctx_access = {"access": access, "owner": access == "owner"}
         plan = json.loads(version["plan"])
         if action == "markdown" and method == "GET":
             composed = json.loads(version["composed"])
@@ -433,6 +490,8 @@ class App:
                                             limit=max(1, min(6, int(query.get("limit") or 3))),
                                             permissive_only=query.get("permissive") in ("1", "true"))
             return 200, {"stack": report, "markdown": stack_export.render_markdown(report)}
+        if action in ("clarify", "variants", "share") and method in ("POST", "DELETE") and not ctx_access["owner"]:
+            raise HttpError(403, "only the owner can change this plan; you can read and comment")
         if action == "variants":
             if method != "POST":
                 raise HttpError(405, "method not allowed")
@@ -468,6 +527,8 @@ class App:
             # digest and the next reader see the same evidence rather than a blank template.
             self.store.merge_version_meta(version["id"], {"register": register})
             return 200, {"review": result, "markdown": render_review(result), "saved": True}
+        if action == "comments":
+            return 200, self.comments(version, user, method, body)
         if action == "compliance" and method == "GET":
             composed = json.loads(version["composed"] or "{}")
             return 200, compliance_pack(plan, composed, today=query.get("today"),
@@ -491,6 +552,29 @@ class App:
         data = build_digest(plan, register, today=query.get("today"), previous=previous,
                             signoffs=signoffs, areas=self.planner.areas)
         return {"digest": data, "markdown": render_digest(data)}
+
+    def comments(self, version: dict, user: dict, method: str, body: dict) -> dict:
+        """Discussion on a version, by the people the project was shared with."""
+        self.require(user)
+        if method == "GET":
+            return {"comments": self.store.comments(version["id"])}
+        if method != "POST":
+            raise HttpError(405, "method not allowed")
+        if not self.limiter.allow(f"comment:{user['id']}", 40, 600):
+            raise HttpError(429, "too many comments; wait a minute")
+        text = str(body.get("body") or "").strip()
+        if len(text) < 2:
+            raise HttpError(400, "say something")
+        comment = self.store.add_comment(version["id"], version["project_id"], user["id"],
+                                         user.get("email", ""), text, str(body.get("area") or "")[:8])
+        self.store.event(user["id"], "comment.added", f"v{version['number']}: {comment['area'] or 'plan'}")
+        project = self.store.project(version["project_id"], user["id"]) or {}
+        owner_id = project.get("user_id")
+        if owner_id and owner_id != user["id"]:
+            # The owner should see a teammate's comment without asking: it is part of the plan's record.
+            self.store.event(owner_id, "comment.added",
+                             f"{user.get('email', 'someone')} on v{version['number']}")
+        return {"comment": comment}
 
     def share_page_html(self, token: str, *, signed: bool = False, error: str = "") -> Tuple[int, str]:
         """The page a client opens. Server-rendered, no account, no script, nothing editable."""
@@ -593,6 +677,8 @@ class App:
         version = self.store.version(version_id, user["id"])
         if not version:
             raise HttpError(404, "no such plan")
+        if (self.store.project(version["project_id"], user["id"]) or {}).get("access") != "owner":
+            raise HttpError(403, "only the owner can rewrite a section; you can read and comment")
         if not self.model.available:
             raise HttpError(409, "no model is configured on this server, so there is nothing to rewrite "
                                  "with — these sections are the framework's own wording")

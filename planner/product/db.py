@@ -102,7 +102,28 @@ CREATE TABLE IF NOT EXISTS signoffs (
     created_at TEXT NOT NULL,
     ip TEXT
 );
+CREATE TABLE IF NOT EXISTS members (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    email TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'viewer',
+    invited_by INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(project_id, email)
+);
+CREATE TABLE IF NOT EXISTS comments (
+    id TEXT PRIMARY KEY,
+    version_id TEXT NOT NULL REFERENCES versions(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    author TEXT NOT NULL,
+    body TEXT NOT NULL,
+    area TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_members_project ON members(project_id);
+CREATE INDEX IF NOT EXISTS idx_comments_version ON comments(version_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_shares_version ON shares(version_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_signoffs_token ON signoffs(token, created_at);
 CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id, updated_at DESC);
@@ -220,16 +241,25 @@ class Store:
         return self.project(project_id, user_id)  # type: ignore[return-value]
 
     def project(self, project_id: str, user_id: int) -> Optional[Dict[str, Any]]:
+        """A project its owner can open, and one someone was invited to by the email they signed up with."""
         with self._conn() as conn:
-            row = conn.execute("SELECT * FROM projects WHERE id = ? AND user_id = ?",
-                               (project_id, user_id)).fetchone()
+            row = conn.execute(
+                "SELECT p.*, CASE WHEN p.user_id = ? THEN 'owner' ELSE m.role END AS access"
+                " FROM projects p LEFT JOIN members m ON m.project_id = p.id"
+                " AND m.email = (SELECT lower(email) FROM users WHERE id = ?)"
+                " WHERE p.id = ? AND (p.user_id = ? OR m.id IS NOT NULL)",
+                (user_id, user_id, project_id, user_id)).fetchone()
         return dict(row) if row else None
 
     def projects(self, user_id: int) -> List[Dict[str, Any]]:
         with self._conn() as conn:
             rows = conn.execute(
-                "SELECT p.*, (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions"
-                " FROM projects p WHERE p.user_id = ? ORDER BY p.updated_at DESC", (user_id,)).fetchall()
+                "SELECT p.*, CASE WHEN p.user_id = ? THEN 'owner' ELSE m.role END AS access,"
+                " (SELECT COUNT(*) FROM versions v WHERE v.project_id = p.id) AS versions"
+                " FROM projects p LEFT JOIN members m ON m.project_id = p.id"
+                " AND m.email = (SELECT lower(email) FROM users WHERE id = ?)"
+                " WHERE p.user_id = ? OR m.id IS NOT NULL ORDER BY p.updated_at DESC",
+                (user_id, user_id, user_id)).fetchall()
         return [dict(row) for row in rows]
 
     def touch_project(self, project_id: str, answers: Optional[dict] = None, title: str = "") -> None:
@@ -275,7 +305,10 @@ class Store:
             else:
                 row = conn.execute(
                     "SELECT v.* FROM versions v JOIN projects p ON p.id = v.project_id"
-                    " WHERE v.id = ? AND p.user_id = ?", (version_id, user_id)).fetchone()
+                    " LEFT JOIN members m ON m.project_id = p.id"
+                    " AND m.email = (SELECT lower(email) FROM users WHERE id = ?)"
+                    " WHERE v.id = ? AND (p.user_id = ? OR m.id IS NOT NULL)",
+                    (user_id, version_id, user_id)).fetchone()
         return dict(row) if row else None
 
     def versions(self, project_id: str) -> List[Dict[str, Any]]:
@@ -309,6 +342,54 @@ class Store:
             return
         with self._conn() as conn:
             conn.execute(f"UPDATE jobs SET {sets}, updated_at = ? WHERE id = ?", (*values, now(), job_id))
+
+    # ---------------------------------------------------------------- members
+    def add_member(self, project_id: str, email: str, role: str, invited_by: int) -> Dict[str, Any]:
+        member_id = new_id()
+        with self._conn() as conn:
+            conn.execute("INSERT OR REPLACE INTO members (id, project_id, email, role, invited_by, created_at)"
+                         " VALUES (?, ?, ?, ?, ?, ?)",
+                         (member_id, project_id, email.strip().lower()[:200], role, invited_by, now()))
+            row = conn.execute("SELECT * FROM members WHERE project_id = ? AND email = ?",
+                               (project_id, email.strip().lower()[:200])).fetchone()
+        return dict(row)
+
+    def members(self, project_id: str) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute("SELECT * FROM members WHERE project_id = ? ORDER BY created_at",
+                                (project_id,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def remove_member(self, member_id: str, project_id: str) -> bool:
+        with self._conn() as conn:
+            cursor = conn.execute("DELETE FROM members WHERE id = ? AND project_id = ?",
+                                  (member_id, project_id))
+        return cursor.rowcount > 0
+
+    # --------------------------------------------------------------- comments
+    def add_comment(self, version_id: str, project_id: str, user_id: int, author: str,
+                    body: str, area: str = "") -> Dict[str, Any]:
+        comment_id = new_id()
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO comments (id, version_id, project_id, user_id, author, body, area, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (comment_id, version_id, project_id, user_id, author[:120], body[:4000], area[:8], now()))
+            row = conn.execute("SELECT * FROM comments WHERE id = ?", (comment_id,)).fetchone()
+        return dict(row)
+
+    def comments(self, version_id: str, limit: int = 200) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT id, user_id, author, body, area, created_at FROM comments"
+                " WHERE version_id = ? ORDER BY created_at LIMIT ?", (version_id, limit)).fetchall()
+        return [dict(row) for row in rows]
+
+    def delete_comment(self, comment_id: str, user_id: int) -> bool:
+        with self._conn() as conn:
+            cursor = conn.execute("DELETE FROM comments WHERE id = ? AND user_id = ?",
+                                  (comment_id, user_id))
+        return cursor.rowcount > 0
 
     # ----------------------------------------------------------------- shares
     def create_share(self, version_id: str, user_id: int, label: str = "", signoff: bool = False) -> Dict:

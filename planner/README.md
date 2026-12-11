@@ -278,6 +278,13 @@ diff — areas entering or leaving scope, what is deferred, which questions clos
 It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
 variants per request; nothing is written and no credit is spent.
 
+**A team** is a project shared by email: the owner invites an address, and whoever registers with it
+sees the project in their list with the role they were given. Teammates read every version, its
+digest, issues and exports, and comment on it — comments carry the area id so a remark lands on P4 and
+not "the plan". They cannot generate, clarify, rewrite or invite: the write keys stay with the owner.
+Every one of those events — generation, invitation, comment, link, signature, review — lands in
+`/api/activity`, which is what makes "who changed this and when" answerable without a meeting.
+
 **A compliance starter pack** (`planner/compliance.py`) is four documents a team has to complete —
 DPIA, data map, WCAG 2.2 AA checklist, ASVS checklist — pre-filled from what the plan obliges: the
 data entities this version recorded, the risks the framework already names for R2/R1/R4/R9/R10, the

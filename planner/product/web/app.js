@@ -400,7 +400,7 @@
     if (state.project) state.versions = (await api(`/api/projects/${state.project.id}`)).versions || state.versions;
     renderVersion();
     ensureClarify(versionId);
-    if (state.section === "overview") setTimeout(loadDigest, 0);
+    if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); }, 0);
   }
 
   function renderVersion() {
@@ -595,6 +595,7 @@
         <dt>Open questions</dt><dd>${plan.unknowns.length} unanswered</dd>
       </dl>
       <div id="digest"></div>
+      <div id="team"></div>
       <h3>Next moves</h3>
       ${plan.actions.slice(0, 5).map((action) => `<p><strong>${esc(action.area)} ${esc(action.title)}</strong> — ${esc(action.action)} <span class="meta-line">${esc(action.gate)}</span></p>`).join("")}
     </div>`;
@@ -803,6 +804,7 @@
         <span class="meta-line">Approval is a record that someone read it, not a legal signature.</span>
       </div>
       <div id="shares"></div>
+      <div id="activity"></div>
       <h3 style="margin-top:26px">Compliance starter pack</h3>
       <p>Four documents a team has to complete — DPIA, data map, WCAG 2.2 AA and ASVS — pre-filled from
         what this plan obliges, with every gap marked TODO and the role that must sign it. Not legal
@@ -838,6 +840,57 @@
       ${summary.signoffs ? `<div class="meta-line">${summary.approvals} approval(s), ${summary.changes_requested} asking for changes.</div>` : ""}
       <div><button class="ghost small" data-action="digest-md">Download the digest</button></div>
     </div>`;
+  }
+
+  async function loadTeam() {
+    if (!state.version || !document.getElementById("team")) return;
+    const owner = (state.data?.access || "owner") === "owner";
+    try {
+      const [comments, members] = await Promise.all([
+        api(`/api/versions/${state.version.id}/comments`),
+        state.project ? api(`/api/projects/${state.project.id}/members`).catch(() => ({ members: [] })) : { members: [] },
+      ]);
+      const live = document.getElementById("team");
+      if (!live) return;
+      const author = (item) => esc(item.author);
+      live.innerHTML = `<h3>Team and discussion</h3>
+        <p class="meta-line">${state.data?.access === "owner" ? "Where the plan is shared with people who have to live with it." : "You were invited to this project. You can read it and comment; the owner does the changing."}</p>
+        ${owner ? `<div class="actions-row" style="margin:8px 0 4px">
+            <input type="email" id="invite-email" placeholder="teammate@company.com" style="max-width:260px">
+            <button class="ghost small" data-action="invite">Invite to comment</button></div>` : ""}
+        ${members.length ? `<p class="meta-line">On this project: ${members.map((m) => `${esc(m.email)} (${esc(m.role)})`).join(" · ")}</p>` : ""}
+        <div id="comment-list">${comments.comments.length
+          ? comments.comments.map((item) => `<div class="comment"><div class="meta-line">${author(item)}${item.area ? ` · ${esc(item.area)}` : ""} · ${esc((item.created_at || "").slice(0, 16).replace("T", " "))}</div>
+              <div>${esc(item.body)}</div></div>`).join("")
+          : `<p class="meta-line">No comments yet. Leave one about an area — the id (e.g. R2) is enough.</p>`}</div>
+        <div class="actions-row" style="margin-top:8px">
+          <input type="text" id="comment-area" placeholder="Area (optional)" style="max-width:120px">
+          <input type="text" id="comment-body" placeholder="What is wrong with this part of the plan?" style="max-width:420px">
+          <button class="ghost small" data-action="comment">Comment</button>
+        </div>`;
+    } catch (error) {
+      const live = document.getElementById("team");
+      if (live) live.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`;
+    }
+  }
+
+  async function loadActivity() {
+    if (!document.getElementById("activity")) return;
+    try {
+      const data = await api("/api/activity?limit=12");
+      const live = document.getElementById("activity");
+      if (!live) return;
+      live.innerHTML = `<h3 style="margin-top:26px">Activity</h3>
+        <p class="meta-line">What happened on this account, newest first: generations, links, signatures,
+          reviews and comments.</p>
+        <table class="stack-table"><tbody>${(data.events || []).map((event) => `<tr>
+          <td class="meta-line" style="white-space:nowrap">${esc((event.created_at || "").slice(0, 16).replace("T", " "))}</td>
+          <td><strong>${esc(event.kind)}</strong></td><td class="meta-line">${esc(event.detail || "")}</td></tr>`).join("")}
+        </tbody></table>`;
+    } catch (error) {
+      const live = document.getElementById("activity");
+      if (live) live.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`;
+    }
   }
 
   async function loadDigest() {
@@ -1105,8 +1158,8 @@
     },
     section: (node) => {
       state.section = node.dataset.section;
-      if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); loadCompliance(); }, 0);
-      if (state.section === "overview") setTimeout(loadDigest, 0);
+      if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); loadCompliance(); loadActivity(); }, 0);
+      if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); }, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
       document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
@@ -1160,6 +1213,26 @@
       if (!doc) return;
       const slug = (state.data?.plan?.idea || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
       download(`${slug}-${doc.filename}`, doc.markdown, "text/markdown");
+    },
+    comment: async () => {
+      const body = document.getElementById("comment-body")?.value?.trim();
+      const area = document.getElementById("comment-area")?.value?.trim() || "";
+      if (!body) return;
+      try {
+        await api(`/api/versions/${state.version.id}/comments`, { method: "POST", body: { body, area } });
+        document.getElementById("comment-body").value = "";
+        await loadTeam();
+      } catch (error) { toast(error.message, true); }
+    },
+    invite: async () => {
+      const email = document.getElementById("invite-email")?.value?.trim();
+      if (!email) return;
+      try {
+        await api(`/api/projects/${state.project.id}/members`,
+          { method: "POST", body: { email, role: "commenter" } });
+        toast(`Invited ${email}. They need an account with that address.`);
+        await loadTeam();
+      } catch (error) { toast(error.message, true); }
     },
     "digest-md": async () => {
       try {

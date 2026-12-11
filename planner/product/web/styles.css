@@ -201,3 +201,5 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
   display: grid; gap: 6px; font-size: 13px; background: #fff; }
 .area-chip { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 5px;
   border: 1px solid var(--line); border-radius: 5px; }
+
+.comment { border-left: 2px solid var(--line); padding: 4px 0 4px 10px; margin: 8px 0; font-size: 14px; }

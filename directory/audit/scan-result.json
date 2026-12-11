@@ -44261,7 +44261,7 @@
       ".mjs": 4,
       ".py": 2
     },
-    "loc": 6247,
+    "loc": 6276,
     "hits": [
       {
         "rule": "eval",
@@ -44288,7 +44288,7 @@
         "severity": "medium",
         "surface": "code",
         "file": "tests/planner-product-ui.test.mjs",
-        "line": 157,
+        "line": 172,
         "match": "eval(",
         "note": "eval/exec of a string",
         "line_text": "window.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
@@ -44298,7 +44298,7 @@
         "severity": "medium",
         "surface": "code",
         "file": "tests/planner-product-ui.test.mjs",
-        "line": 326,
+        "line": 355,
         "match": "eval(",
         "note": "eval/exec of a string",
         "line_text": "guest.eval(readFileSync(resolve(web, \"app.js\"), \"utf-8\"));"
@@ -44331,7 +44331,7 @@
       ".json": 2,
       ".js": 3
     },
-    "loc": 12274,
+    "loc": 12605,
     "hits": [],
     "code_by_severity": {},
     "doc_by_severity": {},

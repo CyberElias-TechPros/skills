@@ -85,6 +85,21 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/versions\/[a-z0-9]+\/comments$/, (method) => method === "POST"
+    ? json({ comment: { id: "c1", author: "runner@example.com", body: "R2 is wrong", area: "R2",
+        created_at: "2026-12-10T12:00:00+00:00" } })
+    : json({ comments: calls.some((call) => call.method === "POST" && /comments$/.test(call.path))
+        ? [{ id: "c1", author: "runner@example.com", body: "R2 is wrong", area: "R2",
+             created_at: "2026-12-10T12:00:00+00:00" }] : [] })],
+  [/\/api\/projects\/[^/]+\/members$/, (method) => method === "POST"
+    ? json({ member: { id: "m1", email: "mate@example.com", role: "commenter" } })
+    : json({ members: calls.some((call) => call.method === "POST" && /members$/.test(call.path))
+        ? [{ id: "m1", email: "mate@example.com", role: "commenter", created_at: "2026-12-10T12:00:00+00:00" }]
+        : [], access: "owner" })],
+  [/\/api\/activity/, () => json({ events: [
+      { id: 3, kind: "signoff.recorded", detail: "v1 approve by Ada", created_at: "2026-12-10T12:00:00+00:00" },
+      { id: 2, kind: "share.created", detail: "v1:tok12345", created_at: "2026-12-10T11:00:00+00:00" },
+      { id: 1, kind: "generate", detail: "model=true", created_at: "2026-12-10T10:00:00+00:00" }] })],
   [/\/api\/versions\/[a-z0-9]+\/compliance$/, () => json({
       idea: "a runner app", generated_on: "2026-12-10", missing: 71,
       caveat: "Generated from the planning framework, not from legal advice.",
@@ -225,6 +240,9 @@ check("it names who signs the DPIA", packText.includes("Privacy lead / DPO"));
 check("it says the pack is not legal advice", packText.includes("not from legal advice"));
 check("every document can be downloaded", window.document.querySelectorAll('[data-action="compliance-doc"]').length === 4);
 
+const activityText = window.document.querySelector("#activity")?.textContent || "";
+check("the export tab shows the audit trail", activityText.includes("share.created") && activityText.includes("signoff.recorded"), activityText.slice(0, 100));
+
 // Sharing: a review link, and the client's decision on it coming back to the owner.
 check("the export tab offers a review link", Boolean(window.document.querySelector('[data-action="create-share"]')));
 window.document.querySelector('[data-action="create-share"]').click();
@@ -253,6 +271,17 @@ if (process.env.DEBUG) {
 check("the overview says whether the plan is still true", digestText.includes("Is this plan still true?"), digestText.slice(0, 120));
 check("the digest counts stale evidence", digestText.includes("older than 180 days"));
 check("the digest names the first gate not open", digestText.includes("G1"));
+
+// Team: comments, invitations, and the audit trail the owner can read.
+const teamText = window.document.querySelector("#team")?.textContent || "";
+check("the overview carries the discussion", teamText.includes("Team and discussion"), teamText.slice(0, 100));
+check("the owner can invite a teammate", Boolean(window.document.querySelector('[data-action="invite"]')));
+window.document.querySelector("#comment-body").value = "R2 is wrong";
+window.document.querySelector("#comment-area").value = "R2";
+window.document.querySelector('[data-action="comment"]').click();
+await tick(150);
+check("a comment is posted", calls.some((call) => call.method === "POST" && /comments$/.test(call.path)));
+check("the comment appears with its author", (window.document.querySelector("#team")?.textContent || "").includes("runner@example.com"));
 
 // What-if: the answer comparison is free and says what moves.
 window.document.querySelector('.snav button[data-section="overview"]').click();

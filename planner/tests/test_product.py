@@ -578,6 +578,90 @@ class Sharing(ProductTest):
         self.assertEqual(before["version"]["id"], after["version"]["id"])
 
 
+class TeamWorkspaces(ProductTest):
+    """An invited teammate reads the plan and comments; the owner keeps the write keys."""
+
+    model = FakeModel()
+
+    def setUp(self):
+        super().setUp()
+        import hashlib
+        slug = hashlib.sha1(self.id().encode()).hexdigest()[:10]
+        self.owner = self.account(f"owner-{slug}@example.com")
+        self.mate = self.account(f"mate-{slug}@example.com")
+        self.project_id = self.project(self.owner)
+        self.job, _ = self.generate(self.owner, self.project_id)
+        self.version_id = self.job["version_id"]
+
+    def invite(self, email):
+        status, data, _ = self.call("POST", f"/api/projects/{self.project_id}/members",
+                                    {"email": email, "role": "commenter"}, cookie=self.owner)
+        self.assertEqual(status, 200, data)
+        return data["member"]
+
+    def test_a_project_is_private_until_a_teammate_is_invited(self):
+        status, _, _ = self.call("GET", f"/api/projects/{self.project_id}", cookie=self.mate)
+        self.assertEqual(status, 404)
+        status, _, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.mate)
+        self.assertEqual(status, 404, "a version must not leak before the invitation")
+
+    def test_an_invitation_is_by_email_case_insensitively(self):
+        _, me, _ = self.call("GET", "/api/me", cookie=self.mate)
+        self.invite(me["user"]["email"].upper())
+        status, data, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.mate)
+        self.assertEqual(status, 200, data)
+        status, project, _ = self.call("GET", f"/api/projects/{self.project_id}", cookie=self.mate)
+        self.assertEqual(project["project"]["access"], "commenter")
+        _, listing, _ = self.call("GET", "/api/projects", cookie=self.mate)
+        self.assertIn(self.project_id, [item["id"] for item in listing["projects"]])
+
+    def test_a_teammate_can_comment_but_not_change_the_plan(self):
+        _, me, _ = self.call("GET", "/api/me", cookie=self.mate)
+        self.invite(me["user"]["email"])
+        status, data, _ = self.call("POST", f"/api/versions/{self.version_id}/comments",
+                                    {"body": "Is R2 really in scope for a pilot?", "area": "R2"},
+                                    cookie=self.mate)
+        self.assertEqual(status, 200, data)
+        status, listing, _ = self.call("GET", f"/api/versions/{self.version_id}/comments",
+                                       cookie=self.owner)
+        self.assertEqual(listing["comments"][0]["author"], me["user"]["email"])
+        self.assertEqual(listing["comments"][0]["area"], "R2")
+        for path in (f"/api/projects/{self.project_id}?action=generate",
+                     f"/api/versions/{self.version_id}/clarify",
+                     f"/api/projects/{self.project_id}/members"):
+            with self.subTest(path=path):
+                status, _, _ = self.call("POST", path, {"answers": {}, "email": "x@example.com"},
+                                         cookie=self.mate)
+                self.assertEqual(status, 403)
+        status, _, _ = self.call("DELETE", f"/api/projects/{self.project_id}", cookie=self.mate)
+        self.assertEqual(status, 403)
+        _, after, _ = self.call("GET", f"/api/projects/{self.project_id}", cookie=self.owner)
+        self.assertEqual(after["project"]["id"], self.project_id)
+
+    def test_the_owner_sees_a_teammates_comment_in_the_audit_trail(self):
+        _, me, _ = self.call("GET", "/api/me", cookie=self.mate)
+        self.invite(me["user"]["email"])
+        self.call("POST", f"/api/versions/{self.version_id}/comments", {"body": "Looks right to me"},
+                  cookie=self.mate)
+        status, data, _ = self.call("GET", "/api/activity?limit=20", cookie=self.owner)
+        self.assertEqual(status, 200)
+        self.assertTrue(any("comment.added" == event["kind"] for event in data["events"]))
+
+    def test_removing_someone_closes_the_door(self):
+        _, me, _ = self.call("GET", "/api/me", cookie=self.mate)
+        member = self.invite(me["user"]["email"])
+        status, _, _ = self.call("DELETE", f"/api/projects/{self.project_id}/members/{member['id']}",
+                                 cookie=self.owner)
+        self.assertEqual(status, 200)
+        status, _, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.mate)
+        self.assertEqual(status, 404)
+
+    def test_an_empty_comment_is_refused(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.version_id}/comments",
+                                    {"body": " "}, cookie=self.owner)
+        self.assertEqual(status, 400)
+
+
 class AiComposition(ProductTest):
     model = FakeModel()
 
