@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 import re
 import sys
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Set
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -247,7 +247,7 @@ class Planner:
         confidence = self._confidence(candidates)
 
         profile = self._profile(archetype, resolved)
-        applicability, conditional, deferred_why = self._applicability(resolved)
+        applicability, conditional, deferred_why, tailored = self._applicability(resolved)
 
         required = sorted((a for a, state in applicability.items() if state == "required"),
                           key=self._area_sort)
@@ -258,6 +258,10 @@ class Planner:
                        key=self._area_sort)
         focus = self._focus(profile)
         for area_id in focus:
+            # A focus area is normally pulled back in as conditional, but not when a tailoring rule
+            # put it out of scope on purpose: the stage or the team size is the stronger argument.
+            if area_id in tailored:
+                continue
             if area_id in applicability and applicability[area_id] == "deferred":
                 applicability[area_id] = "conditional"
                 conditional.setdefault(area_id, []).append(
@@ -373,7 +377,7 @@ class Planner:
         value = answers.get(when["q"])
         return bool(value) and value in when["in"]
 
-    def _applicability(self, answers) -> tuple[Dict[str, str], Dict[str, List[str]], Dict[str, str]]:
+    def _applicability(self, answers) -> tuple[Dict[str, str], Dict[str, List[str]], Dict[str, str], Set[str]]:
         states = dict.fromkeys(self.areas, "deferred")
         reasons: Dict[str, List[str]] = {}
         conditional: Dict[str, List[str]] = {}
@@ -402,9 +406,18 @@ class Planner:
                         required_by_trigger.add(area_id)
                         reasons.setdefault(area_id, []).append(rule["reason"])
 
-        # Tailoring: the source framework says which areas a smaller team or an internal product can
-        # legitimately defer. Only an area the spine put in scope can be deferred by these rules — a
-        # live trigger always wins, and the seven that "never scale down" are protected by name.
+        # A state and its explanation must agree: an area with a live trigger is conditional, not
+        # deferred, and an area already required is not also "conditional".
+        for area_id in list(conditional):
+            if states[area_id] == "deferred":
+                states[area_id] = "conditional"
+            elif states[area_id] == "required":
+                del conditional[area_id]
+
+        # Tailoring runs last: the source framework says which areas a smaller team or an earlier stage
+        # can legitimately defer. It can move a spine area, or one that is only "conditional" because
+        # nobody answered its trigger — but never an area a stated answer made required, and never one
+        # of the seven that "never scale down".
         protected = set(self.rules.get("never_defers") or [])
         deferred_by_rule = set()
         for rule in self.rules.get("defers") or []:
@@ -413,19 +426,13 @@ class Planner:
             for area_id in rule["areas"]:
                 if area_id in protected or area_id not in states:
                     continue
-                if area_id in from_spine and area_id not in required_by_trigger:
-                    states[area_id] = "deferred"
-                    deferred_by_rule.add(area_id)
-                    deferred_why[area_id] = rule["reason"]
-                    reasons.pop(area_id, None)
-
-        # A state and its explanation must agree: an area with a live trigger is conditional, not
-        # deferred, and an area already required is not also "conditional".
-        for area_id in list(conditional):
-            if states[area_id] == "deferred":
-                states[area_id] = "conditional"
-            elif states[area_id] == "required":
-                del conditional[area_id]
+                if area_id in required_by_trigger:
+                    continue
+                states[area_id] = "deferred"
+                deferred_by_rule.add(area_id)
+                deferred_why[area_id] = rule["reason"]
+                conditional.pop(area_id, None)
+                reasons.pop(area_id, None)
 
         # Everything still deferred keeps the sentence that would bring it back. A conditional area
         # whose trigger nobody has met is out of scope, and the plan says what would change that —
@@ -435,7 +442,7 @@ class Planner:
             if (states[area_id] == "deferred" and area["type"] == "C"
                     and area_id not in deferred_by_rule):
                 deferred_why[area_id] = area["trigger"] or "a rule this plan has not met"
-        return states, conditional, deferred_why
+        return states, conditional, deferred_why, deferred_by_rule
 
     def _check_answers(self, answers: Dict[str, str]) -> None:
         """An answer that is not an option is a typo, and a silent typo is a wrong plan."""

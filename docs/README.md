@@ -44,6 +44,8 @@ say so — see each README's "What it will not do" section.
   account, plan (12 sections), review register, ask with citations, the plan's own skills, a public
   skill path, an expiring share link, a sign-off, the digest, the export as a download, deletion, and
   the dead link afterwards. Thirteen steps; it fails at the first disagreement.
+- **What is deployable, and what is not:** [`DEPLOY.md`](DEPLOY.md) — the app is a static site
+  (`app/www`, settings in `vercel.json`); the product is a process with a disk, and Vercel is not it.
 - **Nothing here is deployed for you.** `python3 -m planner serve` is the whole deployment: one
   process, one SQLite file, no build step. A hosted instance is an operational decision (backups, a
   domain, TLS, a payment account), not a missing feature.

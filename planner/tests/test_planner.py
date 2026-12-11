@@ -38,7 +38,7 @@ class SpecIntegrity(unittest.TestCase):
         self.assertEqual(len(self.data["areas"]), 72)
         self.assertEqual(len(self.data["gates"]), 8)
         self.assertEqual(len(self.data["archetypes"]), 85)
-        self.assertEqual(len(self.data["questions"]), 23)
+        self.assertEqual(len(self.data["questions"]), 24)
 
     def test_areas_have_all_nine_fields(self):
         # The nine fields MASTER.md defines: Purpose, Requirement, Options, Depends on, Risks,
@@ -113,6 +113,35 @@ class SpecIntegrity(unittest.TestCase):
         for area_id in self.data["rules"]["never_defers"]:
             if area_id in funded["required"]:
                 self.assertIn(area_id, solo["required"], f"{area_id} was deferred for a solo team")
+
+    def test_the_stage_changes_what_the_plan_costs(self):
+        idea = "an internal tool that tracks equipment maintenance for our factory"
+        early = self.planner.plan(idea, {"stage": "idea"})
+        building = self.planner.plan(idea, {"stage": "building"})
+        self.assertGreater(len(early["deferred"]), len(building["deferred"]))
+        self.assertLess(len(early["required"]), len(building["required"]))
+        # The operational areas wait, and the plan says why rather than dropping them silently.
+        for area_id in ("O1", "O2", "O6"):
+            self.assertIn(area_id, early["required"] + list(early["conditional"]) + early["deferred"])
+            self.assertNotIn(area_id, early["required"])
+            self.assertNotIn(area_id, building["deferred"])
+        self.assertIn("idea", early["deferred_triggers"]["O1"].lower())
+        self.assertIn("operational", early["deferred_triggers"]["O1"].lower())
+
+    def test_scope_only_moves_on_an_answer_somebody_gave(self):
+        idea = "an internal tool that tracks equipment maintenance for our factory"
+        silent = self.planner.plan(idea, {})
+        reasons = {rule["reason"] for rule in self.data["rules"]["defers"]}
+        for area_id, why in silent["deferred_triggers"].items():
+            self.assertNotIn(why, reasons, f"{area_id} was deferred by a tailoring rule nobody triggered")
+
+    def test_a_stated_stage_brings_its_reasons_with_it(self):
+        idea = "an internal tool that tracks equipment maintenance for our factory"
+        early = self.planner.plan(idea, {"stage": "idea"})
+        reasons = {rule["reason"] for rule in self.data["rules"]["defers"]}
+        deferred_by_tailoring = [area for area, why in early["deferred_triggers"].items() if why in reasons]
+        self.assertTrue(deferred_by_tailoring)
+        self.assertTrue(all(early["area_states"][area] == "deferred" for area in deferred_by_tailoring))
 
     def test_an_unanswered_team_question_defers_nothing_on_its_own(self):
         idea = "an internal tool that tracks equipment maintenance for our factory"

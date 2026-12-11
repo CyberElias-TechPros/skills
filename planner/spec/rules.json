@@ -503,18 +503,85 @@
       ],
       "reason": "With one person there is no successor to plan for and no delivery board to convene; both stay listed, and both return the moment the team is bigger.",
       "source": "ASSESSMENT Part D · By team size (1–3)"
+    },
+    {
+      "id": "idea-stage-is-not-operations",
+      "when": {
+        "q": "stage",
+        "in": [
+          "idea"
+        ]
+      },
+      "areas": [
+        "O1",
+        "O2",
+        "O4",
+        "O6",
+        "O7",
+        "O8",
+        "O9",
+        "O10",
+        "O11",
+        "O12",
+        "O13"
+      ],
+      "reason": "At the idea stage the framework should cost one to two days: S1, S2, S10 and gate G0. Everything operational belongs to a stage that has something to operate.",
+      "source": "ASSESSMENT Part D · By stage (Idea)"
+    },
+    {
+      "id": "validating-skips-certification-and-scale",
+      "when": {
+        "q": "stage",
+        "in": [
+          "validating"
+        ]
+      },
+      "areas": [
+        "R11",
+        "T7"
+      ],
+      "reason": "Validating costs about a week and is about evidence from people. Certifications and scale testing are bought later, with money this stage does not have.",
+      "source": "ASSESSMENT Part D · By stage (Validating)"
+    },
+    {
+      "id": "specifying-skips-the-policy-suite",
+      "when": {
+        "q": "stage",
+        "in": [
+          "specifying"
+        ]
+      },
+      "areas": [
+        "R12",
+        "O8"
+      ],
+      "reason": "Specifying is two weeks of decisions. A full policy suite and a compliance calendar are written once there is something to govern.",
+      "source": "ASSESSMENT Part D · By stage (Specifying)"
+    },
+    {
+      "id": "building-skips-expansion",
+      "when": {
+        "q": "stage",
+        "in": [
+          "building"
+        ]
+      },
+      "areas": [
+        "S9",
+        "O9"
+      ],
+      "reason": "Building is continuous and about shipping. Expansion planning is a decision for the stage after launch.",
+      "source": "ASSESSMENT Part D · By stage (Building)"
     }
   ],
   "never_defers": [
     "R2",
-    "R4",
-    "T3",
     "T5",
-    "O4",
     "R9",
-    "R11",
-    "R12",
-    "D8"
+    "O3",
+    "R3",
+    "P9",
+    "D1"
   ],
   "tiers": {
     "assurance": {
@@ -961,6 +1028,7 @@
     "runway": "Write the number: months of runway, and the revenue or funding event that changes it.",
     "evidence_demanded": "Get the actual questionnaire or certification scope from the party demanding it.",
     "deadline": "Confirm in writing whether the date is fixed, what created it, and what happens if it slips.",
-    "scale": "Ask what breaks first at 100× today's volume — quota, latency, support or cash — and write the number you are actually planning for."
+    "scale": "Ask what breaks first at 100× today's volume — quota, latency, support or cash — and write the number you are actually planning for.",
+    "stage": "Ask what exists today: a document, a prototype, live users? A stage nobody states is the stage most plans are wrong about."
   }
 }

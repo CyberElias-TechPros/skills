@@ -156,7 +156,7 @@ python3 tools/e2e.py --base http://127.0.0.1:8090       # one real run: account 
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s planner/tests -t . # 234 tests: engine, review, exports, gates, API, share, teams, atlas, storage
+python3 -m unittest discover -s planner/tests -t . # 237 tests: engine, review, exports, gates, API, share, teams, atlas, storage
 python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
 cd app && npm test                                 # 27 ranking-parity + 100 jsdom UI checks
 ```

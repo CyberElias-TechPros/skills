@@ -42,7 +42,7 @@ class WebServer(unittest.TestCase):
 
     def test_questions_endpoint_matches_the_spec(self):
         payload = json.load(self.get("/api/questions"))
-        self.assertEqual(len(payload["questions"]), 23)
+        self.assertEqual(len(payload["questions"]), 24)
         self.assertIn("options", payload["questions"][0])
 
     def test_plan_endpoint_returns_plan_markdown_and_areas(self):

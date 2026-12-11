@@ -271,7 +271,7 @@ class AuthAndAccess(ProductTest):
 
     def test_playground_endpoints_are_open_and_validated(self):
         status, data, _ = self.call("GET", "/api/questions")
-        self.assertEqual(len(data["questions"]), 23)
+        self.assertEqual(len(data["questions"]), 24)
         status, data, _ = self.call("POST", "/api/plan", {"idea": "a marketplace where farmers sell produce"})
         self.assertEqual(status, 200)
         self.assertIn("markdown", data)

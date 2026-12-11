@@ -1034,6 +1034,93 @@
       ]
     },
     {
+      "id": "stage",
+      "core": true,
+      "text": "Where is it now?",
+      "why": "The framework costs different amounts at different stages: idea is one to two days, specifying is two weeks, operating is a day a month. Without this the plan charges you for work that belongs to a later stage.",
+      "options": [
+        {
+          "value": "idea",
+          "label": "An idea, nothing built"
+        },
+        {
+          "value": "validating",
+          "label": "Validating it with people"
+        },
+        {
+          "value": "specifying",
+          "label": "Specifying it, about to build"
+        },
+        {
+          "value": "building",
+          "label": "Building it"
+        },
+        {
+          "value": "prelaunch",
+          "label": "About to launch"
+        },
+        {
+          "value": "operating",
+          "label": "Already live"
+        }
+      ],
+      "infer": [
+        {
+          "match": [
+            "idea",
+            "thinking about",
+            "exploring",
+            "someday"
+          ],
+          "value": "idea"
+        },
+        {
+          "match": [
+            "validating",
+            "interviewing",
+            "talking to users",
+            "testing demand"
+          ],
+          "value": "validating"
+        },
+        {
+          "match": [
+            "spec",
+            "specification",
+            "about to build",
+            "planning to build"
+          ],
+          "value": "specifying"
+        },
+        {
+          "match": [
+            "building",
+            "in development",
+            "mvp",
+            "prototype"
+          ],
+          "value": "building"
+        },
+        {
+          "match": [
+            "launch",
+            "about to launch",
+            "beta"
+          ],
+          "value": "prelaunch"
+        },
+        {
+          "match": [
+            "live",
+            "operating",
+            "in production",
+            "users already"
+          ],
+          "value": "operating"
+        }
+      ]
+    },
+    {
       "id": "evidence_demanded",
       "core": false,
       "text": "Is anyone already demanding evidence?",

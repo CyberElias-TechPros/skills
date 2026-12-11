@@ -175,28 +175,41 @@ reads that dict:
 
 ## Scope is tailored, not fixed
 
-A plan is not the same 65 areas for a bank and for one person with a weekend. `planner/spec/rules.json`
-carries the framework's own tailoring table (`ASSESSMENT.md` Part D) as data:
+A plan is not the same 65 areas for a bank and for one person with a weekend. The framework's own
+tailoring table (`ASSESSMENT.md` Part D) is data in `planner/spec/rules.json`:
 
 ```json
-"defers": [{"id": "solo-team-keeps-no-ceremony",
-            "when": {"q": "team", "in": ["solo"]},
-            "areas": ["O12", "D2"],
-            "reason": "With one person there is no successor to plan for and no delivery board…",
-            "source": "ASSESSMENT Part D · By team size (1–3)"}]
+"defers": [{"id": "idea-stage-is-not-operations",
+            "when": {"q": "stage", "in": ["idea"]},
+            "areas": ["O1", "O2", "O4", "O6", "O7", "O8", "O9", "O10", "O11", "O12", "O13"],
+            "reason": "At the idea stage the framework should cost one to two days: S1, S2, S10 and gate G0…",
+            "source": "ASSESSMENT Part D · By stage (Idea)"}]
 ```
 
-Three rules govern what a tailoring rule may do: it can only defer an area the **spine** put in scope
-(a live trigger always wins), it may never name one of the seven that `never_defers` protects
-(personal data, authentication, backup, incident path, terms and privacy, accessibility, a named
-owner), and it must carry the reason that a reader sees in `deferred_triggers`. So `team: solo` on a
-marketplace plan turns 65 required areas into 63, with O12 and D2 named and explained — and `team:
-funded` puts them back. A test walks every rule and fails if it defers a protected area or names an
-option that does not exist.
+Four rules govern what a tailoring rule may do: it can move an area the spine or an unanswered
+trigger put in scope, a **stated answer always wins** (an area a trigger made required is never
+deferred), it may never name one of the seven `never_defers` protects, and it must carry the reason a
+reader sees in `deferred_triggers`.
 
-That is deliberately conservative: the framework's stage table (“Idea — skip everything operational”)
-cannot be honoured yet because there is no `stage` question, and inventing one silently would change
-every plan anyone has already saved. It is the next rule to add, with a migration.
+The seven are the source's own "what never scales down", mapped to area ids: **R2** (privacy and
+personal data), **T5** (identity, authentication and authorisation), **R9** (continuity and backup),
+**O3** (incident management), **R3** (legal, contracts and terms), **P9** (accessibility), **D1**
+(team, roles and ownership). A test walks every rule and fails if one of them is named.
+
+What it does, measured on a marketplace plan:
+
+| Answers | Required | Deferred | Why |
+|---|---:|---:|---|
+| none | 65 | 1 | the spine, minus what no trigger has asked for |
+| `team=solo` | 63 | 3 | O12 succession, D2 delivery ceremony |
+| `stage=validating` | 64 | 2 | R11 certification, T7 scale testing |
+| `stage=building` | 64 | 3 | S9 expansion, O9 international operations |
+| `stage=idea` | 56 | 12 | every operational area waits for something to operate |
+
+`stage` is the 24th question, and the only one added since the plans people have saved: it is
+additive, so an old plan simply shows it as unanswered, and nothing moves until somebody answers it.
+That is the property the tailoring relies on — a test asserts that no plan defers anything for a
+question nobody answered.
 
 ## Questions and answers
 
@@ -490,7 +503,7 @@ typing it would produce forty errors about the same shape. CI runs both before t
 ## Tests
 
 ```console
-$ python3 -m unittest discover -s planner/tests -t .   # 234 tests, engine to product
+$ python3 -m unittest discover -s planner/tests -t .   # 237 tests, engine to product
 $ python3 -m unittest router.tests.test_router         # includes plan_app, compose_plan, review_plan
 $ (cd app && npm test)                                 # the pages, in a DOM
 ```
