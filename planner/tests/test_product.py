@@ -408,6 +408,16 @@ class PlanAsWork(ProductTest):
         self.assertTrue(all(repo["licence"] for repo in repos), "a licence must never be blank")
         self.assertIn("not an endorsement", data["stack"]["note"])
 
+    def test_the_compliance_pack_says_what_it_is(self):
+        status, data, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/compliance",
+                                    cookie=self.cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual([doc["id"] for doc in data["documents"]], ["dpia", "data-map", "wcag", "asvs"])
+        self.assertIn("not from legal advice", data["caveat"])
+        self.assertGreater(data["missing"], 20)
+        for doc in data["documents"]:
+            self.assertIn("TODO", doc["markdown"])
+
     def test_a_variant_is_computed_not_guessed(self):
         status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/variants",
                                     {"variants": [{"name": "home only", "answers": {"markets": "home"}}]},

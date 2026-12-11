@@ -26,6 +26,7 @@ from planner import issues as issue_export
 from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
 from planner.product import share as share_page
+from planner.compliance import pack as compliance_pack
 from planner.digest import digest as build_digest, render_markdown as render_digest
 from planner.variants import compare as compare_variants, render_markdown as render_variants
 from planner.diff import diff, render_diff
@@ -467,6 +468,10 @@ class App:
             # digest and the next reader see the same evidence rather than a blank template.
             self.store.merge_version_meta(version["id"], {"register": register})
             return 200, {"review": result, "markdown": render_review(result), "saved": True}
+        if action == "compliance" and method == "GET":
+            composed = json.loads(version["composed"] or "{}")
+            return 200, compliance_pack(plan, composed, today=query.get("today"),
+                                        areas=self.planner.areas)
         if action == "digest" and method == "GET":
             return 200, self.digest(version, plan, user, query)
         raise HttpError(404, f"no action {action}")

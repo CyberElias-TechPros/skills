@@ -20,6 +20,11 @@ The engine was a thing you ran. This is a thing you sign into.
   prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
   workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
   the job summary, so a signed-off gate is a fact in the pipeline.
+- **A compliance starter pack that counts its own gaps** — DPIA, data map, WCAG 2.2 AA and ASVS
+  documents generated from the plan's in-scope areas and the version's data entities, each with the
+  role who must sign it, each TODO counted and named. Labelled, on every page, as a starting document
+  and not legal advice. `planner compliance --dir docs/compliance`, or
+  `GET /api/versions/<id>/compliance`; the Export tab downloads each document.
 - **The living plan: a digest that can only say what the register supports** — `planner digest` and
   the Overview card report gates open, absent and overdue items, evidence older than 180 days, what
   moved since the previous version and who has signed it. An unsaved register is stated, not assumed.

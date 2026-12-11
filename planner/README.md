@@ -278,6 +278,13 @@ diff — areas entering or leaving scope, what is deferred, which questions clos
 It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
 variants per request; nothing is written and no credit is spent.
 
+**A compliance starter pack** (`planner/compliance.py`) is four documents a team has to complete —
+DPIA, data map, WCAG 2.2 AA checklist, ASVS checklist — pre-filled from what the plan obliges: the
+data entities this version recorded, the risks the framework already names for R2/R1/R4/R9/R10, the
+role who must sign each one, and every gap marked TODO and counted. It says on every page that it is
+not legal advice and not a certification; the honest measure is the number of rows still open.
+`planner compliance plan.json --dir docs/compliance`, or `GET /api/versions/<id>/compliance`.
+
 **A digest** (`planner/digest.py`, and the card at the top of the app's Overview) is the plan
 answering "is this still true?" from the saved register: gates open or not, items absent, items
 open past their date, evidence older than 180 days, what moved since the previous version, and who

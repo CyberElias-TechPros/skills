@@ -144,6 +144,30 @@ def _command_export(args, planner) -> int:
     return 0
 
 
+def _command_compliance(args) -> int:
+    from planner.compliance import pack
+
+    plan = _read_json(args.plan)
+    composed = None
+    if args.composed:
+        data = _read_json(args.composed)
+        composed = data.get("composed") or data
+    from planner.engine import Planner
+    result = pack(plan, composed, today=args.today, areas=Planner().areas)
+    if args.dir:
+        os.makedirs(args.dir, exist_ok=True)
+        for document in result["documents"]:
+            _write(os.path.join(args.dir, document["filename"]), document["markdown"])
+        _write(os.path.join(args.dir, "README.md"), result["index"])
+        print(f"written {len(result['documents']) + 1} files to {args.dir}")
+    else:
+        sys.stdout.write(result["index"])
+    if args.json_path:
+        _write(args.json_path, json.dumps({key: result[key] for key in ("idea", "generated_on", "caveat", "missing")},
+                                          indent=2) + "\n")
+    return 0
+
+
 def _command_digest(args, planner) -> int:
     from planner.digest import digest as build_digest, render_markdown
 
@@ -330,6 +354,13 @@ def main(argv: List[str] | None = None) -> int:
     gate_parser.add_argument("--json", dest="json_path", help="write the review data here")
     gate_parser.add_argument("--md", help="write the review here (default: stdout)")
 
+    compliance_parser = sub.add_parser("compliance", help="starter DPIA, data map, WCAG and ASVS documents")
+    compliance_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
+    compliance_parser.add_argument("--composed", help="version JSON with a composed section, for data entities")
+    compliance_parser.add_argument("--dir", help="write every document here")
+    compliance_parser.add_argument("--today", help="date the pack is generated for (YYYY-MM-DD)")
+    compliance_parser.add_argument("--json", dest="json_path", help="write the pack data here")
+
     digest_parser = sub.add_parser("digest", help="is this plan still true? what needs a person now?")
     digest_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
     digest_parser.add_argument("--register", help="evidence register JSON")
@@ -403,6 +434,8 @@ def main(argv: List[str] | None = None) -> int:
         return _command_export(args, planner)
     if args.command == "gate":
         return _command_gate(args)
+    if args.command == "compliance":
+        return _command_compliance(args)
     if args.command == "digest":
         return _command_digest(args, planner)
     if args.command == "ai":

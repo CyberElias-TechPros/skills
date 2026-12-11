@@ -803,6 +803,11 @@
         <span class="meta-line">Approval is a record that someone read it, not a legal signature.</span>
       </div>
       <div id="shares"></div>
+      <h3 style="margin-top:26px">Compliance starter pack</h3>
+      <p>Four documents a team has to complete — DPIA, data map, WCAG 2.2 AA and ASVS — pre-filled from
+        what this plan obliges, with every gap marked TODO and the role that must sign it. Not legal
+        advice, and the pack says so on every page.</p>
+      <div id="compliance"></div>
       <div id="stack"></div>
       <div class="banner info" style="margin-top:16px">Payments are handled on the web only. If you are reading this inside
         an installed app, manage your plan at the web address — nothing is charged from the app.</div></div>`;
@@ -872,6 +877,27 @@
         ? `<div class="meta-line">Tiers: ${Object.entries(delta.profile_changes).map(([axis, pair]) => `${esc(axis)} ${esc(pair[0])} → ${esc(pair[1])}`).join(" · ")}</div>` : ""}
       <div class="meta-line">Re-planning would produce exactly this, and a version you can diff.</div>
     </div>`;
+  }
+
+  async function loadCompliance() {
+    const box = document.getElementById("compliance");
+    if (!box || !state.version) return;
+    try {
+      const data = await api(`/api/versions/${state.version.id}/compliance`);
+      state.compliance = data;
+      const live = document.getElementById("compliance");
+      if (!live) return;
+      live.innerHTML = `<table class="stack-table"><thead><tr><th>Document</th><th>Who signs it</th>
+        <th>Gaps</th><th></th></tr></thead><tbody>${data.documents.map((doc) => `<tr>
+          <td><strong>${esc(doc.title)}</strong></td><td class="meta-line">${esc(doc.owner)}</td>
+          <td class="meta-line">${doc.markdown.split("\n").filter((line) => /TODO|not checked|not verified/.test(line)).length} rows</td>
+          <td><button class="ghost small" data-action="compliance-doc" data-doc="${esc(doc.id)}">Download</button></td>
+        </tr>`).join("")}</tbody></table>
+        <p class="meta-line">${esc(data.caveat || "")}</p>`;
+    } catch (error) {
+      const live = document.getElementById("compliance");
+      if (live) live.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`;
+    }
   }
 
   async function loadShares() {
@@ -1079,7 +1105,7 @@
     },
     section: (node) => {
       state.section = node.dataset.section;
-      if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); }, 0);
+      if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); loadCompliance(); }, 0);
       if (state.section === "overview") setTimeout(loadDigest, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
@@ -1127,6 +1153,13 @@
           format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/markdown");
         toast(`${data.count} issues exported.`);
       } catch (error) { toast(error.message, true); }
+    },
+    "compliance-doc": async (node) => {
+      const docs = state.compliance?.documents || [];
+      const doc = docs.find((item) => item.id === node.dataset.doc);
+      if (!doc) return;
+      const slug = (state.data?.plan?.idea || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+      download(`${slug}-${doc.filename}`, doc.markdown, "text/markdown");
     },
     "digest-md": async () => {
       try {

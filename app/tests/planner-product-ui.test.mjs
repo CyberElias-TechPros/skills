@@ -85,6 +85,17 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/versions\/[a-z0-9]+\/compliance$/, () => json({
+      idea: "a runner app", generated_on: "2026-12-10", missing: 71,
+      caveat: "Generated from the planning framework, not from legal advice.",
+      documents: [
+        { id: "dpia", title: "Data protection impact assessment", filename: "dpia.md",
+          owner: "Privacy lead / DPO", markdown: "# DPIA\n| TODO | x |\n| TODO | y |" },
+        { id: "data-map", title: "Data map", filename: "data-map.md", owner: "Data owner", markdown: "# Map\nTODO" },
+        { id: "wcag", title: "Accessibility checklist (WCAG 2.2 AA)", filename: "accessibility.md",
+          owner: "Design lead", markdown: "# A11y\nnot checked" },
+        { id: "asvs", title: "Security checklist (ASVS)", filename: "security.md",
+          owner: "Security lead", markdown: "# ASVS\nnot verified" }], index: "# pack" })],
   [/\/api\/versions\/[a-z0-9]+\/digest$/, () => json({ digest: {
       idea: "a runner app", today: "2026-12-10", summary: { evidence_recorded: true, gates_open: 2,
         gates_blocked: 6, open_items: 4, blocked_items: 9, stale_items: 1, first_gate_not_open: "G1",
@@ -205,6 +216,14 @@ check("a licence is shown, not implied", window.document.querySelector("#stack")
 window.document.querySelector('[data-action="issues"]').click();
 await tick(120);
 check("issues download under a sensible name", calls.some((call) => /\/issues\?format=csv/.test(call.path)));
+
+// The compliance starter pack: four documents, each saying who signs it and how much is unfilled.
+await tick(120);
+const packText = window.document.querySelector("#compliance")?.textContent || "";
+check("the export tab offers the compliance pack", packText.includes("Data protection impact assessment"), packText.slice(0, 120));
+check("it names who signs the DPIA", packText.includes("Privacy lead / DPO"));
+check("it says the pack is not legal advice", packText.includes("not from legal advice"));
+check("every document can be downloaded", window.document.querySelectorAll('[data-action="compliance-doc"]').length === 4);
 
 // Sharing: a review link, and the client's decision on it coming back to the owner.
 check("the export tab offers a review link", Boolean(window.document.querySelector('[data-action="create-share"]')));
