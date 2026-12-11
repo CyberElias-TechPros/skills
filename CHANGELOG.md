@@ -4,6 +4,41 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the app looks like the work it does
+
+A redesign, not a repaint: the app now has a design system instead of a stylesheet.
+
+### Changed
+
+- **`app/styles.css` is a token sheet.** Colour, radius, depth, rhythm, motion and type live in
+  custom properties with a complete light-theme override; components read them, so the two themes
+  cannot drift apart. Dark is deeper and quieter, the amber accent is spent sparingly, and every
+  surface carries a hairline border instead of a hard edge.
+- **The theme button cycles system → light → dark.** It starts on *system* and follows the OS while
+  that is the choice; the glyph, the `aria-label`, `data-theme` and `<meta name="theme-color">` all
+  follow the resolved theme. The old two-way toggle ignored the OS entirely.
+- **The layout becomes a rail on wide screens.** Past 960px the bottom tab bar moves to a left rail
+  and the content re-centres; the pack grid goes to three columns; the toast follows the content, not
+  the viewport.
+- **Motion is real but escapable.** Cards and packs stagger in, the plan's progress ring animates
+  its own `--p` through a registered `@property`, route changes cross-fade with
+  `document.startViewTransition` where it exists, and `prefers-reduced-motion` removes all of it.
+- **Keyboard and screen reader work.** `/` and `Ctrl/⌘K` reach search from any view, `Escape`
+  clears it, the box shows a `/` key cap and advertises `aria-keyshortcuts`; the view heading is
+  announced through one `role="status"` region instead of turning the whole view into a live region.
+- **Search, filter and status controls got the states they were missing** — hover, active, pressed
+  and focus-visible on every control, a glow on the focused search box, and dashed dividers where the
+  list needed air.
+- **The app prints.** `@media print` removes the chrome and keeps cards unbroken.
+- Service-worker cache bumped to `sd-shell-v2` so an installed app picks the redesign up without a
+  reinstall.
+
+### Added
+
+- `app/tests/ui.test.mjs` gained 18 checks over the interface itself: the three-way theme cycle, the
+  resolved theme and the browser-chrome colour, the page title per route, the live region, the
+  keyboard shortcut and its hint, and that the shell loads no script it does not ship.
+
 ## Unreleased — the planner becomes a product
 
 The engine was a thing you ran. This is a thing you sign into.

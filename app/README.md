@@ -62,6 +62,36 @@ Plus: dark and light themes, deep links for every view (`#/pack/SEC`, `#/role/C9
 Android's back button walks history properly; `navigator.share`-free by design — links open in the
 browser so the app never asks for network permissions it does not need.
 
+## The interface
+
+One stylesheet (`styles.css`), no framework, no web font, no icon package: the app has to look the
+same in a tunnel as it does on fibre, and every glyph is inline SVG.
+
+- **Tokens, not guesses.** Colour, radius, depth, rhythm, motion and type are custom properties on
+  `:root`, with a full light-theme override. Components read tokens; nothing hard-codes a hex.
+- **Three-way theme.** The button cycles *system → light → dark*, starts on *system*, and follows the
+  OS while that is the choice (`prefers-color-scheme` listener). The glyph, the `aria-label`, the
+  `data-theme` attribute and `<meta name="theme-color">` all follow — the button names the choice,
+  the page shows the result.
+- **A layout that knows what it is on.** Mobile-first: sticky glass header, bottom tab bar with safe
+  area insets. At 960px and up the tab bar becomes a left rail, the body shifts to meet it, the pack
+  grid goes to three columns, and the toast centres in what is left.
+- **Motion with an exit.** Cards and packs stagger in, the progress ring animates its own `--p`,
+  routes cross-fade with `document.startViewTransition` where the browser has it — and all of it
+  collapses to nothing under `prefers-reduced-motion: reduce`.
+- **Keyboard.** `/` or `Ctrl/⌘K` jumps to search from any view and puts the cursor in the box;
+  `Escape` clears it. The box advertises the shortcut with `aria-keyshortcuts` and shows it as a key
+  cap until you start typing.
+- **Read, not just seen.** One `role="status"` region announces the heading of each view instead of
+  making the whole view a live region; focus rings use the amber token at 2px with an offset; the
+  skip link lands on a focusable `<main>`; colour is never the only signal (state badges carry text,
+  licences carry their own class and title).
+- **It prints.** `@media print` drops the chrome, flattens the shadows and keeps cards unbroken,
+  so a plan can leave the screen.
+
+`app/tests/ui.test.mjs` drives all of it in jsdom — 45 checks today, including the theme cycle, the
+keyboard shortcut and the live region — so a redesign that breaks a promise fails CI.
+
 ## How it is built
 
 ```

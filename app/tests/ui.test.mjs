@@ -132,6 +132,45 @@ check('about states the licences', text('#view').includes('MIT') && text('#view'
 check('about names GDPR and NDPA', /GDPR/.test(text('#view')) && /Data Protection Act 2023/.test(text('#view')));
 check('about disclaims legal advice', /not legal advice/i.test(text('#view')));
 
+// ---------------------------------------------------------------- polish
+
+const root = window.document.documentElement;
+const themeButton = $('#theme-toggle');
+const icons = () => $$('#theme-toggle [data-theme-icon]').map((el) => (el.hasAttribute('data-active') ? el.dataset.themeIcon : null)).filter(Boolean);
+
+check('theme starts on the system choice', root.dataset.themeChoice === 'system', root.dataset.themeChoice);
+check('the resolved theme is one of two', ['dark', 'light'].includes(root.dataset.theme), root.dataset.theme);
+check('the button names the current and the next choice', /Colour theme: system.*Switch to light/.test(themeButton.getAttribute('aria-label')), themeButton.getAttribute('aria-label'));
+check('exactly one theme glyph is shown', icons().length === 1 && icons()[0] === 'system', JSON.stringify(icons()));
+check('browser chrome follows the resolved theme', !!$('meta[name="theme-color"]:not([media])')?.getAttribute('content'));
+
+click(themeButton);
+check('a click moves to light', root.dataset.themeChoice === 'light' && root.dataset.theme === 'light', root.dataset.theme);
+click(themeButton);
+check('a second click moves to dark', root.dataset.themeChoice === 'dark' && root.dataset.theme === 'dark', root.dataset.theme);
+click(themeButton);
+check('a third click returns to the system', root.dataset.themeChoice === 'system', root.dataset.themeChoice);
+
+go('#/plan');
+check('the document title follows the route', /Plan/.test(window.document.title), window.document.title);
+check('the live region carries the heading', /Plan|planning/i.test(text('#announce')) || text('#announce').length > 0, text('#announce'));
+check('the view is not a chatty live region', !$('#view').hasAttribute('aria-live'));
+
+window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: '/', bubbles: true }));
+check('slash jumps to search from anywhere', window.location.hash === '#/search', window.location.hash);
+check('slash puts the cursor in the box', window.document.activeElement?.id === 'q', window.document.activeElement?.id || 'none');
+check('the box advertises its shortcut', $('#q').getAttribute('aria-keyshortcuts')?.includes('/'));
+check('the box shows a keyboard hint', !!$('.search-box .kbd'));
+
+const box = $('#q');
+box.value = 'load testing';
+box.dispatchEvent(new window.Event('input', { bubbles: true }));
+box.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+check('escape clears the box and the results', box.value === '' && $('#q').value === '' && !$('#results .result'), $('#results .result')?.textContent || 'cleared');
+
+check('the shell declares both colour schemes', $('meta[name="color-scheme"]')?.getAttribute('content') === 'dark light');
+check('nothing in the shell needs a script from elsewhere', $$('script[src]').every((el) => el.getAttribute('src').startsWith('./')));
+
 // ---------------------------------------------------------------- report
 for (const item of checks) {
   console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);

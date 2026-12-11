@@ -1,7 +1,7 @@
 /* Service worker: the app is the catalogue. Everything it needs is cached on install,
    and the data bundle is refreshed network-first so a new build is picked up without
    a reinstall. No third-party requests are ever cached. */
-const SHELL = 'sd-shell-v1';
+const SHELL = 'sd-shell-v2';
 const ASSETS = [
   './', './index.html', './styles.css', './app.js', './core.js', './lang.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',

@@ -13,6 +13,61 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
 ));
 const num = (n) => Number(n).toLocaleString('en-GB');
 
+const THEME_CHOICES = ['system', 'light', 'dark'];
+
+function prefersReducedMotion() {
+  try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+}
+
+function resolvedTheme(choice) {
+  if (choice !== 'system') return choice;
+  try { return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; } catch { return 'dark'; }
+}
+
+// The button shows the choice; the page shows the result. They are not the same thing
+// on a machine that flips theme at sunset, so both are written down.
+function applyTheme() {
+  const root = document.documentElement;
+  const resolved = resolvedTheme(state.theme);
+  root.dataset.theme = resolved;
+  root.dataset.themeChoice = state.theme;
+  const next = THEME_CHOICES[(THEME_CHOICES.indexOf(state.theme) + 1) % THEME_CHOICES.length];
+  const button = $('#theme-toggle');
+  if (button) {
+    button.setAttribute('aria-label', `Colour theme: ${state.theme}. Switch to ${next}`);
+    button.title = `Colour theme: ${state.theme} — click for ${next}`;
+    for (const icon of button.querySelectorAll('[data-theme-icon]')) {
+      if (icon.dataset.themeIcon === state.theme) icon.setAttribute('data-active', '');
+      else icon.removeAttribute('data-active');
+    }
+  }
+  let meta = document.querySelector('meta[name="theme-color"]:not([media])');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'theme-color');
+    document.head.append(meta);
+  }
+  meta.setAttribute('content', resolved === 'light' ? '#f6f7f9' : '#0a0d12');
+}
+
+function announce(message) {
+  const region = $('#announce');
+  if (region) region.textContent = message;
+}
+
+// Browsers that can cross-fade a route change get to; the rest swap the DOM the obvious way.
+function withViewTransition(update) {
+  if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+    try { document.startViewTransition(update); return; } catch { /* fall through */ }
+  }
+  update();
+}
+
+function headingOf(html) {
+  const match = html.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
+  return match ? match[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+}
+
 const state = {
   data: null,
   route: { name: 'search', arg: '' },
@@ -26,7 +81,7 @@ const state = {
   auditSel: { roles: [], areas: [] },
   auditResult: null,
   deferredPrompt: null,
-  theme: 'dark',
+  theme: 'system',
 };
 
 // ---------------------------------------------------------------- persistence
@@ -137,8 +192,10 @@ function searchView() {
     <div class="search-box">
       <svg class="lens" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
       <input id="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
-        value="${esc(state.query)}" placeholder="e.g. load testing a checkout flow" aria-label="Search the catalogue">
+        value="${esc(state.query)}" placeholder="e.g. load testing a checkout flow" aria-label="Search the catalogue"
+        aria-keyshortcuts="/ Control+K">
       ${state.query ? '<button class="clear" type="button" data-action="clear-search" aria-label="Clear search">✕</button>' : ''}
+      <span class="kbd" aria-hidden="true">/</span>
     </div>
     <div class="chips" role="group" aria-label="Filters">
       <button class="chip" type="button" data-action="filter" data-key="licence" data-value="any" aria-pressed="${state.licence === 'any'}">Any licence</button>
@@ -461,7 +518,13 @@ function render() {
   };
   const view = $('#view');
   if (!view || !state.data) return;
-  view.innerHTML = (views[route.name] || searchView)();
+  const html = (views[route.name] || searchView)();
+  const heading = headingOf(html);
+  document.title = heading ? `${heading} — Skills Directory` : 'Skills Directory';
+  withViewTransition(() => {
+    view.innerHTML = html;
+    announce(heading || 'Skills Directory');
+  });
   document.querySelectorAll('.tabbar a').forEach((link) => {
     const current = link.dataset.tab === (ROUTES[route.name]?.tab || 'search');
     if (current) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
@@ -629,10 +692,52 @@ document.addEventListener('change', async (event) => {
 });
 
 $('#theme-toggle')?.addEventListener('click', () => {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = state.theme;
+  state.theme = THEME_CHOICES[(THEME_CHOICES.indexOf(state.theme) + 1) % THEME_CHOICES.length];
+  applyTheme();
   saveStored();
-  toast(state.theme === 'dark' ? 'Dark theme' : 'Light theme');
+  toast(state.theme === 'system'
+    ? 'Following the system theme'
+    : `${state.theme === 'light' ? 'Light' : 'Dark'} theme`);
+});
+
+// ---------------------------------------------------------------- keyboard
+
+function focusSearch() {
+  if (state.route.name !== 'search') {
+    location.hash = '#/search';
+    render();
+  }
+  const input = $('#q');
+  if (!input) return;
+  input.focus();
+  if (typeof input.select === 'function') input.select();
+}
+
+$('#quick-search')?.addEventListener('click', focusSearch);
+
+document.addEventListener('keydown', (event) => {
+  const target = event.target;
+  const typing = !!target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+  if ((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === 'k') {
+    event.preventDefault();
+    focusSearch();
+    return;
+  }
+  if (event.key === '/' && !typing) {
+    event.preventDefault();
+    focusSearch();
+    return;
+  }
+  if (event.key === 'Escape' && typing && target.id === 'q') {
+    if (target.value) {
+      state.query = '';
+      target.value = '';
+      render();
+      $('#q')?.focus();
+    } else {
+      target.blur();
+    }
+  }
 });
 
 window.addEventListener('beforeinstallprompt', (event) => {
@@ -644,7 +749,12 @@ window.addEventListener('beforeinstallprompt', (event) => {
 
 export async function boot(override) {
   loadStored();
-  document.documentElement.dataset.theme = state.theme;
+  applyTheme();
+  try {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (state.theme === 'system') applyTheme();
+    });
+  } catch { /* WebViews without a change listener still get the right theme at boot */ }
   const data = override || await fetch('./data/catalogue.json').then((response) => response.json());
   state.data = data;
   if (!location.hash) history.replaceState(null, '', '#/search');
