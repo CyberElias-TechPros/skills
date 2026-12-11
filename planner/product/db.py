@@ -5,6 +5,7 @@ that is opened and closed per operation, so the process can be restarted at any 
 """
 from __future__ import annotations
 
+import json
 import os
 from contextlib import contextmanager
 import sqlite3
@@ -230,6 +231,17 @@ class Store:
                          (version_id, project_id, number, _json(plan), _json(composed), _json(meta),
                           _json(answers), now()))
         return self.version(version_id)  # type: ignore[return-value]
+
+    def merge_version_meta(self, version_id: str, patch: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Update a version's metadata in place — clarifications are cached there, sections are not."""
+        version = self.version(version_id)
+        if not version:
+            return None
+        meta = json.loads(version["meta"] or "{}")
+        meta.update(patch)
+        with self._conn() as conn:
+            conn.execute("UPDATE versions SET meta = ? WHERE id = ?", (_json(meta), version_id))
+        return self.version(version_id)
 
     def version(self, version_id: str, user_id: Optional[int] = None) -> Optional[Dict[str, Any]]:
         with self._conn() as conn:

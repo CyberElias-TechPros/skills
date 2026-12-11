@@ -47,6 +47,19 @@ their evidence requirements, and a rule: use only what the plan established, no 
 competitor names, no prices, no invented dates, no legal conclusions. A section that names a fact the
 plan did not supply is the model's error, and the plan says which sections are model-written.
 
+**The plan asks, you answer, the plan changes.** Every version ends with two or three questions it
+cannot answer from the idea — `POST /api/versions/{id}/clarify`, cached in the version so asking twice
+is one call. With a model configured they are written against *this* plan ("you said payments — who
+settles a dispute?"); without one they are the plan's own unresolved questions, and those come with
+the engine's own options, so an answer actually moves the scope. The page shows them above the
+overview; answering writes a new version and the two can be diffed. A generation takes ~15 s and the
+progress bar names what it is doing ("section 7 of 12 · risks").
+
+**A section you do not like can be rewritten.** `POST /api/versions/{id}/sections/{key}` writes that
+one section again and stores the result as a *new* version — the old plan is never overwritten, so
+"what did the rewrite change" is a diff, not a memory. It costs one credit and needs a model; on a
+framework-only deployment the button is not shown, because there is nothing to rewrite with.
+
 **Keyless models.** A local gateway — FreeLLMAPI, LiteLLM, Ollama, vLLM — needs no key:
 `PLANNER_AI_BASE_URL=http://127.0.0.1:31415/v1` and a list of model ids. Free endpoints fail in the
 ways free things do, so the planner is built for it:

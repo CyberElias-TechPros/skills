@@ -180,3 +180,14 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
 .footer-note { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 14px; font-size: 12px; color: var(--ink-faint); max-width: 80ch; }
 .modal-backdrop { position: fixed; inset: 0; background: rgba(20,19,15,.45); display: grid; place-items: center; z-index: 50; padding: 20px; }
 .modal { background: var(--card); border-radius: var(--radius); max-width: 760px; width: 100%; max-height: 85vh; overflow: auto; padding: 20px; }
+
+/* The plan asks; the reader answers. Both panels sit above the section, not in a modal. */
+.clarify { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 10px;
+  padding: 14px 16px; margin: 0 0 18px; background: #fff; }
+.clarify .ask { margin: 12px 0 0; display: grid; gap: 5px; }
+.clarify .ask label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.clarify .ask select, .clarify .ask textarea { width: 100%; max-width: 560px; font: inherit; font-size: 13px;
+  padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: var(--ink); }
+.clarify .actions-row { margin-top: 14px; }
+.section-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.section-bar button { border: 1px solid var(--line); }

@@ -283,10 +283,15 @@ class ComposeTests(GatewayCase):
                              "solution": "a marketplace", "success_metric": "orders per week",
                              "areas": ["S1"], "out_of_scope": [], "risks": []}}
         self.server.replies["kilo"] = reply
-        composed = compose(plan["idea"], plan, planner.areas, ai.load(), per_section=False)
-        self.assertEqual(composed["meta"]["source"], "model")
+        composed = compose(plan["idea"], plan, planner.areas, ai.load())
+        # The model answered one pass with only a summary. Rather than ship eleven empty sections,
+        # the composer asks it again section by section and keeps what it gets: one section is the
+        # model's, the rest stay the framework's own wording.
+        self.assertEqual(composed["meta"]["source"], "mixed")
         self.assertEqual(composed["sections"]["summary"]["title"], "Farm to kitchen")
         self.assertEqual(composed["meta"]["sections"]["summary"], "model")
+        self.assertEqual(composed["meta"]["sections"]["risks"], "framework")
+        self.assertTrue(any("one pass produced" in warning for warning in composed["meta"]["warnings"]))
         self.assertGreater(composed["meta"]["usage"]["calls"], 0)
 
 

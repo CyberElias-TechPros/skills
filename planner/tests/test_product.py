@@ -330,6 +330,14 @@ class Generation(ProductTest):
         self.assertEqual(status, 401)
 
 
+class SlowModel(FakeModel):
+    """Slow enough that the job's stage detail can be observed while it writes."""
+
+    def complete(self, *args, **kwargs):
+        time.sleep(0.08)
+        return super().complete(*args, **kwargs)
+
+
 class AiComposition(ProductTest):
     model = FakeModel()
 
@@ -344,6 +352,95 @@ class AiComposition(ProductTest):
         self.assertEqual(data["version"]["model"], "fake-composer")
         status, me, _ = self.call("GET", "/api/me", cookie=cookie)
         self.assertEqual(me["user"]["entitlements"]["credits"], 2)
+
+    def test_progress_names_the_section_being_written(self):
+        self.app.model = Chain(candidates=[SlowModel(), SlowModel()])
+        cookie = self.account("progress@example.com")
+        project_id = self.project(cookie)
+        status, started, _ = self.call("POST", f"/api/projects/{project_id}?action=generate", {}, cookie=cookie)
+        details = set()
+        for _ in range(300):
+            _, job, _ = self.call("GET", f"/api/jobs/{started['job']['id']}", cookie=cookie)
+            if job["job"].get("detail"):
+                details.add(job["job"]["detail"])
+            if job["job"]["status"] in ("done", "error"):
+                break
+            time.sleep(0.02)
+        self.assertEqual(job["job"]["status"], "done", job)
+        numbered = [detail for detail in details if detail.startswith("section ")]
+        self.assertGreaterEqual(len(numbered), 4, f"no per-section progress was visible: {details}")
+        self.assertTrue(any("use cases" in detail or "risks" in detail for detail in numbered), details)
+
+    def test_the_plan_asks_questions_and_remembers_them(self):
+        cookie = self.account("ask@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        status, first, _ = self.call("POST", f"/api/versions/{job['version_id']}/clarify", {}, cookie=cookie)
+        self.assertEqual(status, 200)
+        questions = first["clarifications"]["questions"]
+        self.assertTrue(2 <= len(questions) <= 5, questions)
+        self.assertEqual(questions[0]["source"], "framework")
+        self.assertEqual(questions[0]["answer"], "choice", "a framework question carries the engine's options")
+        self.assertTrue(questions[0]["options"])
+        status, again, _ = self.call("POST", f"/api/versions/{job['version_id']}/clarify", {}, cookie=cookie)
+        self.assertTrue(again["cached"], "asking twice must not call the model twice")
+
+    def test_answering_a_question_moves_the_plan(self):
+        from planner.engine import Planner
+
+        idea = "a mobile app that helps new runners train without injury"
+        cookie = self.account("answer@example.com")
+        project_id = self.project(cookie, idea)
+        first, _ = self.generate(cookie, project_id)
+        status, ask, _ = self.call("POST", f"/api/versions/{first['version_id']}/clarify", {}, cookie=cookie)
+        questions = ask["clarifications"]["questions"]
+
+        # Find an answer that actually moves scope, using the engine itself rather than a guess.
+        engine = Planner()
+        baseline = engine.plan(idea, {})
+        choice = None
+        for question in questions:
+            for option in question.get("options") or []:
+                moved = engine.plan(idea, {question["question_id"]: option["value"]})
+                if moved["area_states"] != baseline["area_states"]:
+                    choice = (question["question_id"], option["value"])
+                    break
+            if choice:
+                break
+        self.assertIsNotNone(choice, f"no offered answer changes the plan: {questions}")
+
+        second, _ = self.generate(cookie, project_id, answers={choice[0]: choice[1]})
+        self.assertNotEqual(first["version_id"], second["version_id"])
+        _, b, _ = self.call("GET", f"/api/versions/{second['version_id']}", cookie=cookie)
+        self.assertEqual(b["plan"]["answers"][choice[0]], choice[1], "the answer is recorded in the plan")
+        self.assertNotEqual(baseline["area_states"], b["plan"]["area_states"],
+                            "an answered question must change which areas apply")
+
+    def test_rewriting_one_section_makes_a_new_version(self):
+        cookie = self.account("rewrite@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        status, data, _ = self.call("POST", f"/api/versions/{job['version_id']}/sections/risks", {}, cookie=cookie)
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["version"]["number"], 2, "the old plan stays so the change can be diffed")
+        _, new, _ = self.call("GET", f"/api/versions/{data['version']['id']}", cookie=cookie)
+        self.assertEqual(new["meta"]["sections"]["risks"], "model")
+        self.assertEqual(new["meta"]["model"], "fake-composer")
+        self.assertEqual(new["meta"]["rewritten"][0]["section"], "risks")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(me["user"]["entitlements"]["credits"], 1, "a rewrite is a model call, and costs one")
+        status, unknown, _ = self.call("POST", f"/api/versions/{job['version_id']}/sections/nonsense", {}, cookie=cookie)
+        self.assertEqual(status, 400)
+
+    def test_a_rewrite_twice_is_still_one_plan_at_a_time(self):
+        cookie = self.account("rewrite2@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        for _ in range(2):
+            status, data, _ = self.call("POST", f"/api/versions/{job['version_id']}/sections/metrics", {}, cookie=cookie)
+            self.assertEqual(status, 200, data)
+        _, listed, _ = self.call("GET", f"/api/projects/{project_id}", cookie=cookie)
+        self.assertEqual(len(listed["versions"]), 3, "two rewrites, three versions, nothing overwritten")
 
     def test_a_chain_that_loses_its_first_model_still_writes(self):
         self.app.model = Chain(candidates=[FakeModel(fail=True), FakeModel()])
@@ -377,6 +474,18 @@ class AiComposition(ProductTest):
             self.assertEqual(me["user"]["entitlements"]["credits"], 3, "a failed call must not cost a credit")
         finally:
             self.app.model = original
+
+    def test_a_framework_only_server_refuses_to_rewrite(self):
+        cookie = self.account("nomodel@example.com")
+        project_id = self.project(cookie)
+        job, _ = self.generate(cookie, project_id)
+        saved, self.app.model = self.app.model, Model()     # nothing configured
+        try:
+            status, data, _ = self.call("POST", f"/api/versions/{job['version_id']}/sections/risks", {}, cookie=cookie)
+        finally:
+            self.app.model = saved
+        self.assertEqual(status, 409)
+        self.assertIn("framework", data["error"])
 
     def test_no_credits_means_framework_draft_not_a_charge(self):
         cookie = self.account("fifteen@example.com")

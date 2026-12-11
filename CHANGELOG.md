@@ -21,7 +21,8 @@ The engine was a thing you ran. This is a thing you sign into.
 - **Keyless model chains** — a local gateway (FreeLLMAPI, LiteLLM, Ollama, vLLM) needs no key at all:
   `PLANNER_AI_BASE_URL` plus a comma-separated `PLANNER_AI_MODEL`, or `auto` to take the endpoint's
   own list. Each model is tried in turn; the one that answers is promoted for the rest of the process;
-  a broken one costs a request, not the plan.
+  a broken one costs a request, not the plan. A single weak model now starts with one pass and falls
+  back to the twelve-call path on failure, so naming one free model never means "no plan".
 - **Section-by-section composition** — on a chain, the twelve sections are twelve calls, because a
   free model can write one section and cannot emit a 7 000-token object. Failures are per section: the
   framework's wording stays, the tab is marked, and the header counts what the model wrote
@@ -29,6 +30,18 @@ The engine was a thing you ran. This is a thing you sign into.
   each one).
 - **`planner ai`** — what this machine would use, the models the endpoint offers, and `--probe` to see
   which actually answer, with timings and the verdict. Exits 1 when nothing answers.
+- **The idea starts on the landing page** — type the app, hit "Plan this app", and it survives the
+  sign-up wall into the composer. Nobody types their idea twice.
+- **The plan asks you questions** — `POST /api/versions/{id}/clarify` returns two or three questions
+  the plan cannot answer, cached per version. A model writes them against this plan; without one you
+  get the plan's own unresolved questions *with the engine's own options*, so an answer changes scope
+  rather than decorating it. Answering writes a new version, which can be diffed against the old one.
+- **Rewrite one section** — `POST /api/versions/{id}/sections/{key}` writes that section again into a
+  new version (never overwriting the old one), for one credit, with the run recorded in the version's
+  metadata. Refused honestly (`409`) when no model is configured.
+- **Progress that names the work** — the job's stage detail carries "section 7 of 12 · risks" as the
+  composer writes, and the bar is determinate from it. One pass, twelve passes, and the fallback from
+  the first to the second are all visible in the job and in `meta.warnings`.
 - **`compose_plan` MCP tool** — the same twelve sections over MCP, from the server's own
   `PLANNER_AI_*`, falling back to a labelled framework draft.
 - **Accounts and entitlements** — pbkdf2 passwords, hashed session tokens in `HttpOnly; SameSite=Lax`

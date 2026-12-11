@@ -22,7 +22,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 from planner import VERSION
 from planner.ai import Model, ModelError, load
-from planner.compose import SECTIONS, compose, render_document
+from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
 from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.product import auth, billing
@@ -151,6 +151,11 @@ class App:
         if match:
             self.require(user)
             return self.version_route(method, match.group(1), user, query, body)
+        match = re.fullmatch(r"/api/versions/([a-f0-9]{12,32})/sections/([a-z_]+)", path)
+        if match:
+            self.require(user)
+            return self.rewrite_section(method, match.group(1), match.group(2), user, body)
+
         match = re.fullmatch(r"/api/versions/([a-f0-9]{12,32})/([a-z-]+)", path)
         if match:
             self.require(user)
@@ -294,10 +299,21 @@ class App:
         try:
             stage("engine", "deciding which of the 72 areas apply")
             plan = self.planner.plan(project["idea"], answers)
+            total = len(SECTIONS)
             stage("composing", "writing the plan with " + (self.model.name if want_model else "the framework"))
+
+            def progress(section: str, index: int, count: int) -> None:
+                label = section.replace("_", " ")
+                if index:
+                    stage("composing", f"section {index} of {count} · {label}")
+                else:
+                    stage("composing", f"one pass · {label}")
+
             model = self.model if want_model else None
-            composed = compose(project["idea"], plan, self.planner.areas, model, notes)
+            composed = compose(project["idea"], plan, self.planner.areas, model, notes,
+                               progress=progress if want_model else None)
             meta = dict(composed["meta"])
+            meta["notes"] = notes
             if reason:
                 meta["warnings"] = list(meta.get("warnings") or []) + [reason]
                 meta.setdefault("degraded", True)
@@ -367,10 +383,85 @@ class App:
             return 200, {"markdown": render_document(plan, composed, meta, self.planner.areas)}
         if action == "review" and method == "GET" and query.get("template") == "1":
             return 200, {"register": register_template(plan)}
+        if action == "clarify":
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            return 200, self.clarify_version(version, plan, force=bool(query.get("refresh")))
         if action == "review" and method == "POST":
             result = review(plan, body.get("register") or {}, today=body.get("today"))
             return 200, {"review": result, "markdown": render_review(result)}
         raise HttpError(404, f"no action {action}")
+
+    def clarify_version(self, version: dict, plan: dict, force: bool = False) -> dict:
+        """What the plan still needs from you. Cached in the version: asking twice is one call."""
+        meta = json.loads(version["meta"] or "{}")
+        cached = meta.get("clarifications")
+        if cached and not force:
+            return {"clarifications": cached, "cached": True}
+        model = self.model if self.model.available else None
+        try:
+            result = clarify(plan["idea"], plan, self.planner.areas, model,
+                             questions=self.planner.questions)
+        except ModelError as error:  # a model that cannot be asked is not a dead end
+            result = clarify(plan["idea"], plan, self.planner.areas, None,
+                             questions=self.planner.questions)
+            result["note"] = f"the model could not be asked ({error}); these come from the plan itself"
+        self.store.merge_version_meta(version["id"], {"clarifications": result})
+        return {"clarifications": result, "cached": False}
+
+    def rewrite_section(self, method: str, version_id: str, key: str, user: dict, body: dict):
+        """Rewrite one section into a *new* version: the old plan stays, so the change can be diffed."""
+        if method != "POST":
+            raise HttpError(405, "method not allowed")
+        if key not in SECTIONS:
+            raise HttpError(400, f"unknown section {key!r}")
+        version = self.store.version(version_id, user["id"])
+        if not version:
+            raise HttpError(404, "no such plan")
+        if not self.model.available:
+            raise HttpError(409, "no model is configured on this server, so there is nothing to rewrite "
+                                 "with — these sections are the framework's own wording")
+        if not self.limiter.allow(f"rewrite:{user['id']}", 20, 600):
+            raise HttpError(429, "too many rewrites in ten minutes; the plan will still be here")
+
+        entitlements = self.entitlements(user)
+        if not entitlements["can_compose_with_model"]:
+            raise HttpError(402, "this account has no AI plans left; upgrade to rewrite sections")
+        if entitlements["credits"] <= 0:
+            raise HttpError(402, "no credits left; upgrade to rewrite sections")
+
+        plan = json.loads(version["plan"])
+        sections = json.loads(version["composed"])
+        meta = json.loads(version["meta"] or "{}")
+        notes = str(meta.get("notes") or "")
+        try:
+            result = compose_section(plan["idea"], plan, self.planner.areas, self.model, key, notes)
+        except ModelError as error:
+            raise HttpError(502, f"the model could not rewrite {key}: {error}") from None
+        if not result.get("content"):
+            raise HttpError(502, f"the model returned nothing usable for {key}; the plan is unchanged")
+
+        sections[key] = result["content"]
+        provenance = dict(meta.get("sections") or {})
+        provenance[key] = "model"
+        meta["sections"] = provenance
+        meta["source"] = "model" if all(value == "model" for value in provenance.values()) else "mixed"
+        meta["model"], meta["provider"] = self.model.name, self.model.provider
+        meta["usage"] = self.model.usage.as_dict()
+        meta["warnings"] = (result.get("warnings") or [])[:20]
+        history = list(meta.get("rewritten") or [])
+        history.append({"section": key, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "version": version["number"]})
+        meta["rewritten"] = history[-20:]
+
+        new_version = self.store.add_version(version["project_id"], plan, sections, meta,
+                                             json.loads(version["answers"] or "{}"))
+        refreshed = self.store.user(user["id"])
+        if refreshed:
+            auth.spend_credit(self.store, refreshed)
+        self.store.event(user["id"], "rewrite", f"{version_id} {key}")
+        return 200, {"version": self.version_summary(new_version), "section": key,
+                     "warnings": meta["warnings"], "model": self.model.name}
 
     # ------------------------------------------------------------------- billing
     def billing_route(self, method: str, path: str, user: Optional[dict], ctx: dict, body: dict):

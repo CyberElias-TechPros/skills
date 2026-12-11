@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from planner.ai import Model, ModelError, sectioned
 
@@ -486,51 +486,107 @@ def framework_sections(plan: dict, areas: Dict[str, dict]) -> dict:
 # ------------------------------------------------------------------------- compose
 
 def compose(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model] = None,
-            notes: str = "", per_section: Optional[bool] = None) -> dict:
+            notes: str = "", per_section: Optional[bool] = None,
+            progress: Optional[Callable[[str, int, int], None]] = None) -> dict:
     """Return {sections, meta}. Falls back to the framework draft, never to silence.
 
-    `per_section` writes the twelve sections in twelve calls. That is the only way a small or free
-    model produces anything usable: one 7 000-token JSON object is beyond most of them, while a
-    single section is a task they can finish. Failures are per section, and each section says who
-    wrote it.
+    Two ways to write, chosen automatically and honestly:
+
+    * **One pass** — a strong model gets the whole schema and answers once. Fastest, best prose.
+    * **Twelve passes** — a small or free model cannot emit a 7 000-token JSON object but can write
+      the risks section. Each section is its own call, so one refusal costs one section.
+
+    A chain (more than one model configured) always writes section by section. A single model starts
+    with one pass and *falls back to sections* if that fails or comes back mostly empty — so naming
+    one weak free model never means "no plan".
     """
     warnings: List[str] = []
     meta = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "source": "framework", "model": "", "provider": "", "degraded": False,
             "warnings": warnings, "usage": {}, "sections": {key: "framework" for key in SECTIONS}}
 
-    if model and model.available:
+    if not (model and model.available):
+        meta["warnings"] = warnings
+        return {"sections": framework_sections(plan, areas), "meta": meta}
+
+    auto = per_section is None
+    if per_section if not auto else sectioned(model):
         try:
-            if per_section if per_section is not None else sectioned(model):
-                sections, written, failed = compose_sectioned(idea, plan, areas, model, notes)
-                warnings.extend(f"{key}: {reason}" for key, reason in failed)
-                meta["sections"] = {key: ("model" if key in written else "framework") for key in SECTIONS}
-                if written:
-                    meta.update({"source": "model" if not failed else "mixed",
-                                 "model": model.name, "provider": model.provider,
-                                 "written": written, "from_framework": [key for key, _ in failed]})
-                if failed:
-                    meta["degraded"] = bool(not written)
-                return {"sections": sections, "meta": _with_usage(meta, model)}
-            raw, _ = model.complete_json(SYSTEM_PROMPT, build_prompt(idea, plan, areas, notes),
-                                         max_tokens=7000)
-            sections, problems = validate(raw, plan)
-            warnings.extend(problems)
-            fallback = framework_sections(plan, areas)
-            meta["sections"] = {key: "model" for key in SECTIONS}
-            for key in SECTIONS:
-                if (_is_empty(raw.get(key)) or _is_empty(sections.get(key))) and fallback.get(key):
-                    sections[key] = fallback[key]
-                    meta["sections"][key] = "framework"
-                    warnings.append(f"{key}: replaced with the framework draft")
-            meta.update({"source": "model", "model": model.name, "provider": model.provider})
-            return {"sections": sections, "meta": _with_usage(meta, model)}
+            return _sectioned_result(idea, plan, areas, model, notes, warnings, meta, progress)
         except ModelError as error:
+            warnings.append(f"every model failed, so this is the framework draft: {error}")
+            meta.update({"degraded": True, "reason": str(error)})
+            meta["warnings"] = warnings
+            return {"sections": framework_sections(plan, areas), "meta": meta}
+
+    # One pass first: fewer calls, better prose, and the right shape for a capable model.
+    if progress:
+        progress("all twelve sections in one pass", 0, len(SECTIONS))
+    try:
+        raw, _ = model.complete_json(SYSTEM_PROMPT, build_prompt(idea, plan, areas, notes),
+                                     max_tokens=7000)
+    except ModelError as error:
+        if not auto:
             warnings.append(f"the model call failed, so this is the framework draft: {error}")
             meta.update({"degraded": True, "reason": str(error)})
+            meta["warnings"] = warnings
+            return {"sections": framework_sections(plan, areas), "meta": meta}
+        # One pass failed. A weak model may still manage twelve smaller asks.
+        warnings.append(f"one pass failed ({error}); writing section by section instead")
+        try:
+            return _sectioned_result(idea, plan, areas, model, notes, warnings, meta, progress)
+        except ModelError as second:
+            warnings.append(f"section-by-section failed too: {second}")
+            meta.update({"degraded": True, "reason": str(second)})
+            meta["warnings"] = warnings
+            return {"sections": framework_sections(plan, areas), "meta": meta}
 
+    sections, problems = validate(raw, plan)
+    warnings.extend(problems)
+    fallback = framework_sections(plan, areas)
+    meta["sections"] = {key: "model" for key in SECTIONS}
+    for key in SECTIONS:
+        if (_is_empty(raw.get(key)) or _is_empty(sections.get(key))) and fallback.get(key):
+            sections[key] = fallback[key]
+            meta["sections"][key] = "framework"
+            warnings.append(f"{key}: replaced with the framework draft")
+
+    written = [key for key in SECTIONS if meta["sections"][key] == "model"]
+    if auto and len(written) < len(SECTIONS) // 2:
+        # Most of it came back empty. The model can still write single sections; ask it properly.
+        warnings.append(f"one pass produced {len(written)} of {len(SECTIONS)} sections; "
+                        f"writing the rest section by section")
+        try:
+            merged = _sectioned_result(idea, plan, areas, model, notes, warnings, meta, progress)
+            merged["meta"]["notes_pass"] = "one pass, then sections"
+            return merged
+        except ModelError:
+            pass  # the partial single pass is still better than nothing
+
+    meta.update({"source": "model" if written else "framework",
+                 "model": model.name, "provider": model.provider, "written": written})
+    if len(written) < len(SECTIONS):
+        meta["source"] = "mixed" if written else "framework"
+        meta["from_framework"] = [key for key in SECTIONS if key not in written]
+    return {"sections": sections, "meta": _with_usage(meta, model)}
+
+
+def _sectioned_result(idea: str, plan: dict, areas: Dict[str, dict], model, notes: str,
+                      warnings: List[str], meta: dict,
+                      progress: Optional[Callable[[str, int, int], None]] = None) -> dict:
+    sections, written, failed = compose_sectioned(idea, plan, areas, model, notes, progress=progress)
+    warnings.extend(f"{key}: {reason}" for key, reason in failed)
+    meta["sections"] = {key: ("model" if key in written else "framework") for key in SECTIONS}
+    if not written:
+        meta["degraded"] = True
+        meta["warnings"] = warnings
+        return {"sections": sections, "meta": meta}
+    meta.update({"source": "model" if not failed else "mixed",
+                 "model": model.name, "provider": model.provider,
+                 "written": written, "from_framework": [key for key, _ in failed]})
+    meta["degraded"] = False
     meta["warnings"] = warnings
-    return {"sections": framework_sections(plan, areas), "meta": meta}
+    return {"sections": sections, "meta": _with_usage(meta, model)}
 
 
 def _with_usage(meta: dict, model: object) -> dict:
@@ -542,7 +598,9 @@ def _with_usage(meta: dict, model: object) -> dict:
 
 
 def compose_sectioned(idea: str, plan: dict, areas: Dict[str, dict], model: Model, notes: str = "",
-                      sections: Optional[List[str]] = None) -> Tuple[dict, List[str], List[Tuple[str, str]]]:
+                      sections: Optional[List[str]] = None,
+                      progress: Optional[Callable[[str, int, int], None]] = None,
+                      ) -> Tuple[dict, List[str], List[Tuple[str, str]]]:
     """The framework draft with each section replaced, where the model managed to write one.
 
     Returns (sections, written keys, [(key, why it stayed a draft)]). Nothing is lost when a model
@@ -551,7 +609,10 @@ def compose_sectioned(idea: str, plan: dict, areas: Dict[str, dict], model: Mode
     base = framework_sections(plan, areas)
     written: List[str] = []
     failed: List[Tuple[str, str]] = []
-    for key in (sections or SECTIONS):
+    order = sections or SECTIONS
+    for index, key in enumerate(order, start=1):
+        if progress:
+            progress(key, index, len(order))
         try:
             result = compose_section(idea, plan, areas, model, key, notes=notes)
         except ModelError as error:
@@ -583,6 +644,85 @@ def compose_section(idea: str, plan: dict, areas: Dict[str, dict], model: Model,
     if _is_empty(candidate) or _is_empty(content):
         content = None
     return {"section": section, "content": content, "warnings": warnings}
+
+
+# ----------------------------------------------------------------- clarifying
+
+CLARIFY_PROMPT = """You are the planning lead on this app. The plan below exists; it is broad and
+deterministic. Your job is to ask the two or three questions whose answers would change it most.
+
+Rules:
+1. Ask only what the plan cannot already answer. If an assumption is already labelled in the plan,
+   do not ask about it — ask what the assumption depends on.
+2. Every question must be answerable by this person in a sentence or two. No research tasks.
+3. Say what changes when they answer: which part of the plan moves, in words.
+4. Never invent facts, never offer options you cannot justify, never ask more than three questions.
+5. Cite the area ids the question is about, from the plan.
+
+Return ONLY this JSON: {"questions": [{"question": "...", "why": "...", "areas": ["P4"]}]}"""
+
+
+def clarify(idea: str, plan: dict, areas: Dict[str, dict], model: Optional[Model] = None,
+            limit: int = 3, questions: Optional[List[dict]] = None) -> dict:
+    """The questions this plan still needs answered, with where they came from.
+
+    The framework already knows what it could not resolve — `plan["unknowns"]` carries the question
+    and the move that closes it, and those questions have *options* the engine understands. So the
+    deterministic floor is not a fallback: answer one of them and the plan actually moves.
+    """
+    catalogue = {question["id"]: question for question in (questions or [])}
+    from_framework = []
+    for item in plan.get("unknowns", [])[:limit]:
+        known = catalogue.get(item.get("id", ""), {})
+        from_framework.append({
+            "id": f"f:{item.get('id', '')}",
+            "question": item["question"],
+            "why": item.get("how_to_resolve", ""),
+            "areas": [],
+            "source": "framework",
+            # A framework question has the engine's own options, so the answer re-plans for real.
+            "answer": "choice" if known else "text",
+            "question_id": item.get("id", ""),
+            "options": [{"value": option["value"], "label": option["label"]}
+                        for option in known.get("options", [])],
+        })
+
+    if not (model and model.available):
+        return {"questions": from_framework, "source": "framework",
+                "note": "These are the plan's own unresolved questions; answering one changes the plan."}
+
+    prompt = (build_prompt(idea, plan, areas) +
+              f"\n\nAsk at most {limit} questions, each grounded in the plan above.")
+    try:
+        raw, _ = model.complete_json(CLARIFY_PROMPT, prompt, max_tokens=1200)
+    except ModelError as error:
+        return {"questions": from_framework, "source": "framework",
+                "note": f"the model could not be asked ({error}); these come from the plan itself"}
+
+    known_areas = set(plan.get("required", [])) | set(plan.get("conditional", {}))
+    asked = []
+    for index, item in enumerate(_items(raw.get("questions"), limit), start=1):
+        if not isinstance(item, dict):
+            continue
+        question = _text(item.get("question"), 400)
+        if not question:
+            continue
+        cited = [str(area) for area in (item.get("areas") or []) if str(area) in known_areas][:4]
+        asked.append({"id": f"m{index}", "question": question, "why": _text(item.get("why"), 400),
+                      "areas": cited, "source": "model", "answer": "text", "question_id": "",
+                      "options": []})
+    if not asked:
+        return {"questions": from_framework, "source": "framework",
+                "note": "the model returned no usable questions; these come from the plan itself"}
+
+    seen = {item["question"].strip().lower() for item in asked}
+    for item in from_framework:
+        if len(asked) >= limit + 2:
+            break
+        if item["question"].strip().lower() not in seen:
+            asked.append(item)
+    return {"questions": asked, "source": "model", "note":
+            "Written by the model against this plan, then the plan's own unresolved questions."}
 
 
 # ------------------------------------------------------------------- export

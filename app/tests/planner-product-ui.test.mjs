@@ -26,6 +26,10 @@ const config = py(`import json; from planner.product.server import App; from pla
 import tempfile, os
 app = App(Store(os.path.join(tempfile.mkdtemp(), "x.db")), Model())
 print(json.dumps(app.config()))`);
+// A deployment with a model configured: the rewrite buttons and the "written by" copy depend on it.
+config.model = { available: true, provider: "openai", model: "kilo-gateway/no-key",
+  models: ["kilo-gateway/no-key"], sectioned: true, multi: false };
+
 const questions = py(`import json; from planner.engine import Planner; print(json.dumps(Planner().questions))`);
 const versionPayload = py(`import json; from planner.engine import Planner; from planner.compose import compose
 p = Planner()
@@ -70,6 +74,20 @@ const routes = [
       { id: "mixed", number: 2, created_at: "2026-12-10T11:00:00+00:00", meta: "{}" }], latest: null })],
   [/\/api\/versions\/v1\/markdown$/, () => json({ markdown: "# Plan\n\nbody" })],
   [/\/api\/versions\/v1$/, () => json(versionPayload)],
+  [/\/api\/versions\/v1\/clarify$/, () => json({ clarifications: { source: "framework", note: "", questions: [
+      { id: "f:ai", question: "Does it use AI or probabilistic models?", why: "Decide what the model influences.",
+        areas: [], source: "framework", answer: "choice", question_id: "ai",
+        options: [{ value: "no", label: "No" }, { value: "generative", label: "Generative" }] },
+      { id: "f:cadence", question: "How often is it used?", why: "Ask five users.",
+        areas: [], source: "framework", answer: "text", question_id: "", options: [] },
+    ] }, cached: false })],
+  [/\/api\/versions\/v1\/sections\/risks$/, () => json({ version: { id: "v2", number: 2 }, section: "risks",
+      warnings: [], model: "kilo-gateway/no-key" })],
+  [/\/api\/versions\/v2$/, () => json({ ...versionPayload, version: { ...versionPayload.version, id: "v2", number: 2 },
+      meta: { ...versionPayload.meta, source: "mixed", model: "kilo-gateway/no-key",
+              sections: { ...versionPayload.meta.sections, risks: "model" }, written: ["risks"] } })],
+  [/\/api\/me$/, () => json({ user: { id: 1, email: "runner@example.com", tier: "free",
+      entitlements: { tier: "free", credits: 3, ai_generations: 3, can_compose_with_model: true, framework_drafts: "unlimited" } } })],
   [/\/api\/versions\/mixed$/, () => json(mixed)],
 ];
 
@@ -80,6 +98,8 @@ const { window } = dom;
 const errors = [];
 window.addEventListener("error", (event) => errors.push(String(event.error || event.message)));
 window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+window.confirm = () => true;
+window.sessionStorage.clear();
 window.fetch = async (url, options = {}) => {
   const method = options.method || "GET";
   const path = String(url);
@@ -126,6 +146,30 @@ check("framework map lists areas", window.document.querySelectorAll("#section-bo
 window.document.querySelector('.snav button[data-section="gates"]').click();
 check("gates tab shows the eight gates", (window.document.querySelector("#section-body").textContent.match(/G[0-7] ·/g) || []).length >= 4);
 
+// The plan asks; the reader answers; the answers go back in as a new version.
+window.document.querySelector('.snav button[data-section="overview"]').click();
+await tick(120);
+const panel = window.document.querySelector(".clarify");
+check("the overview asks what the plan still needs", Boolean(panel));
+check("the questions carry the engine's own options", window.document.querySelectorAll(".clarify select").length === 1);
+check("a free-text question gets a textarea", window.document.querySelectorAll(".clarify textarea").length === 1);
+window.document.querySelector(".clarify select").value = "generative";
+window.document.querySelector(".clarify textarea").value = "Three times a week, on a phone.";
+window.document.querySelector('[data-action="replan"]').click();
+await tick(200);
+const generateCall = calls.filter((call) => call.path.includes("action=generate")).pop();
+check("re-planning sends the answers it collected", Boolean(generateCall));
+
+// Rewriting one section makes a new version and moves the page to it.
+window.document.querySelector('.snav button[data-section="risks"]').click();
+const rewrite = window.document.querySelector('[data-action="rewrite"]');
+check("a model-configured server offers a rewrite", Boolean(rewrite));
+rewrite.click();
+await tick(250);
+check("the rewrite asked the server for that one section",
+  calls.some((call) => call.method === "POST" && /\/sections\/risks$/.test(call.path)));
+check("the page moved to the new version", window.location.hash.includes("/v/v2"), window.location.hash);
+
 // A partly written plan says which sections the model wrote and which it did not.
 const mixedButton = window.document.querySelector('.versions button[data-id="mixed"]');
 check("the sidebar lists both versions", Boolean(mixedButton));
@@ -150,6 +194,51 @@ check("pricing page names the payment mode",
   window.document.body.textContent.includes("Payments mode on this deployment"), window.document.body.textContent.slice(0, 160));
 check("upgrade button exists on the web", Boolean(window.document.querySelector('[data-action="upgrade"]')));
 check("no uncaught errors", errors.length === 0, errors.join("; "));
+
+// ── the landing page: the idea is typed before the account exists ──
+const anon = new JSDOM(readFileSync(resolve(web, "index.html"), "utf-8"), {
+  url: "http://localhost:8090/", runScripts: "outside-only", pretendToBeVisual: true,
+});
+const guest = anon.window;
+guest.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+guest.confirm = () => true;
+let signedIn = false;
+guest.fetch = async (url, options = {}) => {
+  const path = String(url);
+  if (path === "/api/config") return json({ ...config, model: { available: false, provider: "none", model: "", models: [] } });
+  if (path === "/api/questions") return json({ questions });
+  if (path === "/api/me") return signedIn
+    ? json({ user: { id: 2, email: "new@example.com", tier: "free",
+        entitlements: { tier: "free", credits: 3, ai_generations: 3, can_compose_with_model: true } } })
+    : { ok: false, status: 401, json: async () => ({ error: "not signed in" }) };
+  if (path === "/api/projects") return json({ projects: [] });
+  if (path === "/api/auth/register" && options.method === "POST") {
+    signedIn = true;
+    return json({ user: { id: 2, email: "new@example.com", tier: "free",
+      entitlements: { tier: "free", credits: 3, ai_generations: 3, can_compose_with_model: true } } });
+  }
+  return json({ error: `no stub for ${path}` }, 404);
+};
+guest.eval(readFileSync(resolve(web, "app.js"), "utf-8"));
+await new Promise((done) => setTimeout(done, 80));
+
+const idea = "an app that turns voice notes into structured meeting minutes";
+check("the landing page asks what you are building", Boolean(guest.document.querySelector("#landing-idea")));
+guest.document.querySelector("#landing-idea").value = idea;
+guest.document.querySelector('[data-action="landing-plan"]').click();
+await new Promise((done) => setTimeout(done, 40));
+check("the idea survives the sign-up wall", guest.sessionStorage.getItem("planner.idea") === idea,
+  guest.sessionStorage.getItem("planner.idea"));
+check("an anonymous visitor is sent to sign up", guest.location.hash === "#/signup", guest.location.hash);
+
+guest.document.querySelector("#email").value = "new@example.com";
+guest.document.querySelector("#password").value = "correct horse battery";
+guest.document.querySelector("#auth-form").dispatchEvent(new guest.Event("submit", { bubbles: true, cancelable: true }));
+await new Promise((done) => setTimeout(done, 120));
+const composer = guest.document.querySelector("#idea");
+check("after signing up the idea is already in the composer", composer?.value === idea,
+  composer ? composer.value : "no composer");
+check("the idea is not left lying in storage", guest.sessionStorage.getItem("planner.idea") === null);
 
 if (failures.length) {
   console.error(`\n${failures.length} failure(s):\n- ${failures.join("\n- ")}`);

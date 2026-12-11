@@ -3,6 +3,7 @@
   "use strict";
 
   const state = {
+    clarify: {},
     config: null, user: null, projects: [], project: null, versions: [], version: null,
     data: null, section: "overview", questions: [], answers: {}, job: null, toast: null,
     authMode: "login", busy: false,
@@ -55,8 +56,14 @@
     URL.revokeObjectURL(url);
   }
 
+  // The idea typed on the landing page survives the sign-up wall: nobody wants to type it twice.
+  const sessionIdea = () => { try { return sessionStorage.getItem("planner.idea") || ""; } catch { return ""; } };
+  const keepIdea = (idea) => { try { sessionStorage.setItem("planner.idea", idea); } catch { /* private mode */ } };
+  const takeIdea = () => { const idea = sessionIdea(); try { sessionStorage.removeItem("planner.idea"); } catch { /* ignore */ } return idea; };
+
   const slug = (text) => (text || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "plan";
   const installed = () => window.matchMedia?.("(display-mode: standalone)")?.matches || /Android/i.test(navigator.userAgent);
+  const number = (value) => parseInt(value, 10) || 0;
 
   // ── router ─────────────────────────────────────────────────
   function route() {
@@ -102,10 +109,17 @@
           <p class="lede">The planner reads your idea, decides which of 72 planning areas actually apply,
             then writes the whole thing: use cases, scenarios, flows, business model, screens, rules, data,
             system, risks, delivery and metrics — every item tracing back to an area it has to answer.</p>
+          <div class="field" style="max-width:640px;text-align:left">
+            <label for="landing-idea">What are you building?</label>
+            <textarea id="landing-idea" rows="2" maxlength="600"
+              placeholder="a marketplace where farmers sell produce to restaurants, with delivery and payments">${esc(sessionIdea() || "")}</textarea>
+          </div>
           <div class="actions">
-            <a href="#/signup" class="primary" style="text-decoration:none;display:inline-block;padding:10px 18px;border-radius:9px">Start free</a>
+            <button class="primary" data-action="landing-plan">Plan this app</button>
             <a href="/play" style="padding:10px 14px;text-decoration:none;color:var(--ink-soft)">Try it without an account →</a>
           </div>
+          <p class="form-note" style="margin-top:10px">A sentence is enough. You answer what you know; the planner infers the rest
+            and labels every assumption. Free: three AI-written plans, unlimited framework drafts.</p>
         </div>
 
         <div class="grid3">
@@ -270,6 +284,12 @@
   function wireComposer() {
     const idea = document.getElementById("idea");
     if (!idea) return;
+    const carried = takeIdea();
+    if (carried && !idea.value) {
+      idea.value = carried;
+      idea.focus();
+      toast("Your idea is loaded — press Generate plan.");
+    }
     idea.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) document.getElementById("generate").click();
     });
@@ -317,7 +337,12 @@
     for (let attempt = 0; attempt < 300; attempt += 1) {
       const { job } = await api(`/api/jobs/${jobId}`);
       if (text()) text().textContent = job.detail || job.stage;
-      if (bar()) bar().style.width = `${widths[job.stage] || 40}%`;
+      if (bar()) {
+        const counted = (job.detail || "").match(/(\d+)\s+of\s+(\d+)/);
+        bar().style.width = counted
+          ? `${Math.min(94, 40 + (number(counted[1]) / Math.max(1, number(counted[2]))) * 50)}%`
+          : `${widths[job.stage] || 40}%`;
+      }
       if (job.status === "done") {
         await openVersion(job.version_id);
         const wanted = `#/p/${state.project.id}/v/${job.version_id}/${state.section}`;
@@ -369,6 +394,7 @@
     state.section = section || state.section || "overview";
     if (state.project) state.versions = (await api(`/api/projects/${state.project.id}`)).versions || state.versions;
     renderVersion();
+    ensureClarify(versionId);
   }
 
   function renderVersion() {
@@ -417,7 +443,7 @@
           </div>
           ${banner}
           <div class="snav">${sectionNav(provenance)}</div>
-          <div id="section-body">${sectionNote(provenance)}${renderSection()}</div>
+          <div id="section-body">${sectionHtml(provenance)}</div>
         </main>
       </div>`);
   }
@@ -434,6 +460,72 @@
       return `<button data-action="section" data-section="${key}" aria-current="${state.section === key}"
                class="${draft ? "draft" : ""}" title="${draft ? "Written by the framework, not the model" : ""}">${label}${draft ? '<sup title="framework draft">·</sup>' : ""}</button>`;
     }).join("");
+  }
+
+  function sectionHtml(provenance = {}) {
+    return sectionNote(provenance) + sectionToolbar() + renderSection();
+  }
+
+  function sectionToolbar() {
+    const key = state.section;
+    if (!state.data || ["overview", "framework", "gates", "export"].includes(key)) return "";
+    if (!state.config?.model?.available) return "";
+    const credits = state.user?.entitlements?.credits ?? 0;
+    if (credits <= 0) {
+      return `<div class="section-bar"><span class="meta-line">No AI credits left, so this section stays as it is · <a href="#/pricing">see plans</a></span></div>`;
+    }
+    const provenance = state.data.meta?.sections || {};
+    const fromModel = provenance[key] === "model";
+    return `<div class="section-bar">
+      <button class="ghost small" data-action="rewrite" data-section="${key}">
+        ${fromModel ? "Rewrite this section again" : "Write this section with the model"} · 1 credit</button>
+      <span class="meta-line">${fromModel ? "It was written by the model; a rewrite makes a new version." : "The framework wrote this one. The model may say it better — or worse."}</span>
+    </div>`;
+  }
+
+  function clarifyPanel() {
+    const versionId = state.data?.version?.id;
+    if (!versionId) return "";
+    const data = state.clarify[versionId];
+    if (!data || data.error) return "";
+    const questions = data.questions || [];
+    if (!questions.length) return "";
+    return `<div class="clarify" id="clarify">
+      <div class="meta-line">What this plan still needs from you · ${data.source === "model"
+        ? `asked by ${esc(state.config?.model?.model || "the model")}` : "the plan's own unresolved questions"}</div>
+      ${questions.map((question, index) => `
+        <div class="ask">
+          <label for="ask-${index}">${esc(question.question)}</label>
+          ${question.answer === "choice"
+            ? `<select id="ask-${index}" data-ask="${index}" data-qid="${esc(question.question_id || "")}">
+                 <option value="">skip</option>
+                 ${question.options.map((option) => `<option value="${esc(option.value)}">${esc(option.label)}</option>`).join("")}
+               </select>`
+            : `<textarea id="ask-${index}" rows="2" data-ask="${index}" placeholder="A sentence is enough"></textarea>`}
+          ${question.why ? `<div class="meta-line">${esc(question.why)}${question.areas?.length ? ` · ${esc(question.areas.join(", "))}` : ""}</div>` : ""}
+        </div>`).join("")}
+      <div class="actions-row">
+        <button class="primary small" data-action="replan">Re-plan with my answers</button>
+        <span class="hint">Writes a new version and uses 1 AI credit; the old plan stays, so the two can be diffed.</span>
+      </div>
+      <div id="progress"></div>
+    </div>`;
+  }
+
+  async function ensureClarify(versionId) {
+    if (!versionId || state.clarify[versionId]) return;
+    state.clarify[versionId] = null;
+    try {
+      const data = await api(`/api/versions/${versionId}/clarify`, { method: "POST", body: {} });
+      state.clarify[versionId] = data.clarifications;
+    } catch (error) {
+      state.clarify[versionId] = { error: error.message, questions: [] };
+    }
+    // Redraw only if the reader is still on the overview of this version.
+    if (state.section === "overview" && state.data?.version?.id === versionId) {
+      const body = document.getElementById("section-body");
+      if (body) body.innerHTML = sectionHtml(state.data.meta?.sections || {});
+    }
   }
 
   function sectionNote(provenance = {}) {
@@ -467,6 +559,10 @@
   }
 
   function renderOverview(plan, composed) {
+    return clarifyPanel() + overviewBody(plan, composed);
+  }
+
+  function overviewBody(plan, composed) {
     const tier = (axis, label) => `<div class="card"><div class="meta-line">${label}</div>
       <div class="v">${esc(plan.profile[axis].tier)}</div>
       <div class="w">${esc(plan.profile[axis].reasons.join("; "))}</div></div>`;
@@ -783,12 +879,69 @@
     generate,
     open: (node) => { location.hash = `#/p/${node.dataset.id}`; },
     version: (node) => { location.hash = `#/p/${state.project.id}/v/${node.dataset.id}/${state.section}`; },
+    "landing-plan": () => {
+      const idea = (document.getElementById("landing-idea")?.value || "").trim();
+      if (idea.split(/\s+/).filter(Boolean).length < 3) return toast("Describe the app in a sentence first.", true);
+      keepIdea(idea);
+      if (state.user) {
+        location.hash = "#/";
+        route();
+        const box = document.getElementById("idea");
+        if (box) { box.value = takeIdea(); box.focus(); box.scrollIntoView({ block: "center" }); }
+        return;
+      }
+      location.hash = "#/signup";
+    },
+    rewrite: async (node) => {
+      const key = node.dataset.section;
+      const id = state.data?.version?.id;
+      if (!key || !id) return;
+      if (!confirm("Rewrite this section with the model? It writes a new version of the plan and uses one AI credit.")) return;
+      node.disabled = true;
+      try {
+        const data = await api(`/api/versions/${id}/sections/${key}`, { method: "POST", body: {} });
+        toast(`v${data.version.number} — ${key.replace(/_/g, " ")} rewritten by ${data.model}.`);
+        state.clarify = {};
+        state.user = (await api("/api/me")).user;
+        await openProject(state.project.id, data.version.id, key);
+        const wanted = `#/p/${state.project.id}/v/${data.version.id}/${key}`;
+        if (location.hash !== wanted) history.replaceState(null, "", wanted);
+      } catch (error) {
+        node.disabled = false;
+        toast(error.message, true);
+      }
+    },
+    replan: async (node) => {
+      const answers = {};
+      const notes = [];
+      document.querySelectorAll("#section-body .ask").forEach((ask) => {
+        const field = ask.querySelector("[data-ask]");
+        const value = (field?.value || "").trim();
+        if (!value) return;
+        if (field.tagName === "SELECT" && field.dataset.qid) answers[field.dataset.qid] = value;
+        else notes.push(`${ask.querySelector("label")?.textContent || "Question"}: ${value}`);
+      });
+      if (!Object.keys(answers).length && !notes.length) return toast("Answer at least one question first.", true);
+      node.disabled = true;
+      document.getElementById("progress").innerHTML = `<div class="progress"><div class="stage"><span class="spinner"></span>
+        <span id="progress-text">Reading your answers…</span></div><div class="bar"><span id="bar" style="width:8%"></span></div></div>`;
+      try {
+        const started = await api(`/api/projects/${state.project.id}?action=generate`,
+          { method: "POST", body: { answers, notes: notes.join("\n") } });
+        if (started.reason) toast(started.reason, true);
+        state.clarify = {};
+        await pollJob(started.job.id);
+        state.user = (await api("/api/me")).user;
+      } catch (error) {
+        node.disabled = false;
+        toast(error.message, true);
+      }
+    },
     section: (node) => {
       state.section = node.dataset.section;
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
-      document.getElementById("section-body").innerHTML =
-        sectionNote(state.data?.meta?.sections || {}) + renderSection();
+      document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
     },
     area: (node) => showArea(node.dataset.area),
     "download-md": async () => {
