@@ -144,6 +144,24 @@ def _command_export(args, planner) -> int:
     return 0
 
 
+def _command_digest(args, planner) -> int:
+    from planner.digest import digest as build_digest, render_markdown
+
+    plan = _read_json(args.plan)
+    register = _read_json(args.register) if args.register else {}
+    previous = _read_json(args.previous) if args.previous else None
+    data = build_digest(plan, register, today=args.today, previous=previous, areas=planner.areas)
+    markdown = render_markdown(data)
+    if args.json_path:
+        _write(args.json_path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    if args.md:
+        _write(args.md, markdown)
+        print(f"written to {args.md}")
+    else:
+        sys.stdout.write(markdown)
+    return 0
+
+
 def _command_gate(args) -> int:
     from planner.review import render_review, review
 
@@ -312,6 +330,14 @@ def main(argv: List[str] | None = None) -> int:
     gate_parser.add_argument("--json", dest="json_path", help="write the review data here")
     gate_parser.add_argument("--md", help="write the review here (default: stdout)")
 
+    digest_parser = sub.add_parser("digest", help="is this plan still true? what needs a person now?")
+    digest_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
+    digest_parser.add_argument("--register", help="evidence register JSON")
+    digest_parser.add_argument("--previous", help="the previous plan, to say what moved")
+    digest_parser.add_argument("--today", help="review as of this date (YYYY-MM-DD)")
+    digest_parser.add_argument("--md", help="write the digest here (default: stdout)")
+    digest_parser.add_argument("--json", dest="json_path", help="write the digest data here")
+
     ai_parser = sub.add_parser("ai", help="what model this machine would use, and whether it answers")
     ai_parser.add_argument("--models", action="store_true", help="list the models the endpoint advertises")
     ai_parser.add_argument("--probe", action="store_true",
@@ -377,6 +403,8 @@ def main(argv: List[str] | None = None) -> int:
         return _command_export(args, planner)
     if args.command == "gate":
         return _command_gate(args)
+    if args.command == "digest":
+        return _command_digest(args, planner)
     if args.command == "ai":
         return _command_ai(args)
 

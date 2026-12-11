@@ -532,6 +532,33 @@ class Sharing(ProductTest):
                                  {"name": "Ada", "decision": "approve"})
         self.assertEqual(status, 404)
 
+    def test_a_signature_shows_up_in_the_digest(self):
+        share = self.share()
+        self.call("POST", f"/api/share/{share['token']}/signoff", {"name": "Ada", "decision": "approve"})
+        status, data, _ = self.call("GET", f"/api/versions/{self.version_id}/digest", cookie=self.cookie)
+        self.assertEqual(status, 200)
+        self.assertEqual(data["digest"]["summary"]["approvals"], 1)
+        self.assertIn("Ada", data["markdown"])
+
+    def test_the_register_is_kept_so_the_digest_can_check_it(self):
+        status, before, _ = self.call("GET", f"/api/versions/{self.version_id}/digest", cookie=self.cookie)
+        self.assertFalse(before["digest"]["summary"]["evidence_recorded"])
+        _, template, _ = self.call("GET", f"/api/versions/{self.version_id}/review?template=1",
+                                   cookie=self.cookie)
+        register = template["register"]
+        for index, key in enumerate(list(register["items"])):
+            register["items"][key] = {**register["items"][key], "state": "E", "artefact": "record",
+                                      "url": "https://example.com/x", "date": "2026-12-01", "owner": "PM"}
+            if index > 20:
+                break
+        status, saved, _ = self.call("POST", f"/api/versions/{self.version_id}/review",
+                                     {"register": register, "today": "2026-12-10"}, cookie=self.cookie)
+        self.assertEqual(status, 200)
+        self.assertTrue(saved["saved"])
+        status, after, _ = self.call("GET", f"/api/versions/{self.version_id}/digest", cookie=self.cookie)
+        self.assertTrue(after["digest"]["summary"]["evidence_recorded"])
+        self.assertIn("First gate not open", after["markdown"])
+
     def test_sign_off_never_touches_the_plan(self):
         share = self.share()
         _, before, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.cookie)

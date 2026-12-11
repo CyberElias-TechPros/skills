@@ -20,6 +20,11 @@ The engine was a thing you ran. This is a thing you sign into.
   prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
   workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
   the job summary, so a signed-off gate is a fact in the pipeline.
+- **The living plan: a digest that can only say what the register supports** — `planner digest` and
+  the Overview card report gates open, absent and overdue items, evidence older than 180 days, what
+  moved since the previous version and who has signed it. An unsaved register is stated, not assumed.
+  Reviews now persist their register with the version, so the digest and the next reader see the same
+  evidence.
 - **Read-only review links with client sign-off** — `POST /api/versions/<id>/share` returns
   `/s/<token>`, a server-rendered page that opens without an account, cannot be edited, and works
   printed. Readers record a decision (approve / changes, name, role, note) against that exact

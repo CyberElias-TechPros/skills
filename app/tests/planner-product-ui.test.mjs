@@ -85,6 +85,16 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/versions\/[a-z0-9]+\/digest$/, () => json({ digest: {
+      idea: "a runner app", today: "2026-12-10", summary: { evidence_recorded: true, gates_open: 2,
+        gates_blocked: 6, open_items: 4, blocked_items: 9, stale_items: 1, first_gate_not_open: "G1",
+        approvals: 1, changes_requested: 0, signoffs: 1 },
+      next: [{ gate: "G1", item: "Feasibility", state: "X", why: "nothing recorded for this item",
+               owner: "PM", date: "" }],
+      stale: [{ gate: "G0", item: "Problem", date: "2025-01-01", days: 700 }],
+      changes: { entering: ["P9"], leaving: [], deferred: ["O9"], unknowns_resolved: 2,
+                 unknowns_opened: 0, tiers_moved: {}, identical: false },
+      gates: [], signoffs: [] }, markdown: "# digest" })],
   [/\/api\/versions\/[a-z0-9]+\/share$/, (method) => method === "POST"
     ? json({ share: { token: "tok_abcdefghijkl123456", url: "/s/tok_abcdefghijkl123456",
         label: "client review", signoff: true, created_at: "2026-12-10T10:00:00+00:00", signoffs: [] } })
@@ -209,6 +219,21 @@ check("a link can be closed", Boolean(revoke));
 revoke.click();
 await tick(120);
 check("closing a link deletes it", calls.some((call) => call.method === "DELETE" && /\/api\/shares\//.test(call.path)));
+
+// The living plan: a digest on the overview, saying what is stale and what needs a person.
+window.document.querySelector('.snav button[data-section="overview"]').click();
+await tick(200);
+const digestText = window.document.querySelector("#digest")?.textContent || "";
+if (process.env.DEBUG) {
+  await tick(800);
+  console.log("DEBUG exists:", Boolean(window.document.querySelector("#digest")),
+    "| section:", window.document.querySelector(".snav button[aria-current='true']")?.textContent,
+    "| delta count:", window.document.querySelectorAll(".delta").length);
+  console.log("DEBUG box:", JSON.stringify(digestText).slice(0, 160));
+}
+check("the overview says whether the plan is still true", digestText.includes("Is this plan still true?"), digestText.slice(0, 120));
+check("the digest counts stale evidence", digestText.includes("older than 180 days"));
+check("the digest names the first gate not open", digestText.includes("G1"));
 
 // What-if: the answer comparison is free and says what moves.
 window.document.querySelector('.snav button[data-section="overview"]').click();

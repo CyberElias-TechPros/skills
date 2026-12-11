@@ -26,6 +26,7 @@ from planner import issues as issue_export
 from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
 from planner.product import share as share_page
+from planner.digest import digest as build_digest, render_markdown as render_digest
 from planner.variants import compare as compare_variants, render_markdown as render_variants
 from planner.diff import diff, render_diff
 from planner.engine import Planner
@@ -460,9 +461,31 @@ class App:
                 raise HttpError(405, "method not allowed")
             return 200, self.clarify_version(version, plan, force=bool(query.get("refresh")))
         if action == "review" and method == "POST":
-            result = review(plan, body.get("register") or {}, today=body.get("today"))
-            return 200, {"review": result, "markdown": render_review(result)}
+            register = body.get("register") or {}
+            result = review(plan, register, today=body.get("today"))
+            # The register is what makes the plan checkable later: keep it with the version, so the
+            # digest and the next reader see the same evidence rather than a blank template.
+            self.store.merge_version_meta(version["id"], {"register": register})
+            return 200, {"review": result, "markdown": render_review(result), "saved": True}
+        if action == "digest" and method == "GET":
+            return 200, self.digest(version, plan, user, query)
         raise HttpError(404, f"no action {action}")
+
+    def digest(self, version: dict, plan: dict, user: dict, query: dict) -> dict:
+        """The living plan: what is stale, what is due, what moved, and who has read it."""
+        meta = json.loads(version["meta"] or "{}")
+        register = meta.get("register") or {}
+        shares = self.store.shares_for(version["id"], user["id"])
+        signoffs = [sign for share in shares for sign in share["signoffs"]]
+        previous = None
+        older = [item for item in self.store.versions(version["project_id"]) if item["number"] < version["number"]]
+        if older:
+            older_version = self.store.version(older[0]["id"])
+            if older_version:
+                previous = json.loads(older_version["plan"])
+        data = build_digest(plan, register, today=query.get("today"), previous=previous,
+                            signoffs=signoffs, areas=self.planner.areas)
+        return {"digest": data, "markdown": render_digest(data)}
 
     def share_page_html(self, token: str, *, signed: bool = False, error: str = "") -> Tuple[int, str]:
         """The page a client opens. Server-rendered, no account, no script, nothing editable."""

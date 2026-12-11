@@ -400,6 +400,7 @@
     if (state.project) state.versions = (await api(`/api/projects/${state.project.id}`)).versions || state.versions;
     renderVersion();
     ensureClarify(versionId);
+    if (state.section === "overview") setTimeout(loadDigest, 0);
   }
 
   function renderVersion() {
@@ -593,6 +594,7 @@
         <dt>Roles</dt><dd>${plan.counts.roles} implied${plan.coverage.gaps.length ? ` · nobody yet accountable for ${esc(plan.coverage.gaps.join(", "))}` : ""}</dd>
         <dt>Open questions</dt><dd>${plan.unknowns.length} unanswered</dd>
       </dl>
+      <div id="digest"></div>
       <h3>Next moves</h3>
       ${plan.actions.slice(0, 5).map((action) => `<p><strong>${esc(action.area)} ${esc(action.title)}</strong> — ${esc(action.action)} <span class="meta-line">${esc(action.gate)}</span></p>`).join("")}
     </div>`;
@@ -804,6 +806,47 @@
       <div id="stack"></div>
       <div class="banner info" style="margin-top:16px">Payments are handled on the web only. If you are reading this inside
         an installed app, manage your plan at the web address — nothing is charged from the app.</div></div>`;
+  }
+
+  function digestHtml(data) {
+    const summary = data.summary || {};
+    if (!summary.evidence_recorded) {
+      return `<div class="delta"><strong>Is this plan still true?</strong>
+        <div class="meta-line">No evidence register is saved for this version, so nothing here can be
+          checked yet. Every gate reports blocked until someone records what is true — the review tab
+          has the template.</div></div>`;
+    }
+    const next = (data.next || []).slice(0, 3).map((item) =>
+      `<div><strong>${esc(item.gate)} · ${esc(item.item)}</strong>
+        <span class="meta-line">${esc(item.owner || "no owner")}${item.date ? ` · ${esc(item.date)}` : ""} — ${esc(item.why)}</span></div>`).join("");
+    const changes = data.changes && !data.changes.identical
+      ? `<div class="meta-line">Since the previous version: ${data.changes.entering.length} areas in,
+          ${data.changes.leaving.length} out, ${data.changes.deferred.length} deferred,
+          ${data.changes.unknowns_resolved} questions closed.</div>` : "";
+    return `<div class="delta">
+      <div><strong>Is this plan still true?</strong>
+        <span class="meta-line">${summary.gates_open} gates open · ${summary.gates_blocked} not ·
+          ${summary.open_items} items open · ${summary.stale_items} evidence older than 180 days</span></div>
+      ${summary.first_gate_not_open ? `<div class="meta-line">First gate not open: ${esc(summary.first_gate_not_open)}</div>` : ""}
+      ${next || `<div class="meta-line">Nothing urgent: every item has an owner and a date.</div>`}
+      ${changes}
+      ${summary.signoffs ? `<div class="meta-line">${summary.approvals} approval(s), ${summary.changes_requested} asking for changes.</div>` : ""}
+      <div><button class="ghost small" data-action="digest-md">Download the digest</button></div>
+    </div>`;
+  }
+
+  async function loadDigest() {
+    if (!state.version || !document.getElementById("digest")) return;
+    // The node is replaced whenever the page re-renders, so look it up again after the fetch rather
+    // than writing into a node the user can no longer see.
+    try {
+      const data = await api(`/api/versions/${state.version.id}/digest`);
+      const live = document.getElementById("digest");
+      if (live) live.innerHTML = digestHtml(data.digest);
+    } catch (error) {
+      const live = document.getElementById("digest");
+      if (live) live.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`;
+    }
   }
 
   function variantHtml(delta) {
@@ -1037,6 +1080,7 @@
     section: (node) => {
       state.section = node.dataset.section;
       if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); }, 0);
+      if (state.section === "overview") setTimeout(loadDigest, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
       document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
@@ -1082,6 +1126,12 @@
         download(data.filename, data.content,
           format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/markdown");
         toast(`${data.count} issues exported.`);
+      } catch (error) { toast(error.message, true); }
+    },
+    "digest-md": async () => {
+      try {
+        const data = await api(`/api/versions/${state.version.id}/digest`);
+        download(`plan-digest-v${state.version.number}.md`, data.markdown, "text/markdown");
       } catch (error) { toast(error.message, true); }
     },
     whatif: async () => {

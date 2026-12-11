@@ -278,6 +278,14 @@ diff — areas entering or leaving scope, what is deferred, which questions clos
 It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
 variants per request; nothing is written and no credit is spent.
 
+**A digest** (`planner/digest.py`, and the card at the top of the app's Overview) is the plan
+answering "is this still true?" from the saved register: gates open or not, items absent, items
+open past their date, evidence older than 180 days, what moved since the previous version, and who
+has signed. No register means it says so — it will not invent a green light. `planner digest plan.json
+--register register.json --previous plan-1.json --md digest.md`, or `GET /api/versions/<id>/digest`.
+The register itself is now stored with the version when a review is saved, so this page and the next
+reader look at the same evidence.
+
 **A link someone can open** (`planner/product/share.py`) is a read-only page rendered on the
 server: it opens in a mail client, on a phone and on paper, needs no account and cannot edit
 anything. Whoever you send it to can record a decision — name, role, approve or changes-requested,
