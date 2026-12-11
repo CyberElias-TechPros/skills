@@ -100,6 +100,27 @@ jobs:
           json.dump(register, open("/tmp/full-register.json", "w"))
           PY
           python3 -m planner gate /tmp/plan.json --register /tmp/full-register.json --require G0
+      - name: The skill atlas is consistent, and a path fits a diary
+        run: |
+          python3 tools/build_ai_skills.py --check
+          python3 -m planner skills --background non-technical --goal automate --hours 6 --md /tmp/path.md
+          grep -q "weeks at" /tmp/path.md
+          grep -q "not an endorsement" /tmp/path.md
+          grep -q "What to skip" /tmp/path.md
+          python3 -m planner skills --plan /tmp/plan.json --md /tmp/plan-skills.md
+          grep -q "Skills for this plan" /tmp/plan-skills.md
+          grep -q "^## " /tmp/plan-skills.md
+          # A path that does not fit the hours a person has is a lie; the same inputs must reproduce it.
+          python3 - <<'PY'
+          from planner import skills
+          path = skills.plan_for("software", "job", 10)
+          assert path["weeks"] == -(-path["hours"] // path["hours_per_week"]), path["weeks"]
+          assert skills.render_markdown(path) == skills.render_markdown(skills.plan_for("software", "job", 10))
+          ids = [s["id"] for phase in path["phases"] for s in phase["skills"]]
+          assert len(ids) == len(set(ids)), ids
+          print(f"{len(ids)} skills, {path['hours']} hours, {path['weeks']} weeks at {path['hours_per_week']}/week")
+          PY
+
       - name: The product boots, takes an account and produces a plan
         env:
           PLANNER_DB: planner-data/ci.db

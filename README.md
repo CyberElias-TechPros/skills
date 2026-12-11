@@ -37,6 +37,40 @@ network, no keys:
 **As a package** — `pip install .` gives you `skillrouter` and `skillrouter-mcp`. Or no install at
 all: `./bin/skillrouter ask "wcag audit for procurement"`.
 
+**As a skill generator** — answer three questions (where you are starting, what the learning is for,
+how many hours a week you actually have) and get a path, not a reading list:
+
+```console
+$ python3 -m planner skills --background non-technical --goal automate --hours 6
+# A path to automate work, from a non-technical start
+23 weeks at 6 hours a week · about 138 hours total · mostly Python · atlas verified 2026-12-11
+## Foundations — 4 week(s), 24 hours
+### Workflow automation (24h)
+- [n8n-io/n8n](https://github.com/n8n-io/n8n) — NOASSERTION, TypeScript, 213829 stars
+...
+## What to skip for now
+Geospatial data (32h) — worth 32 hours, but it does not move an automate goal from a non-technical start
+```
+
+The atlas behind it is 50 skills and 463 repositories, every one verified against the GitHub API on
+the day the CSV was written: it exists, it is not archived, and the licence is the one GitHub
+reports. The generator is deterministic — no model, no key, nothing stored — and it is also wired
+into the product: `#/skills` in the browser UI, `GET /api/skills`, `POST /api/skills/plan`, and a
+"What to learn to build this" card on every saved plan (`GET /api/versions/<id>/skills`), ranked by
+how many of *that plan's* required areas each skill serves.
+
+Three honesty rules, and tests that hold them:
+
+- **A short skill says so.** 27 of the 50 have fewer than ten live repositories. The CSV lists what
+  exists and the UI says "short of ten", rather than padding the list with abandoned repos.
+- **A path fits the diary.** The budget is real: hours are summed, prerequisites are learned first,
+  and the weeks come from the hours per week you gave. A 10-hour-a-week job path is 34 weeks, not a
+  wish list of six courses.
+- **A listing is not an endorsement.** Nothing in the atlas was run or audited; the licence shown is
+  GitHub's `spdxId`, including `NOASSERTION` where GitHub could not tell.
+
+→ Method, ranking and limits: [`planner/README.md#skills`](planner/README.md#skills).
+
 **As an app planner** — an idea in, a whole plan out. One sentence about the app and you get the
 profile, the areas that apply, the evidence each needs, the gates, the roles, the risks and the
 questions nobody has answered:
@@ -106,14 +140,16 @@ cd directory && python3 verify.py && python3 build.py   # needs gh auth: hits th
 cd .. && python3 -m router.sync_data                     # copy into the package
 python3 tools/build_plugin.py                            # rebuild plugin skills
 ./bin/skillrouter report --write                         # dated report + snapshot
+python3 tools/build_ai_skills.py                         # re-verify the 50-skill atlas (needs gh auth)
+python3 tools/build_ai_skills.py --check                 # offline: the CSV matches its source
 ```
 
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s planner/tests -t . # 196 tests: engine, review, exports, gates, API, share, teams
+python3 -m unittest discover -s planner/tests -t . # 218 tests: engine, review, exports, gates, API, share, teams, atlas
 python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
-cd app && npm test                                 # 27 ranking-parity + 79 jsdom UI checks
+cd app && npm test                                 # 27 ranking-parity + 89 jsdom UI checks
 ```
 
 CI runs every suite, checks the generated artefacts are current, fails on a high-severity

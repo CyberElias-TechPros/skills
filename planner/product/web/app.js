@@ -78,6 +78,7 @@
     if (parts[0] === "signin") { state.authMode = "login"; return viewAuth(); }
     if (parts[0] === "signup") { state.authMode = "register"; return viewAuth(); }
     if (parts[0] === "pricing") return viewPricing();
+    if (parts[0] === "skills") return viewSkills();
     if (parts[0] === "p" && parts[1]) {
       if (!state.user) return (location.hash = "#/signin");
       return openProject(parts[1], parts[3] || null, parts[5] || "overview");
@@ -95,6 +96,7 @@
       <div class="top">
         <a class="brand" href="#/"><span class="mark">◲</span> Planner</a>
         <span class="grow"></span>
+        <a class="ghost small" href="#/skills" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Skills</a>
         <span class="build">${buildTag()}</span>
         ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
                   <span class="who">${esc(user.email)}</span>
@@ -104,6 +106,89 @@
                    <a class="ghost small" href="#/signin" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Sign in</a>`}
       </div>
       ${inner}`;
+  }
+
+  // ── skills ─────────────────────────────────────────────────
+  async function viewSkills() {
+    if (!state.skillAtlas) {
+      try { state.skillAtlas = await api("/api/skills"); } catch (error) { state.skillAtlas = { error: error.message }; }
+    }
+    const atlas = state.skillAtlas || {};
+    const backgrounds = Object.entries(atlas.backgrounds || {}).map(([id, why]) => ({ id, why }));
+    const goals = Object.entries(atlas.goals || {}).map(([id, why]) => ({ id, why }));
+    const option = (item) => `<option value="${esc(item.id)}" title="${esc(item.why)}">${esc(item.id.replace("-", " "))}</option>`;
+    root.innerHTML = chrome(`
+      <div class="landing">
+        <div class="hero">
+          <div class="eyebrow">${atlas.skills ? `${atlas.skills.length} skills · ${atlas.repositories} repositories · verified ${esc(atlas.verified_on)}` : "AI skill atlas"}</div>
+          <h1>What do you want to be able to do?</h1>
+          <p class="lede">Three honest inputs — where you are, what it is for, and how many hours a week you
+            actually have — and you get a path: what to learn, in what order, with repositories, and what
+            to skip. Deterministic, no model, nothing to sign up for.</p>
+        </div>
+        <div class="section">
+          <div class="qgrid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+            <div class="q"><label for="skill-background">Where you are starting</label>
+              <select id="skill-background">${backgrounds.map(option).join("")}</select></div>
+            <div class="q"><label for="skill-goal">What it is for</label>
+              <select id="skill-goal">${goals.map(option).join("")}</select></div>
+            <div class="q"><label for="skill-hours">Hours a week</label>
+              <input id="skill-hours" type="number" min="1" max="60" value="6"></div>
+            <div class="q"><label for="skill-language">Prefer repositories in</label>
+              <select id="skill-language"><option value="">no preference</option>
+                <option>Python</option><option>TypeScript</option><option>Go</option><option>C++</option></select></div>
+          </div>
+          <div class="actions-row" style="margin-top:10px">
+            <button class="primary" data-action="skill-path">Build my path</button>
+            <span class="hint">A repository in a path is a listing, not an endorsement — licences are as GitHub reports them.</span>
+          </div>
+          <div id="skill-path"></div>
+        </div>
+      </div>`);
+    if (state.skillPath) document.getElementById("skill-path").innerHTML = skillPathHtml(state.skillPath, atlas);
+  }
+
+  function skillPathHtml(path, atlas) {
+    if (!path || !path.phases) return `<div class="banner">${esc(path?.error || "no path")}</div>`;
+    return `<div class="delta"><strong>${esc(path.weeks)} weeks at ${esc(path.hours_per_week)} hours a week</strong>
+        <span class="meta-line">about ${esc(path.hours)} hours · mostly ${esc(path.language)} · atlas verified ${esc(path.verified_on)}</span>
+        <div class="meta-line">${path.notes.map((note) => esc(note)).join(" ")}</div>
+        <div><button class="ghost small" data-action="skill-download">Download this path</button></div></div>
+      ${path.phases.map((phase) => `<div class="section" style="padding-left:0;padding-right:0">
+        <h2>${esc(phase.name)} · ${esc(phase.weeks)} week(s), ${esc(phase.hours)} hours</h2>
+        ${phase.skills.map((skill) => `<div class="card" style="margin-bottom:12px">
+          <h3 style="margin-top:0">${esc(skill.name)} <span class="meta-line">${esc(skill.hours)}h · ${esc(skill.tier)}</span></h3>
+          <p class="meta-line">${esc(skill.why)}</p>
+          ${skill.repositories.map((repo) => `<div><a href="${esc(repo.url)}" target="_blank" rel="noopener noreferrer">${esc(repo.repo)}</a>
+            <span class="meta-line"> · ${esc(repo.licence)} · ${esc(repo.language || "—")} · ${esc(repo.stars)} stars</span></div>`).join("")}
+          ${skill.short ? `<p class="meta-line">${skill.short} short of ten live repositories for this skill — stated, not padded.</p>` : ""}
+        </div>`).join("")}
+        <p><strong>Do this:</strong> ${esc(phase.project)}</p>
+      </div>`).join("")}
+      <div class="section" style="padding-left:0;padding-right:0">
+        <h3>What to skip for now</h3>
+        ${path.skip.map((item) => `<p class="meta-line">${esc(item.name)} (${esc(item.hours)}h) — ${esc(item.why)}</p>`).join("")}
+      </div>`;
+  }
+
+  async function planSkillsHtml() {
+    const box = document.getElementById("plan-skills");
+    if (!box || !state.version) return;
+    try {
+      const data = await api(`/api/versions/${state.version.id}/skills`);
+      const live = document.getElementById("plan-skills");
+      if (!live) return;
+      if (!data.skills?.length) { live.innerHTML = ""; return; }
+      live.innerHTML = `<h3>What to learn to build this</h3>
+        <p class="meta-line">Ranked by how many of this plan's required areas each skill serves. Atlas verified ${esc(data.verified_on)}.</p>
+        ${data.skills.map((skill) => `<div class="card" style="margin-bottom:10px">
+          <strong>${esc(skill.name)}</strong> <span class="meta-line">${esc(skill.hours)}h</span>
+          <div class="meta-line">serves ${esc(skill.area_titles.join(", "))}</div>
+          ${skill.repositories.map((repo) => `<div><a href="${esc(repo.url)}" target="_blank" rel="noopener noreferrer">${esc(repo.repo)}</a>
+            <span class="meta-line"> · ${esc(repo.licence)}</span></div>`).join("")}
+        </div>`).join("")}
+        <p class="meta-line">${esc(data.note)}</p>`;
+    } catch { /* a plan without the atlas still works */ }
   }
 
   // ── landing ────────────────────────────────────────────────
@@ -418,7 +503,7 @@
     if (state.project) state.versions = (await api(`/api/projects/${state.project.id}`)).versions || state.versions;
     renderVersion();
     ensureClarify(versionId);
-    if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); }, 0);
+    if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); planSkillsHtml(); }, 0);
   }
 
   function renderVersion() {
@@ -613,6 +698,7 @@
         <dt>Open questions</dt><dd>${plan.unknowns.length} unanswered</dd>
       </dl>
       <div id="digest"></div>
+      <div id="plan-skills"></div>
       <div class="section" style="padding-left:0;padding-right:0">
         <h3>Ask this plan</h3>
         <p class="meta-line">Answers are quotations from the plan with their source, not a model's summary:
@@ -1187,7 +1273,7 @@
     section: (node) => {
       state.section = node.dataset.section;
       if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); loadCompliance(); loadActivity(); }, 0);
-      if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); }, 0);
+      if (state.section === "overview") setTimeout(() => { loadDigest(); loadTeam(); planSkillsHtml(); }, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
       document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
@@ -1261,6 +1347,38 @@
         toast(`Invited ${email}. They need an account with that address.`);
         await loadTeam();
       } catch (error) { toast(error.message, true); }
+    },
+    "skill-path": async (node) => {
+      const background = document.getElementById("skill-background")?.value;
+      const goal = document.getElementById("skill-goal")?.value;
+      const hours = Number(document.getElementById("skill-hours")?.value || 6);
+      const language = document.getElementById("skill-language")?.value || null;
+      const out = document.getElementById("skill-path");
+      node.disabled = true;
+      out.innerHTML = `<p class="meta-line">Choosing, in order, with the hours you have…</p>`;
+      try {
+        const data = await api("/api/skills/plan", { method: "POST", body: { background, goal, hours, language } });
+        state.skillPath = data.path;
+        out.innerHTML = skillPathHtml(data.path, state.skillAtlas);
+      } catch (error) {
+        out.innerHTML = `<div class="banner bad">${esc(error.message)}</div>`;
+      } finally { node.disabled = false; }
+    },
+    "skill-download": () => {
+      const path = state.skillPath;
+      if (!path) return;
+      const lines = [`# A path to ${path.goal} work, from a ${path.background} start`, "",
+        `${path.weeks} weeks at ${path.hours_per_week} hours a week. Atlas verified ${path.verified_on}.`, ""];
+      path.phases.forEach((phase) => {
+        lines.push(`## ${phase.name} — ${phase.weeks} week(s)`, "");
+        phase.skills.forEach((skill) => {
+          lines.push(`### ${skill.name} (${skill.hours}h)`, skill.why);
+          skill.repositories.forEach((repo) => lines.push(`- [${repo.repo}](${repo.url}) — ${repo.licence}`));
+          lines.push("");
+        });
+        lines.push(`**Do this:** ${phase.project}`, "");
+      });
+      download("ai-skill-path.md", lines.join("\n"), "text/markdown");
     },
     template: (node) => {
       const template = (state.templates || []).find((item) => item.id === node.dataset.template);

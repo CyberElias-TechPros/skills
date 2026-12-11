@@ -1,6 +1,6 @@
 /* The shell, offline. Plans are the server's: they are never cached here, because a plan belongs to
    an account and a phone in a pocket should not hand somebody else's plan to the next person. */
-const CACHE = "planner-shell-v9";
+const CACHE = "planner-shell-v10";
 const SHELL = ["/", "/app.js", "/styles.css", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

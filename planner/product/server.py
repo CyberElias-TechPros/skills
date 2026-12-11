@@ -27,7 +27,10 @@ from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
 from planner.product import share as share_page
 from planner.compliance import pack as compliance_pack
-from planner.digest import digest as build_digest, render_markdown as render_digest
+from planner.digest import digest as build_digest
+from planner.digest import render_markdown as render_digest
+from planner.skills import (BACKGROUNDS, GOALS, catalogue as skill_catalogue,
+                            verified_on as skills_verified_on)
 from planner.variants import compare as compare_variants, render_markdown as render_variants
 from planner.diff import diff, render_diff
 from planner.engine import Planner
@@ -115,6 +118,28 @@ class App:
             return 200, {"ok": True, "version": VERSION, "build": BUILD}
         if method == "GET" and path == "/api/config":
             return 200, self.config()
+
+        if method == "GET" and path == "/api/skills":
+            rows = skill_catalogue()
+            return 200, {"skills": [{key: row[key] for key in
+                                     ("id", "name", "category", "tier", "hours", "verified_on")}
+                                    | {"repositories": len(row["repositories"]), "short": row["short"]}
+                                    for row in rows],
+                         "repositories": sum(len(row["repositories"]) for row in rows),
+                         "verified_on": skills_verified_on(),
+                         "backgrounds": BACKGROUNDS, "goals": GOALS}
+        if method == "POST" and path == "/api/skills/plan":
+            if not self.limiter.allow(f"skills:{ctx.get('ip', '')}", 30, 600):
+                raise HttpError(429, "slow down a little")
+            from planner.skills import plan_for
+            try:
+                path_payload = plan_for(str(body.get("background") or ""), str(body.get("goal") or ""),
+                                        body.get("hours") if body.get("hours") not in (None, "") else 6,
+                                        language=body.get("language") or None,
+                                        known=[str(item) for item in (body.get("known") or [])])
+            except ValueError as error:
+                raise HttpError(400, str(error)) from None
+            return 200, {"path": path_payload}
 
         if method == "GET" and path == "/api/templates":
             from planner.templates import list_templates
@@ -540,6 +565,9 @@ class App:
             from planner.ask import ask as ask_plan
             composed = json.loads(version["composed"] or "{}")
             return 200, ask_plan(plan, composed, question[:300], areas=self.planner.areas)
+        if action == "skills" and method == "GET":
+            from planner.skills import for_plan
+            return 200, for_plan(plan, self.planner.areas, limit=5)
         if action == "comments":
             return 200, self.comments(version, user, method, body)
         if action == "compliance" and method == "GET":

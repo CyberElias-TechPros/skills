@@ -685,6 +685,56 @@ class TeamWorkspaces(ProductTest):
         self.assertEqual(status, 400)
 
 
+class SkillsApi(ProductTest):
+    """The atlas is served as data, and a path is computed, not fetched."""
+
+    def test_the_atlas_is_public_and_says_when_it_was_verified(self):
+        status, data, _ = self.call("GET", "/api/skills")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(len(data["skills"]), 50)
+        self.assertEqual(data["repositories"], sum(row["repositories"] for row in data["skills"]))
+        self.assertGreaterEqual(data["repositories"], 450)
+        self.assertRegex(data["verified_on"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertIn("automate", data["goals"])
+        self.assertIn("non-technical", data["backgrounds"])
+        self.assertNotIn("repositories_by_skill", data)
+
+    def test_a_path_needs_no_account(self):
+        status, data, _ = self.call("POST", "/api/skills/plan",
+                                    {"background": "non-technical", "goal": "automate", "hours": 6})
+        self.assertEqual(status, 200, data)
+        path = data["path"]
+        self.assertEqual(path["weeks"], -(-path["hours"] // path["hours_per_week"]))
+        self.assertTrue(path["phases"])
+        self.assertTrue(all(skill["repositories"] for phase in path["phases"] for skill in phase["skills"]))
+
+    def test_a_bad_background_is_a_400_not_a_guess(self):
+        status, data, _ = self.call("POST", "/api/skills/plan", {"background": "wizard", "goal": "job"})
+        self.assertEqual(status, 400, data)
+        status, data, _ = self.call("POST", "/api/skills/plan", {"background": "software", "goal": "job", "hours": 0})
+        self.assertEqual(status, 400, data)
+
+    def test_a_plan_says_which_skills_it_needs(self):
+        cookie = self.account("skills@example.com")
+        project = self.project(cookie)
+        job, _ = self.generate(cookie, project)
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}/skills", cookie=cookie)
+        self.assertEqual(status, 200, data)
+        self.assertTrue(data["skills"])
+        self.assertIn("not an endorsement", data["note"])
+        for skill in data["skills"]:
+            self.assertTrue(skill["repositories"])
+            self.assertLessEqual(len(skill["repositories"]), 2)
+
+    def test_someone_elses_plan_is_not_readable(self):
+        owner = self.account("skills-owner@example.com")
+        stranger = self.account("skills-stranger@example.com")
+        project = self.project(owner)
+        job, _ = self.generate(owner, project)
+        status, data, _ = self.call("GET", f"/api/versions/{job['version_id']}/skills", cookie=stranger)
+        self.assertIn(status, (403, 404), data)
+
+
 class AiComposition(ProductTest):
     model = FakeModel()
 

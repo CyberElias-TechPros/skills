@@ -144,6 +144,36 @@ def _command_export(args, planner) -> int:
     return 0
 
 
+def _command_skills(args, planner) -> int:
+    from planner import skills as atlas
+
+    if args.plan:
+        data = atlas.for_plan(_read_json(args.plan), planner.areas)
+    elif args.background and args.goal:
+        known = [item for item in (args.known or "").split(",") if item.strip()]
+        try:
+            data = atlas.plan_for(args.background, args.goal, args.hours, language=args.language, known=known)
+        except ValueError as error:
+            raise SystemExit(str(error)) from None
+    else:
+        rows = atlas.catalogue()
+        print(f"{len(rows)} skills · {sum(len(row['repositories']) for row in rows)} repositories · "
+              f"verified {atlas.verified_on()}")
+        for row in rows:
+            print(f"  {row['id']:22} {row['tier']} {row['hours']:3}h {len(row['repositories']):2} repos  {row['name']}")
+        print("\nGive --background and --goal for a path, or --plan plan.json for what a plan needs.")
+        return 0
+    markdown = atlas.render_markdown(data)
+    if args.md:
+        _write(args.md, markdown)
+        print(f"written to {args.md}")
+    else:
+        sys.stdout.write(markdown)
+    if args.json_path:
+        _write(args.json_path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return 0
+
+
 def _command_compliance(args) -> int:
     from planner.compliance import pack
 
@@ -354,6 +384,18 @@ def main(argv: List[str] | None = None) -> int:
     gate_parser.add_argument("--json", dest="json_path", help="write the review data here")
     gate_parser.add_argument("--md", help="write the review here (default: stdout)")
 
+    skills_parser = sub.add_parser("skills", help="the AI skill atlas, and a learning path for a person")
+    skills_parser.add_argument("--background", choices=["non-technical", "software", "data", "creative", "business"],
+                               help="where you are starting from")
+    skills_parser.add_argument("--goal", choices=["job", "freelance", "automate", "build", "govern"],
+                               help="what the learning is for")
+    skills_parser.add_argument("--hours", type=int, default=6, help="hours a week you can spend (default 6)")
+    skills_parser.add_argument("--language", help="prefer repositories in this language")
+    skills_parser.add_argument("--known", help="comma-separated skill ids you already have")
+    skills_parser.add_argument("--plan", help="show the skills a saved plan needs instead of a path")
+    skills_parser.add_argument("--md", help="write Markdown here (default: stdout)")
+    skills_parser.add_argument("--json", dest="json_path", help="write the data here")
+
     compliance_parser = sub.add_parser("compliance", help="starter DPIA, data map, WCAG and ASVS documents")
     compliance_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
     compliance_parser.add_argument("--composed", help="version JSON with a composed section, for data entities")
@@ -434,6 +476,8 @@ def main(argv: List[str] | None = None) -> int:
         return _command_export(args, planner)
     if args.command == "gate":
         return _command_gate(args)
+    if args.command == "skills":
+        return _command_skills(args, planner)
     if args.command == "compliance":
         return _command_compliance(args)
     if args.command == "digest":

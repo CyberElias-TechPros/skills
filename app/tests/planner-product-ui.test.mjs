@@ -85,6 +85,34 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/skills$/, () => json({ skills: new Array(50).fill(null).map((_, index) =>
+      ({ id: "s" + index, name: "Skill " + index, category: "engineering", tier: "E", hours: 20,
+         verified_on: "2026-12-11", repositories: 9, short: 1 })),
+      repositories: 463, verified_on: "2026-12-11",
+      backgrounds: { "non-technical": "not a developer", software: "you build software" },
+      goals: { automate: "automate parts of your job", job: "get hired" } })],
+  [/\/api\/skills\/plan$/, () => json({ path: {
+      background: "non-technical", goal: "automate", hours_per_week: 6, weeks: 23, hours: 138,
+      language: "Python", verified_on: "2026-12-11",
+      phases: [{ name: "Foundations", weeks: 4, hours: 24, project: "Automate one step of your week.",
+                 skills: [{ id: "workflow-automation", name: "Workflow automation", tier: "F", hours: 24,
+                            why: "shortest route from where you are", short: 0,
+                            repositories: [{ repo: "n8n-io/n8n", url: "https://github.com/n8n-io/n8n",
+                                             licence: "NOASSERTION", language: "TypeScript", stars: 213829 }] }] },
+                { name: "Applied", weeks: 10, hours: 60, project: "Build a document ingest.",
+                  skills: [{ id: "document-ops", name: "Document management and OCR", tier: "A", hours: 24,
+                             why: "paper in, structure out", short: 1,
+                             repositories: [{ repo: "paperless-ngx/paperless-ngx",
+                                              url: "https://github.com/paperless-ngx/paperless-ngx",
+                                              licence: "GPL-3.0", language: "Python", stars: 30000 }] }] }],
+      skip: [{ id: "geospatial", name: "Geospatial data", hours: 32, why: "does not move an automate goal" }],
+      notes: ["Hours are estimates from the atlas, not promises."] } })],
+  [/\/api\/versions\/[a-z0-9]+\/skills$/, () => json({ skills: [
+      { id: "rag", name: "Retrieval-augmented generation", hours: 32, areas: ["T3", "R2"],
+        area_titles: ["Data model, ownership, and lifecycle", "Privacy and personal data"],
+        repositories: [{ repo: "run-llama/llama_index", url: "https://github.com/run-llama/llama_index",
+                         licence: "MIT" }], verified_on: "2026-12-11" }],
+      verified_on: "2026-12-11", note: "Ranked by how many required areas each skill serves." })],
   [/\/api\/templates$/, () => json({ templates: [
       { id: "marketplace", name: "Two-sided marketplace", idea: "a marketplace where farmers sell produce to restaurants",
         answers: { nature: "marketplace" }, why: "the hardest archetype", profile: "C3 · A2 · P5",
@@ -288,6 +316,31 @@ if (process.env.DEBUG) {
 check("the overview says whether the plan is still true", digestText.includes("Is this plan still true?"), digestText.slice(0, 120));
 check("the digest counts stale evidence", digestText.includes("older than 180 days"));
 check("the digest names the first gate not open", digestText.includes("G1"));
+
+// The overview says what a person would have to learn to build this plan.
+await tick(250);
+const planSkills = window.document.querySelector("#plan-skills")?.textContent || "";
+check("the overview says what to learn for this plan", planSkills.includes("Retrieval-augmented generation"), planSkills.slice(0, 120));
+check("and which areas that skill serves", planSkills.includes("Privacy and personal data"));
+
+// The skill atlas: three inputs in, a path with phases and repositories out.
+const beforeSkills = window.location.hash;
+window.location.hash = "#/skills";
+await new Promise((done) => setTimeout(done, 200));
+check("the skills view asks where you are starting", Boolean(window.document.querySelector("#skill-background")));
+check("it asks what the learning is for", Boolean(window.document.querySelector("#skill-goal")));
+check("it says how big the atlas is", window.document.body.textContent.includes("463 repositories"));
+window.document.querySelector('[data-action="skill-path"]').click();
+await tick(200);
+const pathText = window.document.querySelector("#skill-path")?.textContent || "";
+check("a path comes back with its weeks", pathText.includes("23 weeks"), pathText.slice(0, 120));
+check("the path names its first skill", pathText.includes("Workflow automation"));
+check("the path links a repository", Boolean(window.document.querySelector('#skill-path a[href*="n8n"]')));
+check("the path says what to skip", pathText.includes("Geospatial data"));
+check("a short skill is admitted, not padded", pathText.includes("short of ten live repositories"));
+window.location.hash = beforeSkills;
+window.dispatchEvent(new window.Event("hashchange"));
+await tick(250);
 
 // Ask the plan: retrieval with citations, never a paraphrase.
 window.document.querySelector("#ask-question").value = "what evidence closes privacy?";

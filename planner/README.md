@@ -345,6 +345,57 @@ leave the machine the server runs on.
 Server tests drive the same endpoints the browser does (`planner/tests/test_web.py`), so a broken
 route fails CI without a headless browser.
 
+## Skills
+
+The skill generator answers a different question from the planner: not "what does this app need" but
+"what do *you* need to learn to be able to do this". Three inputs — background, goal, hours a week —
+and one deterministic path out.
+
+```console
+$ python3 -m planner skills                                  # 50 skills, 463 repositories, verified date
+$ python3 -m planner skills --background data --goal build --hours 12
+$ python3 -m planner skills --plan /tmp/plan.json            # what a saved plan needs
+$ python3 -m planner skills --background creative --goal freelance --hours 8 --language TypeScript --json path.json
+```
+
+**Where the data comes from.** `tools/ai_skills_source.py` holds the 50 skills — the 20 the brief
+named, 30 more across applied AI (vector search, recommenders, causal inference, forecasting,
+reinforcement learning, graph ML), operations (document ops, finance ops, CRM, support, marketing
+analytics, messaging, knowledge management) and hard domains (geospatial, IoT, robotics, climate,
+education, science) — each with a candidate list of repositories. `tools/build_ai_skills.py` asks the
+GitHub GraphQL API about every candidate, drops anything missing, archived or too thin, keeps the
+first ten that survive, and writes `planner/data/ai-skills.csv` with the licence, language, stars,
+last push and the day it was verified. `--check` re-reads that CSV offline and fails if it disagrees
+with the source: a header, a skill id, a duplicate, an archived row, a date that is not a date.
+
+**How a path is chosen.** Tiers (`F` foundation, `E` engineering, `A` application, `S` assurance)
+weight a skill, the background and goal multiply it, and a per-goal spine (`SPINE`) makes sure the
+first thing you learn is the thing that unlocks the rest. Then:
+
+1. **A budget, not a wish list.** `automate` gets ~100 hours, `govern` 120, `freelance` 150, `build`
+   180, `job` 200. The generator stops when the budget is spent, and never starts a second
+   60-hour skill while the first is unfinished.
+2. **Prerequisites first.** Closure pulls in what a chosen skill depends on and orders phases so
+   nothing appears before its prerequisite — or is skipped entirely if you said you know it.
+3. **Phases you can act on.** Foundations, Applied, Proof: each phase sums to its own hours, each
+   carries one build task, and the total adds 35% for building the proof.
+4. **What to skip, and why.** Three skills that score lowest *for your goal and background* are
+   named with the reason, so the path is a decision rather than a list of everything.
+
+`weeks = ceil(hours / hours_per_week)`, and a test checks that for every background, every goal and
+several diaries. Same inputs, same path, byte for byte — no model, no key, no account.
+
+**In the product.** `GET /api/skills` (public) returns the atlas summary and the background/goal
+lists; `POST /api/skills/plan` computes a path (30 requests per 10 minutes per IP); `GET
+/api/versions/<id>/skills` returns the five skills that serve the most of *that* plan's required
+areas, each with two repositories. The page at `#/skills` does the same without an account, and every
+saved plan gets a "What to learn to build this" card on its overview.
+
+**What it will not do.** It will not invent a repository: 27 of the 50 skills have fewer than ten
+live repositories, and the CSV and the page both say "short of ten" instead of padding. It will not
+audit code: a licence is GitHub's `spdxId`, and `NOASSERTION` means exactly that. And it will not
+promise a job: 34 weeks at 10 hours a week is an estimate of workload, not an outcome.
+
 ## Adding a rule
 
 1. Find the trigger in `app-planning/ASSESSMENT.md` (Part B) and the areas it obliges in `MASTER.md`.
@@ -366,7 +417,7 @@ route fails CI without a headless browser.
 ## Tests
 
 ```console
-$ python3 -m unittest discover -s planner/tests -t .   # 100 tests, engine to product
+$ python3 -m unittest discover -s planner/tests -t .   # 218 tests, engine to product
 $ python3 -m unittest router.tests.test_router         # includes plan_app, compose_plan, review_plan
 $ (cd app && npm test)                                 # the pages, in a DOM
 ```
