@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 from contextlib import contextmanager
 import sqlite3
 import uuid
@@ -79,7 +80,31 @@ CREATE TABLE IF NOT EXISTS webhooks (
     payload TEXT NOT NULL,
     received_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS shares (
+    token TEXT PRIMARY KEY,
+    version_id TEXT NOT NULL REFERENCES versions(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    signoff INTEGER NOT NULL DEFAULT 0,
+    revoked INTEGER NOT NULL DEFAULT 0,
+    opens INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    last_opened_at TEXT
+);
+CREATE TABLE IF NOT EXISTS signoffs (
+    id TEXT PRIMARY KEY,
+    token TEXT NOT NULL REFERENCES shares(token) ON DELETE CASCADE,
+    version_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT '',
+    decision TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    ip TEXT
+);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_shares_version ON shares(version_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_signoffs_token ON signoffs(token, created_at);
 CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_versions_project ON versions(project_id, number DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id, created_at DESC);
@@ -284,6 +309,68 @@ class Store:
             return
         with self._conn() as conn:
             conn.execute(f"UPDATE jobs SET {sets}, updated_at = ? WHERE id = ?", (*values, now(), job_id))
+
+    # ----------------------------------------------------------------- shares
+    def create_share(self, version_id: str, user_id: int, label: str = "", signoff: bool = False) -> Dict:
+        token = secrets.token_urlsafe(18)
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO shares (token, version_id, user_id, label, signoff, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (token, version_id, user_id, label[:80], 1 if signoff else 0, now()))
+            row = conn.execute("SELECT * FROM shares WHERE token = ?", (token,)).fetchone()
+        return dict(row)
+
+    def share(self, token: str) -> Optional[Dict[str, Any]]:
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT s.*, v.plan, v.composed, v.meta, v.number, p.idea, p.title, p.id AS project_id"
+                " FROM shares s JOIN versions v ON v.id = s.version_id"
+                " JOIN projects p ON p.id = v.project_id WHERE s.token = ?", (token,)).fetchone()
+        return dict(row) if row else None
+
+    def shares_for(self, version_id: str, user_id: int) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT * FROM shares WHERE version_id = ? AND user_id = ? ORDER BY created_at DESC",
+                (version_id, user_id)).fetchall()
+            result = []
+            for row in rows:
+                share = dict(row)
+                share["signoffs"] = [dict(item) for item in conn.execute(
+                    "SELECT name, role, decision, note, created_at FROM signoffs"
+                    " WHERE token = ? ORDER BY created_at", (row["token"],)).fetchall()]
+                result.append(share)
+        return result
+
+    def signoffs_for(self, token: str) -> List[Dict[str, Any]]:
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT name, role, decision, note, created_at FROM signoffs"
+                " WHERE token = ? ORDER BY created_at", (token,)).fetchall()
+        return [dict(row) for row in rows]
+
+    def revoke_share(self, token: str, user_id: int) -> bool:
+        with self._conn() as conn:
+            cursor = conn.execute("UPDATE shares SET revoked = 1 WHERE token = ? AND user_id = ?",
+                                  (token, user_id))
+        return cursor.rowcount > 0
+
+    def touch_share(self, token: str) -> None:
+        with self._conn() as conn:
+            conn.execute("UPDATE shares SET opens = opens + 1, last_opened_at = ? WHERE token = ?",
+                         (now(), token))
+
+    def add_signoff(self, token: str, version_id: str, name: str, role: str, decision: str,
+                    note: str, ip: str) -> Dict[str, Any]:
+        signoff_id = new_id()
+        with self._conn() as conn:
+            conn.execute(
+                "INSERT INTO signoffs (id, token, version_id, name, role, decision, note, created_at, ip)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (signoff_id, token, version_id, name[:80], role[:80], decision[:20], note[:2000], now(), ip))
+            row = conn.execute("SELECT * FROM signoffs WHERE id = ?", (signoff_id,)).fetchone()
+        return dict(row)
 
     # ----------------------------------------------------------------- events
     def event(self, user_id: Optional[int], kind: str, detail: str = "") -> None:

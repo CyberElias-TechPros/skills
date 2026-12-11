@@ -278,6 +278,13 @@ diff — areas entering or leaving scope, what is deferred, which questions clos
 It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
 variants per request; nothing is written and no credit is spent.
 
+**A link someone can open** (`planner/product/share.py`) is a read-only page rendered on the
+server: it opens in a mail client, on a phone and on paper, needs no account and cannot edit
+anything. Whoever you send it to can record a decision — name, role, approve or changes-requested,
+a note, a timestamp — against that exact version. The owner sees opens, decisions and who made
+them, and can close the link; a closed link is a 404 with an explanation, not a silent failure.
+Sign-off is a record that someone read it, and the page says so: it is not a legal signature.
+
 ```
 GET  /api/versions/<id>/issues?format=json|csv|md[&unknowns=1]
 GET  /api/versions/<id>/stack[?limit=3&permissive=1]

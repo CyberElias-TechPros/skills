@@ -793,6 +793,14 @@
       </div>
       <p class="meta-line">In CI: <code>python3 -m planner gate plan.json --register register.json --require G3</code>
         exits non-zero until that gate has evidence.</p>
+      <h3 style="margin-top:26px">Send it to someone who has to say yes</h3>
+      <p>A read-only link opens in any browser — no account, nothing editable — and anyone you send it
+        to can record a decision against this exact version, with their name and a date.</p>
+      <div class="actions-row">
+        <button data-action="create-share">Create a review link</button>
+        <span class="meta-line">Approval is a record that someone read it, not a legal signature.</span>
+      </div>
+      <div id="shares"></div>
       <div id="stack"></div>
       <div class="banner info" style="margin-top:16px">Payments are handled on the web only. If you are reading this inside
         an installed app, manage your plan at the web address — nothing is charged from the app.</div></div>`;
@@ -821,6 +829,26 @@
         ? `<div class="meta-line">Tiers: ${Object.entries(delta.profile_changes).map(([axis, pair]) => `${esc(axis)} ${esc(pair[0])} → ${esc(pair[1])}`).join(" · ")}</div>` : ""}
       <div class="meta-line">Re-planning would produce exactly this, and a version you can diff.</div>
     </div>`;
+  }
+
+  async function loadShares() {
+    const box = document.getElementById("shares");
+    if (!box || !state.version) return;
+    try {
+      const data = await api(`/api/versions/${state.version.id}/share`);
+      const shares = (data.shares || []).filter((item) => !item.revoked);
+      if (!shares.length) { box.innerHTML = ""; return; }
+      box.innerHTML = `<table class="stack-table"><thead><tr><th>Link</th><th>Opened</th>
+        <th>Decisions</th><th></th></tr></thead><tbody>${shares.map((item) => `<tr>
+          <td><a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.label || "review link")}</a>
+            <div class="meta-line">${esc(item.created_at.slice(0, 10))}${item.signoff ? " · sign-off on" : " · read only"}</div></td>
+          <td class="meta-line">${item.opens} time${item.opens === 1 ? "" : "s"}</td>
+          <td class="meta-line">${item.signoffs.length
+            ? item.signoffs.map((who) => `${esc(who.name)} ${who.decision === "approve" ? "approved" : "wants changes"}`).join("<br>")
+            : "none yet"}</td>
+          <td><button class="ghost small" data-action="revoke-share" data-token="${esc(item.token)}">Close</button></td>
+          </tr>`).join("")}</tbody></table>`;
+    } catch (error) { box.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`; }
   }
 
   async function loadStack() {
@@ -1008,7 +1036,7 @@
     },
     section: (node) => {
       state.section = node.dataset.section;
-      if (state.section === "export") setTimeout(loadStack, 0);
+      if (state.section === "export") setTimeout(() => { loadStack(); loadShares(); }, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
       document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
@@ -1026,6 +1054,26 @@
         "application/json");
     },
     print: () => window.print(),
+    "create-share": async (node) => {
+      if (node.disabled) return;
+      node.disabled = true;
+      try {
+        const data = await api(`/api/versions/${state.version.id}/share`,
+          { method: "POST", body: { label: "client review", signoff: true } });
+        await loadShares();
+        const url = `${location.origin}${data.share.url}`;
+        try { await navigator.clipboard.writeText(url); toast("Link copied to the clipboard."); }
+        catch { window.prompt("Copy this link:", url); }
+      } catch (error) { toast(error.message, true); }
+      finally { node.disabled = false; }
+    },
+    "revoke-share": async (node) => {
+      try {
+        await api(`/api/shares/${node.dataset.token}`, { method: "DELETE" });
+        await loadShares();
+        toast("Link closed.");
+      } catch (error) { toast(error.message, true); }
+    },
     issues: async (node) => {
       const format = node.dataset.format || "csv";
       const unknowns = document.getElementById("with-unknowns")?.checked ? "&unknowns=1" : "";

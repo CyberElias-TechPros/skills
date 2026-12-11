@@ -25,6 +25,7 @@ from planner.ai import Model, ModelError, load
 from planner import issues as issue_export
 from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
+from planner.product import share as share_page
 from planner.variants import compare as compare_variants, render_markdown as render_variants
 from planner.diff import diff, render_diff
 from planner.engine import Planner
@@ -163,6 +164,21 @@ class App:
         if match:
             self.require(user)
             return self.project_route(method, match.group(1), user, query, body)
+
+        match = re.fullmatch(r"/api/share/([A-Za-z0-9_-]{16,64})/signoff", path)
+        if match:
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            return 200, self.sign_off(match.group(1), body, ctx)
+        match = re.fullmatch(r"/api/shares/([A-Za-z0-9_-]{16,64})", path)
+        if match:
+            self.require(user)
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            if not self.store.revoke_share(match.group(1), user["id"]):
+                raise HttpError(404, "no such link")
+            self.store.event(user["id"], "share.revoked", match.group(1)[:8])
+            return 200, {"ok": True}
 
         match = re.fullmatch(r"/api/versions/([a-f0-9]{12,32})", path)
         if match:
@@ -419,6 +435,26 @@ class App:
             if method != "POST":
                 raise HttpError(405, "method not allowed")
             return 200, self.variants(version, plan, user, body)
+        if action == "share":
+            self.require(user)
+            if method == "GET":
+                return 200, {"shares": [
+                    {"token": item["token"], "url": f"/s/{item['token']}", "label": item["label"],
+                     "signoff": bool(item["signoff"]), "revoked": bool(item["revoked"]),
+                     "opens": item["opens"], "created_at": item["created_at"],
+                     "last_opened_at": item["last_opened_at"], "signoffs": item["signoffs"]}
+                    for item in self.store.shares_for(version["id"], user["id"])]}
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            if not self.limiter.allow(f"share:{user['id']}", 30, 3600):
+                raise HttpError(429, "too many links; wait a little")
+            record = self.store.create_share(version["id"], user["id"],
+                                             label=str(body.get("label") or "")[:80],
+                                             signoff=bool(body.get("signoff")))
+            self.store.event(user["id"], "share.created", f"{version['id']}:{record['token'][:8]}")
+            return 200, {"share": {"token": record["token"], "url": f"/s/{record['token']}",
+                                   "label": record["label"], "signoff": bool(record["signoff"]),
+                                   "created_at": record["created_at"], "signoffs": []}}
         if action == "clarify":
             if method != "POST":
                 raise HttpError(405, "method not allowed")
@@ -427,6 +463,53 @@ class App:
             result = review(plan, body.get("register") or {}, today=body.get("today"))
             return 200, {"review": result, "markdown": render_review(result)}
         raise HttpError(404, f"no action {action}")
+
+    def share_page_html(self, token: str, *, signed: bool = False, error: str = "") -> Tuple[int, str]:
+        """The page a client opens. Server-rendered, no account, no script, nothing editable."""
+        record = self.store.share(token)
+        if not record or record["revoked"]:
+            return 404, ("<!doctype html><meta charset='utf-8'><title>Link closed</title>"
+                         "<main style='font:16px/1.6 system-ui;max-width:38rem;margin:15vh auto;padding:0 22px'>"
+                         "<h1>This link is closed</h1><p>It was revoked, or it never existed. Ask whoever "
+                         "sent it for a current one.</p></main>")
+        plan = json.loads(record["plan"])
+        composed = json.loads(record["composed"] or "{}")
+        meta = json.loads(record["meta"] or "{}")
+        markdown = render_document(plan, composed, meta, self.planner.areas)
+        signoffs = self.store.signoffs_for(token)
+        message = ""
+        if signed:
+            message = "Your decision is recorded against this version."
+        if error:
+            message = error
+        self.store.touch_share(token)
+        # The form stays available after someone signs: several people sign one version, and each
+        # decision is its own record. The message says the last one was saved, not that the page is done.
+        return 200, share_page.render(token, record, plan, markdown, signoffs,
+                                      can_sign=bool(record["signoff"]), message=message)
+
+    def sign_off(self, token: str, body: dict, ctx: dict) -> dict:
+        """A reader's decision, recorded. Public by design: the link is the credential."""
+        if not self.limiter.allow(f"sign:{ctx.get('ip', '')}", 20, 3600):
+            raise HttpError(429, "too many attempts; wait a little")
+        record = self.store.share(token)
+        if not record or record["revoked"]:
+            raise HttpError(404, "no such link")
+        if not record["signoff"]:
+            raise HttpError(403, "this link does not accept sign-off")
+        name = str(body.get("name") or "").strip()
+        decision = str(body.get("decision") or "").strip().lower()
+        if len(name) < 2:
+            raise HttpError(400, "a name is required — it is the record")
+        if decision not in ("approve", "changes"):
+            raise HttpError(400, "decision must be approve or changes")
+        saved = self.store.add_signoff(token, record["version_id"], name,
+                                      str(body.get("role") or "").strip(), decision,
+                                      str(body.get("note") or "").strip(), ctx.get("ip", ""))
+        self.store.event(record["user_id"], "signoff.recorded",
+                         f"v{record['number']} {decision} by {name[:40]}")
+        return {"signoff": {key: saved[key] for key in ("name", "role", "decision", "note", "created_at")},
+                "version": record["number"]}
 
     def variants(self, version: dict, plan: dict, user: dict, body: dict) -> dict:
         """The plan computed under other answers, diffed. Deterministic, so it costs nothing."""
@@ -598,6 +681,22 @@ class Handler(BaseHTTPRequestHandler):
             # version of the app that no longer exists. Everything else may be cached briefly.
             self._send(200, handle.read(), content_type, extra={"Cache-Control": "no-cache"})
 
+    def _redirect(self, location: str) -> None:
+        self.send_response(303)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
+    def _form(self) -> dict:
+        """A plain HTML form posts urlencoded, not JSON; the sign-off page is the only such caller."""
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > 64 * 1024:
+            raise HttpError(413, "request too large")
+        raw = self.rfile.read(length) if length else b""
+        parsed = urllib.parse.parse_qs(raw.decode("utf-8", "replace"))
+        return {key: values[-1][:4000] for key, values in parsed.items()}
+
     # -- request helpers
     def _context(self) -> dict:
         cookies = auth.parse_cookies(self.headers.get("Cookie", ""))
@@ -652,6 +751,27 @@ class Handler(BaseHTTPRequestHandler):
         if method == "GET" and path in PLAY_FILES:
             return self._playground(PLAY_FILES[path])
 
+        # A shared plan is an HTML page, not a JSON API: it has to open in a mail client's browser.
+        share_match = re.fullmatch(r"/s/([A-Za-z0-9_-]{16,64})/?", path)
+        if share_match and method == "GET":
+            status, html = self.app.share_page_html(share_match.group(1),
+                                                    signed=query.get("signed") in ("1", "true"),
+                                                    error=query.get("error", ""))
+            return self._send(status, html.encode(), "text/html; charset=utf-8",
+                              {"X-Robots-Tag": "noindex, nofollow"})
+        sign_match = re.fullmatch(r"/s/([A-Za-z0-9_-]{16,64})/sign", path)
+        if sign_match and method == "POST":
+            token = sign_match.group(1)
+            ctx = self._context()
+            if not self._same_origin(ctx):
+                return self._redirect(f"/s/{token}?error=" + urllib.parse.quote("that form came from another site"))
+            form = self._form()
+            try:
+                self.app.sign_off(token, form, ctx)
+            except HttpError as error:
+                return self._redirect(f"/s/{token}?error=" + urllib.parse.quote(error.message))
+            return self._redirect(f"/s/{token}?signed=1")
+
         ctx = self._context()
         extra: Dict[str, str] = {}
         try:
@@ -697,6 +817,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         self._dispatch("POST")
+
+    def do_PUT(self) -> None:  # noqa: N802
+        self._dispatch("PUT")
+
+    def do_PATCH(self) -> None:  # noqa: N802
+        self._dispatch("PATCH")
 
     def do_DELETE(self) -> None:  # noqa: N802
         self._dispatch("DELETE")

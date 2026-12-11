@@ -20,6 +20,11 @@ The engine was a thing you ran. This is a thing you sign into.
   prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
   workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
   the job summary, so a signed-off gate is a fact in the pipeline.
+- **Read-only review links with client sign-off** — `POST /api/versions/<id>/share` returns
+  `/s/<token>`, a server-rendered page that opens without an account, cannot be edited, and works
+  printed. Readers record a decision (approve / changes, name, role, note) against that exact
+  version; the owner sees opens and sign-offs in the Export tab, the audit trail, and can close the
+  link. `noindex`, `no-store`, rate-limited per address, and tokens are 24-char random strings.
 - **What-if planning, free** — `POST /api/versions/<id>/variants` plans the same idea under other
   answers and diffs it: areas entering or leaving scope, what is deferred, questions closed, tiers
   that moved. Deterministic, so the comparison cannot be kinder than the plan, and no credit is spent.

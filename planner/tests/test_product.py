@@ -116,10 +116,11 @@ class ProductTest(unittest.TestCase):
             return error.code, {key.lower(): value for key, value in error.headers.items()}
 
     # -- helpers
-    def call(self, method: str, path: str, body=None, cookie: str | None = None, headers=None):
+    def call(self, method: str, path: str, body=None, cookie: str | None = None, headers=None,
+             raw: bytes | None = None):
         request = urllib.request.Request(
             self.base + path, method=method,
-            data=json.dumps(body).encode() if body is not None else None,
+            data=raw if raw is not None else (json.dumps(body).encode() if body is not None else None),
             headers={"content-type": "application/json",
                      **({"cookie": cookie} if cookie else {}), **(headers or {})})
         try:
@@ -428,6 +429,116 @@ class PlanAsWork(ProductTest):
         status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/variants",
                                     {"variants": [{"answers": {}}] * 4}, cookie=self.cookie)
         self.assertEqual(status, 400)
+
+
+class Sharing(ProductTest):
+    """A read-only link and a client's decision, recorded against the exact version."""
+
+    model = FakeModel()
+
+    def setUp(self):
+        super().setUp()
+        import hashlib
+        slug = hashlib.sha1(self.id().encode()).hexdigest()[:10]
+        self.cookie = self.account(f"share-{slug}@example.com")
+        self.project_id = self.project(self.cookie)
+        self.job, _ = self.generate(self.cookie, self.project_id)
+        self.version_id = self.job["version_id"]
+
+    def share(self, **body):
+        status, data, _ = self.call("POST", f"/api/versions/{self.version_id}/share",
+                                    {"label": "client review", "signoff": True, **body},
+                                    cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        return data["share"]
+
+    def test_only_the_owner_can_make_a_link(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.version_id}/share", {"signoff": True})
+        self.assertEqual(status, 401)
+        other = self.account("someone-else@example.com")
+        status, data, _ = self.call("POST", f"/api/versions/{self.version_id}/share", {}, cookie=other)
+        self.assertEqual(status, 404)
+
+    def test_the_link_opens_without_an_account_and_cannot_be_edited(self):
+        share = self.share()
+        self.assertGreaterEqual(len(share["token"]), 16)
+        status, page, headers = self.call("GET", share["url"])
+        self.assertEqual(status, 200)
+        self.assertIn("text/html", headers.get("content-type", ""))
+        self.assertIn("Read-only plan", page)
+        self.assertIn("Record my decision", page)
+        self.assertIn("noindex", headers.get("x-robots-tag", ""))
+        for verb in ("PUT", "PATCH"):
+            with self.subTest(verb=verb):
+                status, _, _ = self.call(verb, f"/api/versions/{self.version_id}", {}, cookie=self.cookie)
+                self.assertIn(status, (405, 404))
+
+    def test_a_reader_can_sign_and_the_owner_sees_it(self):
+        import urllib.parse
+
+        share = self.share()
+        form = urllib.parse.urlencode({"name": "Ada Okafor", "role": "CFO", "decision": "approve",
+                                       "note": "Budget approved for the pilot."}).encode()
+
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect)
+        request = urllib.request.Request(self.base + share["url"] + "/sign", data=form, method="POST",
+                                         headers={"content-type": "application/x-www-form-urlencoded"})
+        try:
+            opener.open(request, timeout=30)
+            self.fail("the form post should have been a redirect")
+        except urllib.error.HTTPError as redirect:
+            self.assertEqual(redirect.code, 303)
+            self.assertIn("signed=1", redirect.headers.get("Location", ""))
+        status, page, _ = self.call("GET", share["url"] + "?signed=1")
+        self.assertIn("Ada Okafor", page)
+        self.assertIn("approved", page)
+        status, listing, _ = self.call("GET", f"/api/versions/{self.version_id}/share", cookie=self.cookie)
+        record = listing["shares"][0]
+        self.assertEqual(record["signoffs"][0]["name"], "Ada Okafor")
+        self.assertEqual(record["signoffs"][0]["decision"], "approve")
+        self.assertGreaterEqual(record["opens"], 1)
+        _, me, _ = self.call("GET", "/api/me", cookie=self.cookie)
+        kinds = [event["kind"] for event in self.app.store.events_for(me["user"]["id"], limit=50)]
+        self.assertIn("signoff.recorded", kinds, "a signature must leave a trace the owner can audit")
+        self.assertIn("share.created", kinds)
+
+    def test_a_signature_without_a_name_is_refused(self):
+        status, data, _ = self.call("POST", f"/api/share/{self.share()['token']}/signoff",
+                                    {"decision": "approve"})
+        self.assertEqual(status, 400)
+        self.assertIn("name", data["error"])
+        status, data, _ = self.call("POST", f"/api/share/{self.share()['token']}/signoff",
+                                    {"name": "Ada", "decision": "maybe"})
+        self.assertEqual(status, 400)
+
+    def test_a_read_only_link_refuses_sign_off(self):
+        share = self.share(signoff=False)
+        status, data, _ = self.call("POST", f"/api/share/{share['token']}/signoff",
+                                    {"name": "Ada", "decision": "approve"})
+        self.assertEqual(status, 403)
+
+    def test_closing_a_link_closes_it(self):
+        share = self.share()
+        status, _, _ = self.call("DELETE", f"/api/shares/{share['token']}", cookie=self.cookie)
+        self.assertEqual(status, 200)
+        status, page, _ = self.call("GET", share["url"])
+        self.assertEqual(status, 404)
+        self.assertIn("closed", page.lower())
+        status, _, _ = self.call("POST", f"/api/share/{share['token']}/signoff",
+                                 {"name": "Ada", "decision": "approve"})
+        self.assertEqual(status, 404)
+
+    def test_sign_off_never_touches_the_plan(self):
+        share = self.share()
+        _, before, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.cookie)
+        self.call("POST", f"/api/share/{share['token']}/signoff", {"name": "Ada", "decision": "changes"})
+        _, after, _ = self.call("GET", f"/api/versions/{self.version_id}", cookie=self.cookie)
+        self.assertEqual(before["version"]["created_at"], after["version"]["created_at"])
+        self.assertEqual(before["version"]["id"], after["version"]["id"])
 
 
 class AiComposition(ProductTest):

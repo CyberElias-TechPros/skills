@@ -85,6 +85,16 @@ const routes = [
       warnings: [], model: "kilo-gateway/no-key" })],
   [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
       content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/versions\/[a-z0-9]+\/share$/, (method) => method === "POST"
+    ? json({ share: { token: "tok_abcdefghijkl123456", url: "/s/tok_abcdefghijkl123456",
+        label: "client review", signoff: true, created_at: "2026-12-10T10:00:00+00:00", signoffs: [] } })
+    : json({ shares: calls.some((call) => call.method === "POST" && /\/share$/.test(call.path))
+        ? [{ token: "tok_abcdefghijkl123456", url: "/s/tok_abcdefghijkl123456", label: "client review",
+             signoff: true, revoked: false, opens: 2, created_at: "2026-12-10T10:00:00+00:00", last_opened_at: null,
+             signoffs: [{ name: "Ada Okafor", role: "CFO", decision: "approve", note: "budget ok",
+                          created_at: "2026-12-10T12:00:00+00:00" }] }]
+        : [] })],
+  [/\/api\/shares\/[^/]+$/, () => json({ ok: true })],
   [/\/api\/versions\/[a-z0-9]+\/stack/, () => json({ stack: { roles: [
       { id: "A2", role: "Product Manager", pack: "PD-20", areas: ["S2", "P4"],
         repositories: [{ name: "plane", url: "https://github.com/makeplane/plane", licence: "AGPL-3.0",
@@ -113,6 +123,7 @@ const errors = [];
 window.addEventListener("error", (event) => errors.push(String(event.error || event.message)));
 window.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
 window.confirm = () => true;
+window.prompt = () => "/s/tok_abcdefghijkl123456";
 window.sessionStorage.clear();
 window.fetch = async (url, options = {}) => {
   const method = options.method || "GET";
@@ -184,6 +195,20 @@ check("a licence is shown, not implied", window.document.querySelector("#stack")
 window.document.querySelector('[data-action="issues"]').click();
 await tick(120);
 check("issues download under a sensible name", calls.some((call) => /\/issues\?format=csv/.test(call.path)));
+
+// Sharing: a review link, and the client's decision on it coming back to the owner.
+check("the export tab offers a review link", Boolean(window.document.querySelector('[data-action="create-share"]')));
+window.document.querySelector('[data-action="create-share"]').click();
+await tick(150);
+check("creating a link posts for it", calls.some((call) => call.method === "POST" && /\/share$/.test(call.path)));
+const sharesBox = window.document.querySelector("#shares")?.textContent || "";
+check("the link is listed with who read it", sharesBox.includes("client review") && sharesBox.includes("Ada Okafor"), sharesBox.slice(0, 120));
+check("the decision is named, not implied", sharesBox.includes("approved"));
+const revoke = window.document.querySelector('[data-action="revoke-share"]');
+check("a link can be closed", Boolean(revoke));
+revoke.click();
+await tick(120);
+check("closing a link deletes it", calls.some((call) => call.method === "DELETE" && /\/api\/shares\//.test(call.path)));
 
 // What-if: the answer comparison is free and says what moves.
 window.document.querySelector('.snav button[data-section="overview"]').click();
