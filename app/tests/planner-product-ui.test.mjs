@@ -83,6 +83,20 @@ const routes = [
     ] }, cached: false })],
   [/\/api\/versions\/v1\/sections\/risks$/, () => json({ version: { id: "v2", number: 2 }, section: "risks",
       warnings: [], model: "kilo-gateway/no-key" })],
+  [/\/api\/versions\/[a-z0-9]+\/issues\?format=csv/, () => json({ format: "csv", count: 64,
+      content: "title,body,labels\nS2 · Problem evidence,body,plan", filename: "plan-issues.csv" })],
+  [/\/api\/versions\/[a-z0-9]+\/stack/, () => json({ stack: { roles: [
+      { id: "A2", role: "Product Manager", pack: "PD-20", areas: ["S2", "P4"],
+        repositories: [{ name: "plane", url: "https://github.com/makeplane/plane", licence: "AGPL-3.0",
+                         maintenance: "active", last_verified: "2026-12-10" }] }],
+      note: "A listing is not an endorsement.", verified: "2026-12-10" }, markdown: "" })],
+  [/\/api\/versions\/[a-z0-9]+\/variants$/, () => json({ variants: [{ name: "with your answers",
+      answers: { markets: "home" }, counts: { required: 60, conditional: 5, deferred: 3, roles: 25 },
+      counts_delta: { required: -4, conditional: -2, deferred: 2, roles: -1 },
+      entering: [], leaving: [{ area: "O9", title: "Localisation" }], deferred: [{ area: "P11", title: "Multi-region" }],
+      unknowns_resolved: ["Where will it operate?"], unknowns_opened: [], roles_added: [], roles_removed: ["Data engineer"],
+      gates_heavier: {}, gates_lighter: {}, profile_changes: { complexity: ["C3", "C2"] }, identical: false }],
+      markdown: "", note: "" })],
   [/\/api\/versions\/v2$/, () => json({ ...versionPayload, version: { ...versionPayload.version, id: "v2", number: 2 },
       meta: { ...versionPayload.meta, source: "mixed", model: "kilo-gateway/no-key",
               sections: { ...versionPayload.meta.sections, risks: "model" }, written: ["risks"] } })],
@@ -159,6 +173,27 @@ window.document.querySelector('[data-action="replan"]').click();
 await tick(200);
 const generateCall = calls.filter((call) => call.path.includes("action=generate")).pop();
 check("re-planning sends the answers it collected", Boolean(generateCall));
+
+// Export: the plan leaves as work, and the catalogue answers "what do we build it with".
+window.document.querySelector('.snav button[data-section="export"]').click();
+await tick(150);
+check("the export tab offers issues", window.document.querySelectorAll('[data-action="issues"]').length === 3);
+check("the export tab names the CI gate command", window.document.body.textContent.includes("planner gate"));
+check("the catalogue reports which role owns what", window.document.querySelector("#stack")?.textContent.includes("Product Manager"));
+check("a licence is shown, not implied", window.document.querySelector("#stack")?.textContent.includes("AGPL-3.0"));
+window.document.querySelector('[data-action="issues"]').click();
+await tick(120);
+check("issues download under a sensible name", calls.some((call) => /\/issues\?format=csv/.test(call.path)));
+
+// What-if: the answer comparison is free and says what moves.
+window.document.querySelector('.snav button[data-section="overview"]').click();
+await tick(120);
+window.document.querySelector(".clarify select").value = "no";
+window.document.querySelector('[data-action="whatif"]').click();
+await tick(150);
+const delta = window.document.querySelector("#variant-out")?.textContent || "";
+check("the what-if comparison names what leaves scope", delta.includes("O9"), delta.slice(0, 160));
+check("it shows the scope delta", delta.includes("60 required"), delta.slice(0, 160));
 
 // Rewriting one section makes a new version and moves the page to it.
 window.document.querySelector('.snav button[data-section="risks"]').click();

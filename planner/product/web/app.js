@@ -510,9 +510,12 @@
           ${question.why ? `<div class="meta-line">${esc(question.why)}${question.areas?.length ? ` · ${esc(question.areas.join(", "))}` : ""}</div>` : ""}
         </div>`).join("")}
       <div class="actions-row">
+        <button class="secondary small" data-action="whatif">See what changes (free)</button>
         <button class="primary small" data-action="replan">Re-plan with my answers</button>
-        <span class="hint">Writes a new version and uses 1 AI credit; the old plan stays, so the two can be diffed.</span>
       </div>
+      <p class="hint">The comparison runs the same engine on those answers — no model, no credit.
+        Re-planning writes a new version and uses one.</p>
+      <div id="variant-out"></div>
       <div id="progress"></div>
     </div>`;
   }
@@ -778,8 +781,69 @@
         <button data-action="download-json">Download JSON</button>
         <button data-action="print">Print / save as PDF</button>
       </div>
+      <h3 style="margin-top:26px">Take it to where the work happens</h3>
+      <p>One issue per area, with what the framework requires, the evidence that closes it, the gate it
+        blocks and the role accountable for it. Import into Linear, Jira or GitHub Issues.</p>
+      <div class="actions-row">
+        <button data-action="issues" data-format="csv">Issues · CSV</button>
+        <button data-action="issues" data-format="md">Issues · Markdown</button>
+        <button data-action="issues" data-format="json">Issues · JSON</button>
+        <label class="meta-line" style="display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="with-unknowns"> include the unanswered questions</label>
+      </div>
+      <p class="meta-line">In CI: <code>python3 -m planner gate plan.json --register register.json --require G3</code>
+        exits non-zero until that gate has evidence.</p>
+      <div id="stack"></div>
       <div class="banner info" style="margin-top:16px">Payments are handled on the web only. If you are reading this inside
         an installed app, manage your plan at the web address — nothing is charged from the app.</div></div>`;
+  }
+
+  function variantHtml(delta) {
+    if (!delta) return "";
+    if (delta.identical) {
+      return `<div class="delta"><strong>Nothing moves.</strong> Those answers do not change which areas
+        apply — the plan already assumes them.</div>`;
+    }
+    const counts = delta.counts_delta || {};
+    const line = (items, label) => items.length
+      ? `<div><strong>${label}</strong> ${items.slice(0, 12).map((item) =>
+          `<span class="area-chip" title="${esc(item.title)}">${esc(item.area)}</span>`).join(" ")}
+          ${items.length > 12 ? `<span class="meta-line">+${items.length - 12} more</span>` : ""}</div>` : "";
+    return `<div class="delta">
+      <div><strong>${esc(delta.name)}</strong> · ${delta.counts.required} required (${counts.required >= 0 ? "+" : ""}${counts.required}),
+        ${delta.counts.conditional} conditional (${counts.conditional >= 0 ? "+" : ""}${counts.conditional}),
+        ${delta.counts.deferred} deferred (${counts.deferred >= 0 ? "+" : ""}${counts.deferred})</div>
+      ${line(delta.entering, "Enters scope:")}
+      ${line(delta.leaving, "Leaves scope:")}
+      ${delta.deferred.length ? `<div><strong>Defers:</strong> ${delta.deferred.map((item) => esc(item.area)).join(" ")}</div>` : ""}
+      ${delta.unknowns_resolved.length ? `<div class="meta-line">Answers ${delta.unknowns_resolved.length} question(s), including “${esc(delta.unknowns_resolved[0])}”.</div>` : ""}
+      ${delta.profile_changes && Object.keys(delta.profile_changes).length
+        ? `<div class="meta-line">Tiers: ${Object.entries(delta.profile_changes).map(([axis, pair]) => `${esc(axis)} ${esc(pair[0])} → ${esc(pair[1])}`).join(" · ")}</div>` : ""}
+      <div class="meta-line">Re-planning would produce exactly this, and a version you can diff.</div>
+    </div>`;
+  }
+
+  async function loadStack() {
+    const box = document.getElementById("stack");
+    if (!box || !state.version) return;
+    box.innerHTML = `<h3 style="margin-top:26px">Roles, and what to build with</h3>
+      <p class="meta-line">Reading the catalogue…</p>`;
+    try {
+      const data = await api(`/api/versions/${state.version.id}/stack?limit=2`);
+      const roles = data.stack.roles || [];
+      box.innerHTML = `<h3 style="margin-top:26px">Roles, and what to build with</h3>
+        <p>The catalogue's resources for the role that owns each area. A listing is not an endorsement:
+          nothing was run, and the licence is the one the repository declared.</p>
+        <table class="stack-table"><thead><tr><th>Role</th><th>Areas</th><th>Catalogue</th></tr></thead><tbody>
+        ${roles.map((role) => `<tr><td><strong>${esc(role.role)}</strong><div class="meta-line">${esc(role.pack || "")}</div></td>
+          <td class="meta-line">${role.areas.length} area${role.areas.length === 1 ? "" : "s"}</td>
+          <td>${role.repositories.map((repo) => `<div><a href="${esc(repo.url)}" target="_blank" rel="noopener noreferrer">${esc(repo.name)}</a>
+            <span class="meta-line"> · ${esc(repo.licence || "licence unknown")} · ${esc(repo.maintenance || "?")}</span></div>`).join("") || `<span class="meta-line">nothing in the catalogue</span>`}</td></tr>`).join("")}
+        </tbody></table>
+        <p class="meta-line">${esc(data.stack.note || "")}</p>`;
+    } catch (error) {
+      box.innerHTML = `<p class="meta-line">${esc(error.message)}</p>`;
+    }
   }
 
   // ── area detail ────────────────────────────────────────────
@@ -944,6 +1008,7 @@
     },
     section: (node) => {
       state.section = node.dataset.section;
+      if (state.section === "export") setTimeout(loadStack, 0);
       document.querySelectorAll(".snav button").forEach((button) =>
         button.setAttribute("aria-current", String(button.dataset.section === state.section)));
       document.getElementById("section-body").innerHTML = sectionHtml(state.data?.meta?.sections || {});
@@ -961,6 +1026,35 @@
         "application/json");
     },
     print: () => window.print(),
+    issues: async (node) => {
+      const format = node.dataset.format || "csv";
+      const unknowns = document.getElementById("with-unknowns")?.checked ? "&unknowns=1" : "";
+      try {
+        const data = await api(`/api/versions/${state.version.id}/issues?format=${format}${unknowns}`);
+        download(data.filename, data.content,
+          format === "json" ? "application/json" : format === "csv" ? "text/csv" : "text/markdown");
+        toast(`${data.count} issues exported.`);
+      } catch (error) { toast(error.message, true); }
+    },
+    whatif: async () => {
+      const answers = {};
+      document.querySelectorAll("#section-body .ask").forEach((ask) => {
+        const field = ask.querySelector("[data-ask]");
+        if (field?.tagName === "SELECT" && field.value && field.dataset.qid) answers[field.dataset.qid] = field.value;
+      });
+      const out = document.getElementById("variant-out");
+      if (!Object.keys(answers).length) {
+        out.innerHTML = `<p class="meta-line">Pick at least one framework answer above; free-text answers
+          are read by the model, not by the engine, so they cannot be compared for free.</p>`;
+        return;
+      }
+      out.innerHTML = `<p class="meta-line">Computing…</p>`;
+      try {
+        const data = await api(`/api/versions/${state.version.id}/variants`,
+          { method: "POST", body: { variants: [{ name: "with your answers", answers }] } });
+        out.innerHTML = variantHtml(data.variants[0]);
+      } catch (error) { out.innerHTML = `<div class="banner bad">${esc(error.message)}</div>`; }
+    },
     "register-template": async () => {
       try {
         const data = await api(`/api/versions/${state.version.id}/review?template=1`);

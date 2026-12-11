@@ -22,7 +22,10 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 from planner import VERSION
 from planner.ai import Model, ModelError, load
+from planner import issues as issue_export
+from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
+from planner.variants import compare as compare_variants, render_markdown as render_variants
 from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.product import auth, billing
@@ -397,6 +400,25 @@ class App:
             return 200, {"markdown": render_document(plan, composed, meta, self.planner.areas)}
         if action == "review" and method == "GET" and query.get("template") == "1":
             return 200, {"register": register_template(plan)}
+        if action == "issues" and method == "GET":
+            fmt = (query.get("format") or "json").lower()
+            if fmt not in ("json", "csv", "md"):
+                raise HttpError(400, "format must be json, csv or md")
+            items = issue_export.issues(plan, self.planner.areas, plan_id=version["id"],
+                                        include_unknowns=query.get("unknowns") in ("1", "true"))
+            content = {"json": issue_export.render_json, "csv": issue_export.render_csv,
+                       "md": lambda rows: issue_export.render_markdown(rows, plan)}[fmt](items)
+            return 200, {"format": fmt, "count": len(items), "content": content,
+                         "filename": f"plan-issues.{'md' if fmt == 'md' else fmt}"}
+        if action == "stack" and method == "GET":
+            report = stack_export.recommend(plan, self.planner.areas,
+                                            limit=max(1, min(6, int(query.get("limit") or 3))),
+                                            permissive_only=query.get("permissive") in ("1", "true"))
+            return 200, {"stack": report, "markdown": stack_export.render_markdown(report)}
+        if action == "variants":
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            return 200, self.variants(version, plan, user, body)
         if action == "clarify":
             if method != "POST":
                 raise HttpError(405, "method not allowed")
@@ -405,6 +427,34 @@ class App:
             result = review(plan, body.get("register") or {}, today=body.get("today"))
             return 200, {"review": result, "markdown": render_review(result)}
         raise HttpError(404, f"no action {action}")
+
+    def variants(self, version: dict, plan: dict, user: dict, body: dict) -> dict:
+        """The plan computed under other answers, diffed. Deterministic, so it costs nothing."""
+        if not self.limiter.allow(f"variants:{user['id']}", 60, 600):
+            raise HttpError(429, "too many comparisons; wait a minute")
+        raw = body.get("variants")
+        if not isinstance(raw, list) or not raw:
+            raise HttpError(400, "send {variants: [{name?, answers}]}")
+        if len(raw) > 3:
+            raise HttpError(400, "at most three variants at a time")
+        try:
+            base_answers = json.loads(version["answers"] or "{}")
+        except json.JSONDecodeError:
+            base_answers = {}
+        deltas = []
+        for index, item in enumerate(raw, start=1):
+            if not isinstance(item, dict):
+                raise HttpError(400, "each variant is {name?, answers}")
+            answers = self.clean_answers(item.get("answers") or {})
+            merged = {**base_answers, **answers}
+            try:
+                variant_plan = self.planner.plan(plan["idea"], merged)
+            except ValueError as error:
+                raise HttpError(400, str(error)) from None
+            deltas.append(compare_variants(plan, variant_plan, self.planner.areas,
+                                           name=str(item.get("name") or f"variant {index}")[:80]))
+        return {"variants": deltas, "markdown": render_variants(deltas, base_label=f"v{version['number']}"),
+                "note": "No model is involved: this is the same engine under different answers."}
 
     def clarify_version(self, version: dict, plan: dict, force: bool = False) -> dict:
         """What the plan still needs from you. Cached in the version: asking twice is one call."""

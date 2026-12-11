@@ -1,0 +1,94 @@
+name: plan gate
+
+# A plan that says "G0 has evidence" is a claim. This turns it into a check that fails a build.
+#
+# caller (in their own workflow):
+#   jobs:
+#     plan-gate:
+#       uses: CyberElias-TechPros/skills/.github/workflows/plan-gate.yml@main
+#       with:
+#         plan: docs/plan.json
+#         register: docs/evidence-register.json
+#         gates: G0,G1
+#
+# The caller must check this repository out first if `install` is left at its default, because the
+# planner is installed from the checkout rather than from a pin that could drift.
+
+on:
+  workflow_call:
+    inputs:
+      plan:
+        description: path to the plan JSON (`planner plan --json`)
+        required: true
+        type: string
+      register:
+        description: path to the evidence register (`planner review --template` filled in)
+        required: true
+        type: string
+      gates:
+        description: comma-separated gates that must be open
+        required: false
+        default: G0
+        type: string
+      install:
+        description: install the planner from the checkout (set false if it is already importable)
+        required: false
+        default: true
+        type: boolean
+    outputs:
+      verdict:
+        description: the gate the review stopped at, or "open"
+        value: ${{ jobs.gate.outputs.verdict }}
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: gates have evidence
+    runs-on: ubuntu-latest
+    outputs:
+      verdict: ${{ steps.review.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the planner
+        if: ${{ inputs.install }}
+        run: python3 -m pip install --quiet .
+
+      - name: Review the gates
+        id: review
+        shell: bash
+        run: |
+          set +e
+          python3 -m planner gate "${{ inputs.plan }}" \
+            --register "${{ inputs.register }}" \
+            --require "${{ inputs.gates }}" \
+            --md gate-review.md
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "### A gate is not open"
+              echo
+              echo '```'
+              cat gate-review.md
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "verdict=blocked" >> "$GITHUB_OUTPUT"
+            exit "$code"
+          fi
+          echo "verdict=open" >> "$GITHUB_OUTPUT"
+          cat gate-review.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the review with the run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-review
+          path: gate-review.md
+          if-no-files-found: ignore

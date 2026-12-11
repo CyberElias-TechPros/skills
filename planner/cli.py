@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from typing import Dict, List
 
@@ -109,6 +110,70 @@ def _command_explain(planner: Planner, idea: str, answers: Dict[str, str], area_
         print("fires only when:")
         for reason in result["conditional"][area_id]:
             print(f"  - {reason}")
+    return 0
+
+
+def _command_export(args, planner) -> int:
+    from planner import issues as issue_export
+    from planner import stack as stack_export
+
+    data = _read_json(args.plan)
+    payload: dict = {}
+    chunks: list = []
+    if args.issues:
+        items = issue_export.issues(data, planner.areas, plan_id=os.path.basename(args.plan),
+                                    include_unknowns=args.unknowns)
+        payload["issues"] = items
+        chunks.append({"json": issue_export.render_json(items),
+                       "csv": issue_export.render_csv(items),
+                       "md": issue_export.render_markdown(items, data)}[args.issues])
+    if args.stack:
+        report = stack_export.recommend(data, planner.areas, permissive_only=args.permissive)
+        payload["stack"] = report
+        chunks.append(stack_export.render_markdown(report))
+    if not chunks:
+        raise SystemExit("nothing to export: pass --issues json|csv|md and/or --stack")
+    text = "\n".join(chunks)
+    if args.out:
+        _write(args.out, text if text.endswith("\n") else text + "\n")
+        print(f"written to {args.out} ({len(text.splitlines())} lines)")
+    else:
+        sys.stdout.write(text if text.endswith("\n") else text + "\n")
+    if args.json_path:
+        _write(args.json_path, json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+    return 0
+
+
+def _command_gate(args) -> int:
+    from planner.review import render_review, review
+
+    data = _read_json(args.plan)
+    register = _read_json(args.register) if args.register else {}
+    result = review(data, register, today=args.today)
+    required = [name.strip().upper() for name in args.require.split(",") if name.strip()]
+    known = {gate["id"] for gate in result["gates"]}
+    unknown = [name for name in required if name not in known]
+    if unknown:
+        raise SystemExit(f"no such gate(s): {', '.join(unknown)}; this plan has {', '.join(sorted(known))}")
+
+    opened = {gate["id"]: gate.get("verdict") in ("open", "pass") for gate in result["gates"]}
+    blocked = [name for name in required if not opened.get(name)]
+    if args.json_path:
+        _write(args.json_path, json.dumps(result, indent=2) + "\n")
+    markdown = render_review(result)
+    if args.md:
+        _write(args.md, markdown + "\n")
+    else:
+        sys.stdout.write(markdown + "\n")
+    if blocked:
+        for name in blocked:
+            gate = next(gate for gate in result["gates"] if gate["id"] == name)
+            reasons = gate.get("reasons") or []
+            print(f"gate {name} is not open: " + "; ".join(str(reason) for reason in reasons[:3]),
+                  file=sys.stderr)
+        print(f"refusing: {', '.join(blocked)} not open", file=sys.stderr)
+        return 1
+    print(f"gates open: {', '.join(required)}")
     return 0
 
 
@@ -227,6 +292,26 @@ def main(argv: List[str] | None = None) -> int:
     diff_parser.add_argument("--md", help="write the diff here (default: stdout)")
     diff_parser.add_argument("--json", dest="json_path", help="write the diff data here")
 
+    export_parser = sub.add_parser("export", help="turn a saved plan into work: issues, stack, variants")
+    export_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
+    export_parser.add_argument("--issues", choices=["json", "csv", "md"], help="one issue per area")
+    export_parser.add_argument("--unknowns", action="store_true",
+                               help="include the unanswered questions as issues")
+    export_parser.add_argument("--stack", action="store_true",
+                               help="roles with the catalogue's resources and licences")
+    export_parser.add_argument("--permissive", action="store_true", help="only permissively licensed rows")
+    export_parser.add_argument("--out", help="write here (default: stdout)")
+    export_parser.add_argument("--json", dest="json_path", help="raw JSON of whatever was exported")
+
+    gate_parser = sub.add_parser("gate", help="fail the build when a gate has no evidence")
+    gate_parser.add_argument("plan", help="plan JSON written by `planner plan --json`")
+    gate_parser.add_argument("--register", help="evidence register JSON")
+    gate_parser.add_argument("--require", default="G0",
+                             help="comma-separated gates that must be open (default: G0)")
+    gate_parser.add_argument("--today", help="review as of this date (YYYY-MM-DD)")
+    gate_parser.add_argument("--json", dest="json_path", help="write the review data here")
+    gate_parser.add_argument("--md", help="write the review here (default: stdout)")
+
     ai_parser = sub.add_parser("ai", help="what model this machine would use, and whether it answers")
     ai_parser.add_argument("--models", action="store_true", help="list the models the endpoint advertises")
     ai_parser.add_argument("--probe", action="store_true",
@@ -288,6 +373,10 @@ def main(argv: List[str] | None = None) -> int:
                   + f" — diff written to {args.md}")
         return 0
 
+    if args.command == "export":
+        return _command_export(args, planner)
+    if args.command == "gate":
+        return _command_gate(args)
     if args.command == "ai":
         return _command_ai(args)
 

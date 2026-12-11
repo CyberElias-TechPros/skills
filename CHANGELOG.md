@@ -10,6 +10,21 @@ The engine was a thing you ran. This is a thing you sign into.
 
 ### Added
 
+- **The plan leaves as work** — `planner export --issues json|csv|md` writes one issue per area in
+  scope, each carrying the framework's requirement, the evidence that closes it, the gate it blocks
+  and the role accountable; `--unknowns` adds the unanswered questions as their own tickets. Import
+  straight into Linear, Jira or GitHub Issues. The Export tab in the app downloads the same files, and
+  the catalogue answers "what do we build it with" per role, with licences, maintenance state and the
+  date each row was verified — labelled as a listing, not an endorsement.
+- **A gate that fails a build** — `planner gate plan.json --register register.json --require G0,G1`
+  prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
+  workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
+  the job summary, so a signed-off gate is a fact in the pipeline.
+- **What-if planning, free** — `POST /api/versions/<id>/variants` plans the same idea under other
+  answers and diffs it: areas entering or leaving scope, what is deferred, questions closed, tiers
+  that moved. Deterministic, so the comparison cannot be kinder than the plan, and no credit is spent.
+  The clarify panel has the button ("See what changes") next to the paid re-plan.
+
 - **The app** (`planner/product/`) — one process, one SQLite file: accounts, projects, saved
   versions, a job queue and Stripe. `python3 -m planner serve` serves it on `:8090`, `/play` keeps the
   old open playground, and `--playground` serves only that.

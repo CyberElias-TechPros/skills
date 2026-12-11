@@ -192,3 +192,12 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
 .section-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
 .section-bar button { border: 1px solid var(--line); }
 .build { font-size: 11px; color: var(--ink-faint); margin-right: 10px; white-space: nowrap; }
+
+.stack-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 6px; }
+.stack-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--ink-faint); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.stack-table td { vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+.delta { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-top: 10px;
+  display: grid; gap: 6px; font-size: 13px; background: #fff; }
+.area-chip { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 5px;
+  border: 1px solid var(--line); border-radius: 5px; }

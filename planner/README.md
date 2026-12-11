@@ -238,6 +238,52 @@ Both are also MCP tools (`review_plan`, `diff_plans`), so an agent can hold a pl
 mid-task. `compose_plan` is the third: the same twelve sections, written by the model configured in
 the environment of the MCP server, or a framework draft with the reason stated when there is none.
 
+## The plan as work: issues, the catalogue, and a gate that fails a build
+
+A plan read once is a document; a plan that lands in the tracker and the pipeline is a commitment.
+Three commands and three endpoints carry it there, and none of them asks a model anything — the
+engine is deterministic, so the same plan always produces the same work items.
+
+```console
+$ python3 -m planner export plan.json --issues csv --out issues.csv        # one issue per area
+$ python3 -m planner export plan.json --issues md --unknowns --out board.md # plus the open questions
+$ python3 -m planner export plan.json --stack --out stack.md               # roles → catalogue rows
+$ python3 -m planner gate plan.json --register register.json --require G0,G1
+gate G0 is not open: Problem: nothing recorded for this item; …
+refusing: G0 not open                                                      # exit 1
+```
+
+**Issues** carry the framework's own requirement and the evidence that closes it, so the ticket does
+not outsource the thinking to whoever picks it up: `title` (`S2 · Problem and evidence`), `body`
+(requirement, why it applies, acceptance, risks, the evidence-register key and the checklist), and
+`labels` (`plan`, gate, area, `role:<id>`, `evidence`, and `question` for an unanswered one). CSV
+imports into Linear, Jira and GitHub Issues without a mapping step; Markdown is a readable board;
+JSON is for scripts.
+
+**Stack** joins each role the plan holds accountable to the catalogue's rows for that role, ranked by
+quality and verification date. Every row carries its URL, licence and maintenance state, and the
+report says what it is: a listing, not an endorsement, with licences as declared and nothing run.
+`--permissive` drops copyleft when something will be redistributed.
+
+**Gate** turns the review into an exit code: it prints the review, names the first blocked item and
+its reason, and exits non-zero. The reusable workflow `plan-gate.yml` runs exactly that in CI, so
+"G3 is signed off" is a fact in the pipeline rather than a sentence in a deck.
+
+In the product, the same three are the Export tab: issues as CSV, Markdown or JSON (with the open
+questions if you want them), the roles-and-catalogue table, and the evidence register download.
+
+**What-if** comparisons answer "what happens if we narrow it?" without spending anything: post the
+answers you are considering to `/api/versions/<id>/variants` and the engine plans under them, then
+diff — areas entering or leaving scope, what is deferred, which questions close, tiers that move.
+It is the same engine as the real plan, so the preview cannot be kinder than the outcome. Three
+variants per request; nothing is written and no credit is spent.
+
+```
+GET  /api/versions/<id>/issues?format=json|csv|md[&unknowns=1]
+GET  /api/versions/<id>/stack[?limit=3&permissive=1]
+POST /api/versions/<id>/variants   {"variants": [{"name": "home first", "answers": {"markets": "home"}}]}
+```
+
 ## Browser UI
 
 Two surfaces, one engine. `/` is the product above; `/play` (or `serve --playground`) is the open

@@ -70,6 +70,36 @@ jobs:
           python3 -m planner review /tmp/plan.json --register /tmp/register.json --md /tmp/review.md
           python3 -m planner diff /tmp/plan.json /tmp/plan.json --md /tmp/diff.md
           grep -q "Gate review" /tmp/review.md && grep -q "Nothing changed" /tmp/diff.md
+      - name: The plan leaves as work
+        run: |
+          python3 -m planner export /tmp/plan.json --issues csv --out /tmp/issues.csv
+          python3 -m planner export /tmp/plan.json --issues md --unknowns --out /tmp/issues.md
+          python3 -m planner export /tmp/plan.json --stack --out /tmp/stack.md
+          head -1 /tmp/issues.csv | grep -q '^title,body,labels,area,gate,role,role_label'
+          grep -q '^- \[ \]' /tmp/issues.md
+          grep -q 'not an endorsement' /tmp/stack.md
+          # An empty register must fail the build, and a gate that does not exist must be an error.
+          if python3 -m planner gate /tmp/plan.json --require G0 >/dev/null 2>&1; then
+            echo "a blocked gate passed the build" >&2
+            exit 1
+          fi
+          if python3 -m planner gate /tmp/plan.json --require G9 >/dev/null 2>&1; then
+            echo "an unknown gate was accepted" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          plan = json.load(open("/tmp/plan.json"))
+          register = {"items": {}, "gates": {}, "waivers": []}
+          for gate in plan["gates"]:
+              for row in gate["rows"]:
+                  register["items"][f"{gate['id']}/{row['required']}"] = {
+                      "state": "E", "artefact": "decision record",
+                      "url": "https://example.com/record", "date": "2026-12-01",
+                      "owner": "product", "critical": False}
+          json.dump(register, open("/tmp/full-register.json", "w"))
+          PY
+          python3 -m planner gate /tmp/plan.json --register /tmp/full-register.json --require G0
       - name: The product boots, takes an account and produces a plan
         env:
           PLANNER_DB: planner-data/ci.db

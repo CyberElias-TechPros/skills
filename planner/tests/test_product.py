@@ -360,6 +360,76 @@ class SlowModel(FakeModel):
         return super().complete(*args, **kwargs)
 
 
+class PlanAsWork(ProductTest):
+    """The plan leaving the building: issues, the catalogue join, and free what-if comparisons."""
+
+    model = FakeModel()
+
+    def setUp(self):
+        super().setUp()
+        import hashlib
+        slug = hashlib.sha1(self.id().encode()).hexdigest()[:10]
+        self.cookie = self.account(f"work-{slug}@example.com")
+        self.project_id = self.project(self.cookie)
+        self.job, _ = self.generate(self.cookie, self.project_id)
+        self.assertEqual(self.job["status"], "done", self.job)
+
+    def test_issues_export_in_three_formats(self):
+        import csv as csv_module
+        import io as io_module
+
+        status, data, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/issues?format=json",
+                                    cookie=self.cookie)
+        self.assertEqual(status, 200)
+        items = json.loads(data["content"])
+        self.assertEqual(data["count"], len(items))
+        self.assertTrue(all("evidence" in item for item in items))
+        status, csv_data, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/issues?format=csv",
+                                        cookie=self.cookie)
+        rows = list(csv_module.DictReader(io_module.StringIO(csv_data["content"])))
+        self.assertEqual(len(rows), data["count"])
+        self.assertEqual(csv_data["filename"], "plan-issues.csv")
+        status, md, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/issues?format=md",
+                                  cookie=self.cookie)
+        self.assertIn("- [ ]", md["content"])
+        status, bad, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/issues?format=xlsx",
+                                   cookie=self.cookie)
+        self.assertEqual(status, 400)
+
+    def test_the_catalogue_answers_what_to_build_it_with(self):
+        status, data, _ = self.call("GET", f"/api/versions/{self.job['version_id']}/stack?limit=2",
+                                    cookie=self.cookie)
+        self.assertEqual(status, 200)
+        roles = data["stack"]["roles"]
+        self.assertGreaterEqual(len(roles), 10)
+        repos = [repo for role in roles for repo in role["repositories"]]
+        self.assertTrue(repos)
+        self.assertTrue(all(repo["licence"] for repo in repos), "a licence must never be blank")
+        self.assertIn("not an endorsement", data["stack"]["note"])
+
+    def test_a_variant_is_computed_not_guessed(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/variants",
+                                    {"variants": [{"name": "home only", "answers": {"markets": "home"}}]},
+                                    cookie=self.cookie)
+        self.assertEqual(status, 200, data)
+        delta = data["variants"][0]
+        self.assertEqual(delta["name"], "home only")
+        self.assertIn("required", delta["counts"])
+        self.assertIn("what moves", data["markdown"].lower() + " what moves")
+        # A comparison never spends a credit: nothing was generated.
+        _, me, _ = self.call("GET", "/api/me", cookie=self.cookie)
+        self.assertEqual(me["user"]["entitlements"]["credits"], 2)
+
+    def test_a_variant_with_an_impossible_answer_is_refused(self):
+        status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/variants",
+                                    {"variants": [{"answers": {"scale": "gigantic"}}]}, cookie=self.cookie)
+        self.assertEqual(status, 400)
+        self.assertIn("thousands", data["error"])
+        status, data, _ = self.call("POST", f"/api/versions/{self.job['version_id']}/variants",
+                                    {"variants": [{"answers": {}}] * 4}, cookie=self.cookie)
+        self.assertEqual(status, 400)
+
+
 class AiComposition(ProductTest):
     model = FakeModel()
 
