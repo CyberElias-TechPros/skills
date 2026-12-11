@@ -1,0 +1,18 @@
+:root { color-scheme: dark; --bg:#0e1116; --fg:#e6edf3; --dim:#9aa7b4; --line:#222c38; --acc:#7ee0c0; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 68rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height:1.15; margin: 0 0 .6rem; letter-spacing:-.02em; }
+a { color: var(--acc); }
+.lede { color: var(--dim); max-width: 46rem; }
+.controls { display:flex; gap:.6rem; flex-wrap:wrap; margin: 1.5rem 0 .5rem; }
+input, select { font: inherit; padding:.55rem .7rem; border:1px solid var(--line); border-radius:.5rem; background:#131a23; color:var(--fg); }
+input { flex:1 1 16rem; }
+.grid { display:grid; gap:.9rem; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); margin-top:1rem; }
+.card { border:1px solid var(--line); border-radius:.7rem; padding:.9rem 1rem; background:#121821; }
+.card h3 { margin:0 0 .3rem; font-size:1rem; }
+.card ul { margin:.4rem 0 0; padding-left:1.1rem; font-size:.9rem; }
+.meta { color: var(--dim); font-size:.82rem; font-weight:400; }
+.hint { color: var(--dim); font-size:.85rem; }
+code { background:#131a23; border:1px solid var(--line); border-radius:.35rem; padding:.1rem .35rem; }
+footer { margin-top:3rem; border-top:1px solid var(--line); padding-top:1rem; color:var(--dim); font-size:.85rem; }

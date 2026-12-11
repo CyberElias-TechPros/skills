@@ -16,6 +16,31 @@ $ # on Vercel: import this repository, the settings in vercel.json are all that 
 `tools/build_app.py --check` fails CI if `app/www` is stale, so what is deployed is what the tests
 checked.
 
+## The atlas page — the smallest thing that can go live
+
+`site/` is one page: the 50 skills and their strongest repositories, verified against the GitHub API.
+It is generated from `planner/data/ai-skills.csv` by `tools/build_site.py`, it embeds its data (no
+fetch, no CDN, no font host), and it makes no claim a CSV could contradict — `planner/tests/test_site.py`
+compares the page against the catalogue and fails if either drifts.
+
+```console
+$ python3 tools/build_site.py           # write site/
+$ python3 tools/build_site.py --check   # what CI runs
+$ npx vercel deploy site --prod         # if you would rather not link the repository
+```
+
+It exists for the case where the repository cannot be linked to the host: three text files can be
+uploaded by hand, while the offline app (`app/www`, with its PNG icons) is better served from git.
+Publish one or the other, not both on the same domain — `vercel.json` deploys `app/www`.
+
+### What this repository's automation could not do
+
+On 2026-12-10 the connected Vercel account had no GitHub login connection, so `create_project` with a
+git source was refused; a deployment from the same source then failed because Vercel's GitHub API quota
+was exhausted, and the files-upload path was refused for want of `projectSettings`. The project
+`skills-directory` exists and is empty. Linking GitHub in Vercel — or running the command above from a
+machine where `vercel` is logged in — finishes it; nothing in this repository needs to change.
+
 ## The product — a process, not a static site
 
 `python3 -m planner serve` is a Python HTTP server with a SQLite file, Stripe webhooks and a job
