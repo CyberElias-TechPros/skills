@@ -212,6 +212,19 @@ go('#/plan');
 check('the plan shows six layers', $$('#view details.layer').length === 6, `${$$('#view details.layer').length}`);
 check('status buttons name their state', /Open|Done|Skipped/.test(text('#view .status-btn')), text('#view .status-btn'));
 
+// the coverage strip and the family marks, added after the audit run above
+go('#/roles');
+check('each family carries its own mark', $$('#view .family-head .sigil.sm').length === new Set(data.roles.map((r) => r.family)).size, `${$$('#view .family-head .sigil.sm').length} marks`);
+go('#/audit');
+click($('#view [data-action="audit-role"][data-id="C9"]'));
+click($('#view [data-action="audit-run"]'));
+check('coverage is drawn as thirteen segments', $$('#view .coverage-strip span').length === 13, `${$$('#view .coverage-strip span').length}`);
+const segments = $$('#view .coverage-strip span');
+check('the segments say which domains are covered', segments.some((seg) => seg.classList.contains('on'))
+  && segments.every((seg) => seg.classList.contains('on') || seg.classList.contains('off')),
+  segments.map((seg) => seg.className).join(','));
+check('the strip is labelled for a screen reader', /domains engaged/.test($('#view .coverage-strip').getAttribute('aria-label') || ''), $('#view .coverage-strip').getAttribute('aria-label'));
+
 // ---------------------------------------------------------------- report
 for (const item of checks) {
   console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);

@@ -107,9 +107,10 @@ there is nothing to 404 and nothing to load. The identity is computed:
   operative word carried in an amber-to-teal gradient — the only gradient text in the app.
 - **A start-here card the catalogue picks for itself**: the highest quality signal among rows that are
   active and permissively licensed, labelled with the rule that chose it rather than with taste.
-- **Six threads for six layers** of the plan, each a colour on the left edge of its card.
+- **Six threads for six layers** of the plan, each a colour on the left edge of its card, a mark per
+  role family, and coverage drawn as thirteen segments before a sentence explains it.
 
-`app/tests/ui.test.mjs` drives all of it in jsdom — 63 checks today, including the theme cycle, the
+`app/tests/ui.test.mjs` drives all of it in jsdom — 67 checks today, including the theme cycle, the
 keyboard shortcut, the live region, the tiles, the sigils, and that the spotlight is the data's pick
 and not a favourite — so a redesign that breaks a promise fails CI.
 

@@ -26,9 +26,13 @@ the offline bundle gains no images and makes no requests.
 - **Ranked rows are numbered**, status buttons say `○ Open / ✓ Done / ⊘ Skipped`, and the six plan
   layers each carry a coloured thread on their left edge.
 
-`app/tests/ui.test.mjs` grew from 45 to 63 checks: the hero and its stats, one spotlight and that it
+- **Roles and coverage got drawn too**: every role family carries its own mark, and an audit draws
+  coverage as thirteen segments you can read before you read the sentence.
+
+`app/tests/ui.test.mjs` grew from 45 to 67 checks: the hero and its stats, one spotlight and that it
 matches the data's own pick, a tile per row and its palette, a sigil per pack with unique gradient
-ids, drawn from geometry rather than an image, the rank pills, and the plan's six layers.
+ids, drawn from geometry rather than an image, the rank pills, the plan's six layers, the family
+marks, and the coverage strip with its label.
 
 ### Changed
 

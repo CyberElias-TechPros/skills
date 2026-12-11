@@ -1975,6 +1975,49 @@ a.role-row:hover .id {
   margin-top: 2px;
 }
 
+
+.family-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 8px;
+}
+
+.family-head .section-title {
+  flex: 1;
+  margin: 0;
+}
+
+.sigil.sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+/* thirteen domains, one segment each: coverage you can see before you read */
+.coverage-strip {
+  display: flex;
+  gap: 4px;
+  margin: 18px 0 6px;
+}
+
+.coverage-strip span {
+  flex: 1;
+  height: 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.2) inset;
+  transition: background var(--base) var(--ease), transform var(--base) var(--ease);
+}
+
+.coverage-strip span.on {
+  background: linear-gradient(90deg, var(--teal), color-mix(in srgb, var(--teal) 55%, var(--amber)));
+}
+
+.coverage-strip span:hover {
+  transform: scaleY(1.6);
+}
+
 /* ---------------------------------------------------------------- print */
 
 @media print {

@@ -160,7 +160,7 @@ function monogram(row) {
 
 // A pack gets a coat of arms: concentric arcs, cut at a pseudo-random angle, tinted from the same
 // palette as the tiles. Deterministic, so a pack looks the same every time you open it.
-function sigil(code) {
+function sigil(code, small = false) {
   const seed = hashOf(code);
   const [from, to] = PALETTE[seed % PALETTE.length];
   const id = `sig-${code.replace(/[^A-Za-z0-9]/g, '')}`;
@@ -174,7 +174,8 @@ function sigil(code) {
     .join('');
   const dotX = 20 + (seed % 24);
   const dotY = 20 + ((seed >> 2) % 24);
-  return `<span class="sigil" aria-hidden="true"><svg viewBox="0 0 64 64" width="54" height="54" role="presentation">
+  const side = small ? 42 : 54;
+  return `<span class="sigil${small ? ' sm' : ''}" aria-hidden="true"><svg viewBox="0 0 64 64" width="${side}" height="${side}" role="presentation">
       <defs><linearGradient id="${id}" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
       </linearGradient></defs>
@@ -345,7 +346,7 @@ function rolesView() {
       <p>Each role has a primary pack and an adjacent one at the boundary it shares with another discipline.
       Tap a role for its twenty, then read the adjacent pack.</p></div></div>
     ${families.map((family) => `<div class="card">
-      <div class="section-title" style="margin-top:0">${esc(family)}</div>
+      <div class="family-head">${sigil(family, true)}<div class="section-title" style="margin-top:0">${esc(family)}</div></div>
       ${state.data.roles.filter((r) => r.family === family).map((role) => `<a class="role-row" href="#/role/${esc(role.id)}" style="text-decoration:none">
           <span class="id">${esc(role.id)}</span>
           <span class="name">${esc(role.role)}</span>
@@ -489,6 +490,9 @@ function auditView() {
           <td class="${cov.roles.length ? '' : 'gap'}">${cov.roles.length ? esc(cov.roles.slice(0, 5).join(', ')) : 'none'}</td>
           <td>${cov.opener.map((row) => `<a href="${esc(row.u)}" target="_blank" rel="noopener noreferrer">${esc(row.n)}</a>`).join('<br>')}</td>
         </tr>`).join('')}</tbody></table></div>
+    </div>
+    <div class="coverage-strip" role="img" aria-label="${result.coverage.length - result.gaps.length} of ${result.coverage.length} domains engaged">
+      ${result.coverage.map((cov) => `<span class="${cov.roles.length ? 'on' : 'off'}" title="${esc(cov.domain)}${cov.roles.length ? '' : ' — uncovered'}"></span>`).join('')}
     </div>
     <div class="notice"><strong>${result.coverage.length - result.gaps.length} of ${result.coverage.length} domains engaged, ${result.gaps.length} uncovered.</strong>
       A gap is not automatically a defect — a single-screen internal tool does not need a localisation
