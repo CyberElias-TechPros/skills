@@ -64,6 +64,9 @@ STATIC = {
     "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
     "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+    # A link someone can paste: the page is the same shell, the hash picks the view.
+    "/skills": ("index.html", "text/html; charset=utf-8"),
+    "/account": ("index.html", "text/html; charset=utf-8"),
 }
 PLAY_FILES = {"/play": "index.html", "/play/": "index.html", "/play/app.js": "app.js",
               "/play/styles.css": "styles.css", "/play/favicon.svg": "favicon.svg"}
