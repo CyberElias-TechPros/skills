@@ -31,6 +31,19 @@ from planner.review import register_template, render_review, review
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
+
+
+def _build_stamp() -> str:
+    """Which bundle this process is serving. A cached page cannot lie about its own age."""
+    try:
+        newest = max(os.path.getmtime(os.path.join(WEB, name))
+                     for name in ("app.js", "styles.css", "index.html", "sw.js"))
+    except OSError:  # pragma: no cover - a missing file is a broken checkout
+        return ""
+    return datetime.fromtimestamp(newest, timezone.utc).isoformat(timespec="seconds")
+
+
+BUILD = _build_stamp()
 PLAYGROUND = os.path.join(os.path.dirname(HERE), "web")
 MAX_BODY = 1024 * 1024
 MAX_PROJECTS = 50
@@ -83,7 +96,8 @@ class App:
                 "multi": len(names) > 1 or bool(described.get("auto"))}
 
     def config(self) -> dict:
-        return {"version": VERSION, "model": self.model_config(), "billing": billing.config(),
+        return {"version": VERSION, "build": BUILD, "model": self.model_config(),
+                "billing": billing.config(),
                 "plans": billing.public_plans(), "sections": SECTIONS,
                 "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS}}
 
@@ -92,7 +106,7 @@ class App:
         user = ctx.get("user")
 
         if method == "GET" and path == "/api/health":
-            return 200, {"ok": True, "version": VERSION}
+            return 200, {"ok": True, "version": VERSION, "build": BUILD}
         if method == "GET" and path == "/api/config":
             return 200, self.config()
 
@@ -532,9 +546,7 @@ class Handler(BaseHTTPRequestHandler):
         with open(path, "rb") as handle:
             # The page and the worker change with the code; a browser that caches them serves a
             # version of the app that no longer exists. Everything else may be cached briefly.
-            fresh = filename in ("sw.js", "index.html")
-            self._send(200, handle.read(), content_type,
-                       extra={"Cache-Control": "no-cache" if fresh else "public, max-age=300"})
+            self._send(200, handle.read(), content_type, extra={"Cache-Control": "no-cache"})
 
     # -- request helpers
     def _context(self) -> dict:

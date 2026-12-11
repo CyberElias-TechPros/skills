@@ -191,3 +191,4 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
 .clarify .actions-row { margin-top: 14px; }
 .section-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
 .section-bar button { border: 1px solid var(--line); }
+.build { font-size: 11px; color: var(--ink-faint); margin-right: 10px; white-space: nowrap; }

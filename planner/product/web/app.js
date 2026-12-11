@@ -64,6 +64,10 @@
   const slug = (text) => (text || "plan").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "plan";
   const installed = () => window.matchMedia?.("(display-mode: standalone)")?.matches || /Android/i.test(navigator.userAgent);
   const number = (value) => parseInt(value, 10) || 0;
+  // "which page am I looking at?" should be answerable from the page itself.
+  const buildTag = () => state.config?.build
+    ? `build ${esc(state.config.build.replace("T", " ").replace("+00:00", " UTC"))}` : "";
+  const buildLine = () => (buildTag() ? `${buildTag()} · ` : "");
 
   // ── router ─────────────────────────────────────────────────
   function route() {
@@ -89,6 +93,7 @@
       <div class="top">
         <a class="brand" href="#/"><span class="mark">◲</span> Planner</a>
         <span class="grow"></span>
+        <span class="build">${buildTag()}</span>
         ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
                   <span class="who">${esc(user.email)}</span>
                   <button class="ghost small" data-action="pricing">Plan</button>
@@ -159,7 +164,7 @@
         </div>
 
         <div class="pricing" id="pricing"></div>
-        <div class="footer-note">The planner is engineering and product guidance, not legal, financial or tax advice.
+        <div class="footer-note">${buildLine()}The planner is engineering and product guidance, not legal, financial or tax advice.
           It names GDPR and the Nigeria Data Protection Act 2023 where they apply; a lawyer decides what binds you.</div>
       </div>`);
     renderPricingCards(document.getElementById("pricing"));

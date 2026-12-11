@@ -106,6 +106,15 @@ class ProductTest(unittest.TestCase):
         # Each test starts with a clean rate-limit window; the limiter has its own test.
         self.app.limiter = auth.RateLimiter()
 
+    def head(self, path: str):
+        """Status and headers only — for what the browser is told to cache."""
+        request = urllib.request.Request(self.base + path, method="GET")
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                return response.status, {key.lower(): value for key, value in response.headers.items()}
+        except urllib.error.HTTPError as error:
+            return error.code, {key.lower(): value for key, value in error.headers.items()}
+
     # -- helpers
     def call(self, method: str, path: str, body=None, cookie: str | None = None, headers=None):
         request = urllib.request.Request(
@@ -157,6 +166,19 @@ class AuthAndAccess(ProductTest):
                     self.assertIn(needle.decode(), json.dumps(body))
                 else:
                     self.assertIn(needle, body.encode() if isinstance(body, str) else body)
+
+    def test_a_cached_page_cannot_pretend_to_be_current(self):
+        """The bundle is dated and never cached: "why is the preview showing something else?" is
+        answerable from the page instead of guessed at."""
+        status, config, _ = self.call("GET", "/api/config")
+        self.assertIn("build", config)
+        self.assertRegex(config["build"], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
+        for path in ("/", "/app.js", "/styles.css", "/sw.js"):
+            with self.subTest(path=path):
+                status, headers = self.head(path)
+                self.assertEqual(headers.get("cache-control"), "no-cache")
+        status, health, _ = self.call("GET", "/api/health")
+        self.assertEqual(health["build"], config["build"])
 
     def test_the_page_can_be_installed_and_stays_honest_offline(self):
         status, html, _ = self.call("GET", "/")
