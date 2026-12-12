@@ -145,6 +145,26 @@ test.describe('the app in a browser', () => {
     expect(await robots.text()).toContain('Disallow: /search');
   });
 
+
+  // The light theme was the only one audited until a contrast failure in the tab bar came back
+  // from CI; both themes now have to pass on the two densest screens.
+  for (const route of ['/roles/', '/plan/']) {
+    test(`no serious accessibility violations in the dark theme on ${route}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.goto(route);
+      await expect(page.locator('#view')).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const serious = results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact));
+      const detail = serious.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((node) => ({ target: node.target, why: node.any.map((c) => c.message) })),
+      }));
+      expect(serious, JSON.stringify(detail, null, 2)).toEqual([]);
+    });
+  }
+
   for (const route of ROUTES) {
     test(`no serious accessibility violations on ${route}`, async ({ page }) => {
       await page.goto(route);
