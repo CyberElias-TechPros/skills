@@ -23,14 +23,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from router.data import load  # noqa: E402
+from tools import prerender  # noqa: E402
 from router import search as search_mod  # noqa: E402
 from router.search import ALIASES, STOPWORDS  # noqa: E402
 
 APP = os.path.join(ROOT, "app")
 WWW = os.path.join(APP, "www")
-SHELL = ["index.html", "styles.css", "app.js", "core.js", "lang.js",
+SHELL = ["index.html", "styles.css", "app.js", "core.js", "i18n.js", "lang.js",
          "manifest.webmanifest", "sw.js"]
 MASTER = os.path.join(ROOT, "app-planning", "MASTER.md")
+SITE_CONFIG = os.path.join(ROOT, "site.config.json")
 
 LAYER_NAMES = {
     1: "Strategy and viability",
@@ -352,6 +354,74 @@ def android_outputs(files: dict[str, bytes]) -> None:
 
 # --------------------------------------------------------------------------- write
 
+# Files the HTML asks for: they get a content-derived stamp in the URL so a CDN can cache them
+# for a year. `sw.js` and `index.html` are deliberately not here — they are the two things that
+# must be revalidated on every visit for a deploy to reach anyone.
+STAMPED_HTML = ["styles.css", "app.js", "manifest.webmanifest"]
+# The modules are not linked from the HTML: they are imported by each other, so their specifiers
+# get the same stamp inside the built copies of app.js and core.js.
+STAMPED_MODULES = ["core.js", "i18n.js", "lang.js"]
+STAMPED = STAMPED_HTML + STAMPED_MODULES
+
+# vercel.json is the single source of truth for response headers; Cloudflare Pages and Netlify
+# read the same rules from a generated `_headers` file instead, so the two hosts cannot drift.
+# Cloudflare writes wildcards as `*`, Vercel as `(.*)`; everything else is a literal path.
+def header_pattern(source: str) -> str:
+    return source.replace("(.*)", "*")
+
+
+def site_base() -> str:
+    """The public origin, if it has been set: `site.config.json` → `baseUrl`.
+
+    Empty by default, because guessing a domain would put someone else's URL in a canonical tag.
+    With it set, the build also emits `sitemap.xml` — sitemap locations must be absolute.
+    """
+    try:
+        with open(SITE_CONFIG, encoding="utf-8") as handle:
+            return str(json.load(handle).get("baseUrl", "")).rstrip("/")
+    except (FileNotFoundError, json.JSONDecodeError, AttributeError):
+        return ""
+
+
+def headers_file() -> bytes:
+    """Render `_headers` from vercel.json — one rule set, two hosts."""
+    with open(os.path.join(ROOT, "vercel.json"), encoding="utf-8") as handle:
+        config = json.load(handle)
+    lines: list[str] = []
+    # The catch-all goes first: Cloudflare applies every matching rule in order, so a specific
+    # path that comes later overrides anything the catch-all said about the same header.
+    rules = config.get("headers", [])
+    for rule in sorted(rules, key=lambda r: 0 if r["source"] == "/(.*)" else 1):
+        lines.append(header_pattern(rule["source"]))
+        for header in rule["headers"]:
+            lines.append(f"  {header['key']}: {header['value']}")
+        lines.append("")
+    return ("\n".join(lines).rstrip("\n") + "\n").encode("utf-8")
+
+
+def stamped_shell(files: dict[str, bytes], build_id: str) -> dict[str, bytes]:
+    """Point the HTML and the precache list at `?v=<build id>` URLs, so `immutable` is honest."""
+    html = files[os.path.join(WWW, "index.html")].decode("utf-8")
+    for name in STAMPED_HTML:
+        html = html.replace(f'"./{name}"', f'"./{name}?v={build_id}"')
+    files[os.path.join(WWW, "index.html")] = html.encode("utf-8")
+
+    for importer in ("app.js", "core.js"):
+        path = os.path.join(WWW, importer)
+        source = files[path].decode("utf-8")
+        for name in STAMPED_MODULES:
+            source = source.replace(f"'./{name}'", f"'./{name}?v={build_id}'")
+        files[path] = source.encode("utf-8")
+
+    sw = files[os.path.join(WWW, "sw.js")].decode("utf-8")
+    for name in STAMPED:
+        sw = sw.replace(f"'./{name}'", f"'./{name}?v={build_id}'")
+    sw = sw.replace("const SHELL = 'sd-shell-v2';",
+                    f"const SHELL = 'sd-shell-v2';   // build {build_id}")
+    files[os.path.join(WWW, "sw.js")] = sw.encode("utf-8")
+    return files
+
+
 def outputs() -> dict[str, bytes]:
     cat = load()
     data = build_catalogue()
@@ -378,6 +448,29 @@ def outputs() -> dict[str, bytes]:
         files[os.path.join(WWW, "icons", name)] = files[os.path.join(APP, "icons", name)]
     for name in ("catalogue.json", "version.txt"):
         files[os.path.join(WWW, "data", name)] = files[os.path.join(APP, "data", name)]
+
+    # One id for the whole bundle: changes when any of these files change, which is when a
+    # year-long cache entry has to become a different URL.
+    fingerprint = hashlib.sha256()
+    for name in STAMPED + ["index.html", "sw.js"]:
+        fingerprint.update(name.encode("utf-8"))
+        fingerprint.update(files[os.path.join(WWW, name)])
+    fingerprint.update(files[os.path.join(WWW, "data", "catalogue.json")])
+    build_id = fingerprint.hexdigest()[:10]
+
+    stamped_shell(files, build_id)
+
+    # One document per view: a hash is not a URL a crawler or a chat app can use.
+    base = site_base()
+    shell = files[os.path.join(WWW, "index.html")].decode("utf-8")
+    for rel, content in prerender.pages(data, shell, base).items():
+        files[os.path.join(WWW, *rel.split("/"))] = content
+    files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
+    sitemap = prerender.sitemap(data, base)
+    if sitemap is not None:
+        files[os.path.join(WWW, "sitemap.xml")] = sitemap
+
+    files[os.path.join(WWW, "_headers")] = headers_file()
     android_outputs(files)
     return files
 
@@ -385,6 +478,21 @@ def outputs() -> dict[str, bytes]:
 def main(check: bool = False) -> int:
     files = outputs()
     changed = []
+    # Views that no longer exist must not linger in the bundle as browsable pages.
+    if os.path.isdir(WWW):
+        for root, _dirs, names in os.walk(WWW):
+            for name in names:
+                path = os.path.join(root, name)
+                if path not in files:
+                    if not check:
+                        os.remove(path)
+                    changed.append(path)
+        if not check:
+            for root, dirs, _names in os.walk(WWW, topdown=False):
+                for name in dirs:
+                    path = os.path.join(root, name)
+                    if os.path.isdir(path) and not os.listdir(path):
+                        os.rmdir(path)
     for path, content in files.items():
         if check and path.startswith(WWW + os.sep):
             continue  # app/www is a build directory: regenerated by the Android workflow, not tracked

@@ -1,0 +1,40 @@
+Which repository should I actually open?
+
+Skills Directory answers that with a curated, dated catalogue that lives entirely on your device:
+267 repositories, 53 roles, 14 capability packs and a 72-area planning system.
+
+ASK IN YOUR OWN WORDS
+Type the job you are doing — "load testing a checkout flow", "Vector search over documents",
+"Payment reconciliation" — and the same ranking the command line uses returns the rows that fit,
+with the reason it chose them.
+
+WHAT EVERY ROW TELLS YOU
+Who maintains it, its licence and what class that licence is, whether it is active, dormant or
+archived, the catalogue's own quality signal, the date it was verified, and how many days ago that
+was. Then, and only then, a link out to GitHub.
+
+PLAN AND PROVE COVERAGE
+The 72 areas from the App Planning Master System, offline. Mark each one done or deliberately
+skipped — a written skip is a decision, an untouched row is a default. The capability audit takes
+the roles you actually have and tells you which of the thirteen capability domains they engage, and
+which are left with nobody accountable.
+
+SHARE WHAT YOU FOUND
+Every search lives in the address bar, so a shortlist can be sent, bookmarked or reloaded. A row page
+opens a pre-filled issue if the data is wrong. Your plan, saved rows, comparison and language export
+to one file and import on another device.
+
+HONEST BY CONSTRUCTION
+- Offline. The whole catalogue ships inside the app; no network call at runtime.
+- No accounts, no tracking, no ads. Nothing you do leaves the device.
+- Dates are ISO, so a verification date is never ambiguous.
+- "Verified" is not infallible, and every screen that could be mistaken for advice says so.
+- A listing is not an endorsement: nothing here was executed, and the licence is stated before the
+  link to the code.
+
+WHO IT IS FOR
+Engineers and architects deciding what to read before writing anything, and anyone who has to
+justify that choice — with a date attached.
+
+The catalogue is refreshed from the GitHub API; the date of the last verification is shown in the app
+and in this listing's release notes.

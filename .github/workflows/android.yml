@@ -95,6 +95,101 @@ jobs:
           path: app/android/app/build/outputs/apk/debug/*.apk
           retention-days: 30
 
+  signed:
+    name: signed release (needs the keystore secrets)
+    runs-on: ubuntu-latest
+    env:
+      SKILLS_KEYSTORE: release.keystore
+      SKILLS_KEYSTORE_PASSWORD: ${{ secrets.SKILLS_KEYSTORE_PASSWORD }}
+      SKILLS_KEY_ALIAS: ${{ secrets.SKILLS_KEY_ALIAS }}
+      SKILLS_KEY_PASSWORD: ${{ secrets.SKILLS_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Explain what is missing, if anything
+        if: env.SKILLS_KEYSTORE_PASSWORD == ''
+        run: |
+          echo "::notice::No SKILLS_KEYSTORE_PASSWORD secret — skipping the signed build. See docs/APK-RELEASE.md."
+
+      - name: Build the web bundle
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        run: python3 tools/build_app.py
+
+      - name: Sync the web app into the Android project
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync android
+
+      - name: Restore the keystore from its base64 secret
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        working-directory: app/android
+        env:
+          SKILLS_KEYSTORE_BASE64: ${{ secrets.SKILLS_KEYSTORE_BASE64 }}
+        run: |
+          set -eu
+          if [ -z "${SKILLS_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::SKILLS_KEYSTORE_BASE64 is not set, so there is nothing to sign with."
+            exit 1
+          fi
+          printf '%s' "$SKILLS_KEYSTORE_BASE64" | base64 -d > release.keystore
+          ls -l release.keystore
+          chmod +x gradlew
+
+      - name: Assemble and bundle, signed
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        working-directory: app/android
+        run: |
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Prove the artifacts are signed, not just built
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        run: |
+          python3 - <<'PY'
+          import glob, os, subprocess
+          apks = glob.glob("app/android/app/build/outputs/apk/release/*.apk")
+          aabs = glob.glob("app/android/app/build/outputs/bundle/release/*.aab")
+          assert apks, "no release APK"
+          assert aabs, "no release AAB"
+          for path in apks + aabs:
+              print(f"{path}: {os.path.getsize(path) / 1_048_576:.1f} MB")
+          apksigner = os.path.join(os.environ.get("ANDROID_HOME", ""), "build-tools")
+          found = sorted(glob.glob(os.path.join(apksigner, "*", "apksigner")))
+          if found:
+              out = subprocess.run([found[-1], "verify", "--print-certs", apks[0]],
+                                   capture_output=True, text=True)
+              print(out.stdout.strip()[:400])
+              assert out.returncode == 0, out.stderr
+              print("the APK verifies against its signing certificate")
+          else:
+              print("apksigner not on PATH — skipping the certificate check")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: env.SKILLS_KEYSTORE_PASSWORD != ''
+        with:
+          name: skills-directory-release
+          path: |
+            app/android/app/build/outputs/apk/release/*.apk
+            app/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
+
   attach:
     name: attach the APK to the release
     needs: apk

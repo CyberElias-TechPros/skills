@@ -4,17 +4,103 @@ Two different things live in this repository, and only one of them is a static s
 
 ## The app — deployable to any static host
 
-`app/www/` is the offline bundle: 267 dated repositories, 53 roles, 14 packs, the 72-area plan and the
-capability audit, all client-side. It needs no server, no database and no key. `vercel.json` at the
-repository root points a Vercel project at it:
+The app is the offline bundle in `app/www/`: 267 dated repositories, 53 roles, 14 packs, the 72-area
+plan and the capability audit, all client-side. No server, no database, no key, no network call at
+runtime.
+
+Where the folders are, because this is where people get lost:
+
+| Path | What it is | In git? |
+|---|---|---|
+| `app/` | the sources: `index.html`, `styles.css`, `app.js`, `core.js`, `lang.js`, `sw.js`, `manifest.webmanifest`, plus the generated `data/catalogue.json` and `icons/` | yes |
+| `app/www/` | **the deployable bundle** — those files in one directory, 13 files, ~325 KB | no, it is a build directory (`.gitignore`) |
+| `tools/build_app.py` | builds `app/www/` from `app/` and the CSVs; `--check` fails CI if it is stale | yes |
+| `tools/vercel_build.sh` | what Vercel runs: picks `python3`, builds the bundle, fails if `app/www/index.html` is missing | yes |
+| `vercel.json` | repository root: output `app/www`, build `sh tools/vercel_build.sh`, no framework, no install, `sw.js` uncached, CSP + `Permissions-Policy` + `X-Frame-Options` on everything | yes |
+| `app/android/` | the Capacitor project (the APK), not part of a web deploy | yes |
+| `planner/product/web/` | the *product's* pages, served by `python3 -m planner serve` — not a static site | yes |
+
+Because `app/www/` is not committed, a host that only serves files cannot deploy it as-is: it has to
+build it.
+
+Cache policy is decided once: `vercel.json` carries it, the build renders it into `app/www/_headers`
+for Cloudflare Pages and Netlify, and `app/tests/test_headers.py` fails if the asset stamping and the
+`immutable` headers ever disagree. [`CLOUDFLARE.md`](CLOUDFLARE.md) has the arithmetic and the
+host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a fresh checkout is enough.
+
+### Before any host: set the origin
+
+`site.config.json` holds the one thing the build cannot know — the public URL:
 
 ```console
-$ python3 tools/build_app.py            # regenerate app/www from the catalogue (already committed)
-$ # on Vercel: import this repository, the settings in vercel.json are all that is needed
+$ cat site.config.json
+{"baseUrl": ""}
+$ echo '{"baseUrl": "https://skills.example.com"}' > site.config.json
+$ python3 tools/build_app.py          # 416 pages, sitemap.xml, robots.txt, absolute canonicals
+```
+
+Leave it empty and canonicals stay relative and no sitemap is written; nothing breaks, but you are
+leaving `docs/SEO.md`'s work half-done.
+
+### Vercel, from the dashboard
+
+1. **vercel.com/new** → import `CyberElias-TechPros/skills`.
+2. Framework Preset: **Other**. Root Directory: **leave as the repository root** (the default).
+3. Build Command: **`sh tools/vercel_build.sh`** · Output Directory: **`app/www`** · Install Command:
+   **empty** (override it, do not run `npm install`).
+4. Environment variables: none. Deploy.
+
+Steps 2–4 are already in `vercel.json`, so the import should show them filled in; if the dashboard
+offers an Output Directory of its own, clear it so `vercel.json` wins. The build takes about a second.
+
+What you get: 457 files, of which 416 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
+the lists), plus `sitemap.xml`, `robots.txt` and `_headers`. Vercel serves `/repo/gatling/gatling/`
+from that directory automatically; `vercel.json` sends `no-cache` for every directory page and a
+year-long immutable cache for the stamped assets.
+
+### Vercel, from a terminal
+
+```console
+$ npx vercel deploy --prod          # reads vercel.json, builds, publishes
+```
+
+No repository link required — the CLI uploads `.vercelignore`d sources, runs the build command in
+Vercel's image and publishes `app/www`. To skip the remote build entirely, publish the folder:
+
+```console
+$ sh tools/vercel_build.sh
+$ npx vercel deploy app/www --prod  # a plain static upload of the 13 files
+```
+
+### Hands-off deploys
+
+`.github/workflows/deploy.yml` publishes on every push to `main` once three repository secrets
+exist, and does nothing (with a notice, not a failure) until then:
+
+| Secret | Where it comes from |
+|---|---|
+| `VERCEL_TOKEN` | vercel.com/account/tokens → Create Token |
+| `VERCEL_ORG_ID` | `npx vercel link` writes `.vercel/project.json`; `orgId` is the value |
+| `VERCEL_PROJECT_ID` | the same file, `projectId` |
+
+The job builds with `sh tools/vercel_build.sh` and then uploads the finished `app/www` folder
+(`npx vercel deploy app/www --prod`), so Vercel never has to build anything: what ships is exactly
+the 13 files `--check` verified. If the upload path is refused by the account ("project settings"
+errors — this was tried), the dashboard route above is unchanged and works: connecting the
+repository in the Vercel UI makes Vercel build `vercel.json` itself on every push, with no secrets
+and no workflow.
+
+### Any other static host
+
+```console
+$ sh tools/vercel_build.sh          # or: python3 tools/build_app.py
+$ # serve app/www/ from the host root; index.html is the entry point
+$ python3 -m http.server 8080 --directory app/www
 ```
 
 `tools/build_app.py --check` fails CI if `app/www` is stale, so what is deployed is what the tests
-checked.
+checked. The bundle has no external request — no font, no CDN, no analytics — so it behaves the same
+behind a captive portal as it does on fibre.
 
 ## The atlas page — the smallest thing that can go live
 

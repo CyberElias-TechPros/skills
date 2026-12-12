@@ -1,0 +1,8 @@
+# The deploy needs tools/, router/, directory/, sources/, app-planning/ and app/ to build the bundle.
+# It does not need the Android project, the app's test suite, or anything the repo keeps for CI.
+app/android/
+app/tests/
+app/node_modules/
+.github/
+planner/
+skills/
