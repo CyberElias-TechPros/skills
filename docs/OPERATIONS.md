@@ -195,4 +195,6 @@ Two regions, one phone number, one inbox. Test both by stopping the planner for 
   Capacitor major (`zipalign -c -P 16 -v 4 <apk>`).
 - **Catalogue date:** the claim is dated 2026-12-10 and the 45-day window closes 2027-01-24. The
   refresh workflow must run before then.
+- **`security.txt` expiry:** the generated file carries `Expires: 2027-12-31`; bump it once a year
+  in `tools/legal.py` so the file never claims to be current after it is not.
 - **Domain and certificates:** auto-renew is not a backup; the calendar reminder is.

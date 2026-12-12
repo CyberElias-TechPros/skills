@@ -13,6 +13,7 @@ question you actually have.
 | Install the agent skill pack | [`../plugin/README.md`](../plugin/README.md) | 13 skills plus `/skills-directory:ask`, generated and checked in CI |
 | Build or run the phone app | [`../app/README.md`](../app/README.md) | The offline PWA, the Capacitor APK build, the ranking-parity tests |
 | Take any of it to production | [`PRODUCTION-READINESS.md`](PRODUCTION-READINESS.md) | Every gate, phase and micro-step from today's state to a live, operable, lawful launch |
+| Read the published policies | [`legal/`](legal/) | Privacy (app and product), terms, refunds, accessibility, licences — the text behind `/privacy/` and the rest |
 | Judge whether any of this is safe to use | [`../SECURITY.md`](../SECURITY.md) | In scope, out of scope, and how to report a problem |
 
 ## The three surfaces, and how they differ

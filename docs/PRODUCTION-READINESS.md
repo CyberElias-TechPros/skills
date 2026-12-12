@@ -29,7 +29,7 @@ different blockers, and treating them as one "launch" is how launches slip.
 |---|---|---|---|---|---|
 | A | **Catalogue site** (`app/www`) | 421 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 37 Python tests, 121 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
 | B | **Android app** (`app/android`) | APK / AAB, Capacitor 6.2 shell over the same bundle | Debug APK builds in CI | **Cannot be submitted today** | `targetSdkVersion = 34`; Play has required **API 36** for new apps and updates since 2026-08-31, and the extension window closed 2026-11-01 |
-| C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 237 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
+| C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 257 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
 | D | **Python package** (`pip install .`) | `skillrouter`, `skillrouter-mcp` | 36 router tests | **Not published** | No PyPI release (optional; the repo works from a checkout) |
 | E | **Plugin** (`/plugin marketplace add`) | 13 skills | Generated and checked in CI | **Publishable as-is** | Nothing but a republish tag; GitHub is the marketplace |
 
@@ -149,7 +149,7 @@ Goal: know exactly what you are shipping, and be able to return to it.
   cd app && npm test && cd ..
   PATH=/tmp/lint/bin:$PATH ./bin/lint
   ```
-  Expected: 31 app unittests, 121+14 node checks, 237 planner, 36 router, 17 directory, lint
+  Expected: 37 app unittests, 121+14 node checks, 257 planner, 36 router, 17 directory, lint
   `Success: no issues found in 5 source files`.
 - **P0.4** Tag the baseline you will roll back to:
   ```console
@@ -608,7 +608,7 @@ most ways to be quietly wrong.
   `Cache-Control: no-store` on `/api/*`, and HSTS when the request is HTTPS.
 - **P4.3.2** Add tests that fail without them — in `planner/tests/test_product.py`, one assertion per
   header on `/`, `/api/health`, and an authenticated API path. Then `python3 -m unittest discover -s
-  planner/tests -t .` stays green at 237+.
+  planner/tests -t .` stays green at 257+.
 - **P4.3.3** Verify in the wild: `curl -sI https://planner.<domain>/ | grep -iE 'content-security|x-frame|x-content-type|referrer|strict-transport'`.
 - **P4.3.4 The account-recovery hole.** There is no password reset and no email verification, so a user
   who forgets a password is locked out permanently, and registration accepts any string with an `@`.

@@ -417,8 +417,6 @@ class App:
                   '<a href="/">Ask for a new one</a>.</p>')
         if error:
             notice = f'<p class="notice">{html.escape(error, quote=True)}</p>'
-        if not known:
-            error = ""
         page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -428,7 +426,7 @@ class App:
 <main class="card narrow">
   <h1>Reset your password</h1>
   {notice}
-  {'<form method="post" action="/api/auth/reset">' + f'<input type="hidden" name="token" value="{token}">' if known else '<form>'}
+  {'<form method="post" action="/api/auth/reset">' + f'<input type="hidden" name="token" value="{html.escape(token, quote=True)}">' if known else '<form>'}
     <label for="password">New password</label>
     <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10">
     <p class="fine">At least 10 characters. Every other signed-in session ends when this succeeds.</p>
