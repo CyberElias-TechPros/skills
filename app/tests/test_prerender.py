@@ -195,6 +195,16 @@ class PrerenderTests(unittest.TestCase):
         self.assertIn('href="/styles.css?v=', html)
         self.assertNotIn('href="./styles.css', html)
 
+    def test_the_app_can_be_served_from_inside_a_directory(self):
+        """Pages live in directories now, so a relative fetch would look in the wrong place."""
+        with open(os.path.join(WWW, "app.js"), encoding="utf-8") as handle:
+            app_js = handle.read()
+        self.assertIn("new URL('data/catalogue.json', ROOT)", app_js)
+        self.assertIn("new URL('data/version.txt', ROOT)", app_js)
+        self.assertIn("new URL('sw.js', ROOT)", app_js)
+        self.assertNotIn("fetch('./data/", app_js)
+        self.assertNotIn("register('./sw.js'", app_js)
+
     def test_robots_and_sitemap(self):
         with open(os.path.join(WWW, "robots.txt"), encoding="utf-8") as handle:
             robots = handle.read()

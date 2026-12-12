@@ -18,6 +18,11 @@ const num = (n) => Number(n).toLocaleString('en-GB');
 
 const THEME_CHOICES = ['system', 'light', 'dark'];
 
+// Where the app was served from. Every generated page lives in a directory, so a relative
+// `./data/catalogue.json` would resolve to /repo/owner/name/data/… — this is the one place that
+// knows the difference, and it also keeps the app working under a subdirectory deploy.
+const ROOT = new URL('.', import.meta.url);
+
 function prefersReducedMotion() {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
@@ -1177,7 +1182,7 @@ export async function boot(override) {
       if (state.theme === 'system') applyTheme();
     });
   } catch { /* WebViews without a change listener still get the right theme at boot */ }
-  const data = override || await fetch('./data/catalogue.json').then((response) => response.json());
+  const data = override || await fetch(new URL('data/catalogue.json', ROOT)).then((response) => response.json());
   state.data = data;
   state.bySlug = new Map((data.rows || []).map((row) => [row.s, row]));
   render();
@@ -1188,7 +1193,7 @@ export async function boot(override) {
 
 async function loadVersion() {
   try {
-    const response = await fetch('./data/version.txt');
+    const response = await fetch(new URL('data/version.txt', ROOT));
     const stamp = (await response.text()).trim();
     if (!stamp) return;
     state.version = stamp;
@@ -1210,7 +1215,7 @@ function showUpdateBar(worker) {
 // A new shell is worth interrupting for exactly once: it means a fix or a new catalogue is waiting.
 function registerWorker() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('./sw.js').then((registration) => {
+  navigator.serviceWorker.register(new URL('sw.js', ROOT)).then((registration) => {
     const offer = (worker) => {
       if (!worker) return;
       const check = () => { if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(worker); };
