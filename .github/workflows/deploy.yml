@@ -1,0 +1,47 @@
+name: deploy
+
+# Opt-in. Nothing here runs until the repository has the three Vercel secrets, so a fork
+# without them stays quiet instead of failing red on every push.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  vercel:
+    name: publish the bundle
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Explain what is missing, if anything
+        if: env.VERCEL_TOKEN == ''
+        run: |
+          echo "::notice::No VERCEL_TOKEN secret — skipping the deploy. See docs/DEPLOY.md, 'Hands-off deploys'."
+
+      - name: Build the bundle the deploy publishes
+        if: env.VERCEL_TOKEN != ''
+        run: sh tools/vercel_build.sh
+
+      - name: Deploy to production
+        if: env.VERCEL_TOKEN != ''
+        run: npx --yes vercel@39 deploy app/www --prod --yes --token "$VERCEL_TOKEN"

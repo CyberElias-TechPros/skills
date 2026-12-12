@@ -48,6 +48,24 @@ $ sh tools/vercel_build.sh
 $ npx vercel deploy app/www --prod  # a plain static upload of the 13 files
 ```
 
+### Hands-off deploys
+
+`.github/workflows/deploy.yml` publishes on every push to `main` once three repository secrets
+exist, and does nothing (with a notice, not a failure) until then:
+
+| Secret | Where it comes from |
+|---|---|
+| `VERCEL_TOKEN` | vercel.com/account/tokens → Create Token |
+| `VERCEL_ORG_ID` | `npx vercel link` writes `.vercel/project.json`; `orgId` is the value |
+| `VERCEL_PROJECT_ID` | the same file, `projectId` |
+
+The job builds with `sh tools/vercel_build.sh` and then uploads the finished `app/www` folder
+(`npx vercel deploy app/www --prod`), so Vercel never has to build anything: what ships is exactly
+the 13 files `--check` verified. If the upload path is refused by the account ("project settings"
+errors — this was tried), the dashboard route above is unchanged and works: connecting the
+repository in the Vercel UI makes Vercel build `vercel.json` itself on every push, with no secrets
+and no workflow.
+
 ### Any other static host
 
 ```console
