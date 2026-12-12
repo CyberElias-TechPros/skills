@@ -964,8 +964,12 @@ window.addEventListener('hashchange', () => {
   applyRoute(parseHash());
   render();
   window.scrollTo({ top: 0 });
+  // Hand focus to the new heading — but never steal it from a field someone is typing in.
   const heading = $('#view h2');
-  if (heading && document.activeElement === document.body) {
+  const active = document.activeElement;
+  const typing = !!active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'
+    || active.tagName === 'SELECT' || active.isContentEditable);
+  if (heading && !typing) {
     heading.setAttribute('tabindex', '-1');
     try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
   }

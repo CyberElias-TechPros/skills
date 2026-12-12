@@ -9,14 +9,18 @@
     "test": "node tests/parity.test.mjs && node tests/ui.test.mjs && node tests/planner-ui.test.mjs && node tests/planner-product-ui.test.mjs",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
-    "android:build": "cd android && ./gradlew assembleDebug"
+    "android:build": "cd android && ./gradlew assembleDebug",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@capacitor/cli": "^6.2.0",
+    "@playwright/test": "^1.66.0",
     "jsdom": "^25.0.1"
   }
 }

@@ -12,3 +12,8 @@ app/www/
 planner-data/
 .env
 *.sqlite3
+
+# real-browser test output
+app/playwright-report/
+app/test-results/
+app/.playwright/

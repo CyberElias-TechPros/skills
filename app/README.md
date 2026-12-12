@@ -156,7 +156,8 @@ resource. `python3 tools/build_app.py --check` fails CI if any tracked output is
 
 ```console
 python3 -m unittest discover -s app/tests -t .   # 8 bundle checks against the CSVs
-cd app && npm test                               # 14 parity cases + 26 jsdom UI checks
+cd app && npm test                               # 14 parity cases + 86 jsdom UI checks
+cd app && npm run test:e2e                       # real Chromium: flows, keyboard, offline, axe
 ```
 
 - **Parity** is the important one: the JS ranking must produce the same slugs as
@@ -164,6 +165,14 @@ cd app && npm test                               # 14 parity cases + 26 jsdom UI
   If someone tunes the Python ranking and forgets the port, the build fails.
 - **UI** drives the real app in jsdom — typing, filters, saving, plan status, audit, compare —
   so the screens are exercised without a browser.
+- **Browser** (`tests/e2e/`, Playwright + axe) runs the built bundle in Chromium at desktop and Pixel 7
+  sizes: it types into search, opens a row page, pastes a search link, cycles the theme, uses `/` from
+  another route, changes a plan status and reloads, goes offline and reloads again, checks that a tab
+  click hands focus to the new heading, and runs axe (`wcag2a`/`wcag2aa`/`wcag21aa`) on six routes,
+  failing on any `serious` or `critical` violation. It needs a downloaded browser, so it lives in the
+  CI job `browser`; locally run `npx playwright install --with-deps chromium` first, then
+  `npm run test:e2e`. `lighthouserc.json` adds the speed budget (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 400 ms,
+  accessibility ≥ 0.93) as the CI job `lighthouse`.
 - **Not covered:** the CSS is not screenshot-tested, and a Capacitor plugin behaviour (status bar,
   back button) is delegated to the WebView. The APK is built and asserted to contain `index.html`
   and the catalogue, but nobody has run it on a physical device in this repository's CI.

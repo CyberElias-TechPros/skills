@@ -24,7 +24,7 @@
   --text: #e9eff7;
   --text-dim: #b3c0d0;
   --muted: #8494a6;
-  --faint: #5f6f82;
+  --faint: #8b9aad;
 
   /* accents: one warm, one cool, both used sparingly */
   --amber: #f6c453;
@@ -83,8 +83,8 @@
   --border-strong: #c9d3df;
   --text: #0d1520;
   --text-dim: #3d4a59;
-  --muted: #5d6a79;
-  --faint: #8592a1;
+  --muted: #55616f;
+  --faint: #5f6c7a;
   --amber: #a86f00;
   --amber-ink: #ffffff;
   --amber-soft: color-mix(in srgb, var(--amber) 12%, transparent);
@@ -1727,7 +1727,7 @@ table.coverage td.gap {
 }
 
 [data-theme='light'] .mono-tile {
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(8, 12, 16, 0.9);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 6px 16px -12px rgb(16 24 40 / 0.6);
 }
 
