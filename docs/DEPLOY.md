@@ -16,7 +16,7 @@ Where the folders are, because this is where people get lost:
 | `app/www/` | **the deployable bundle** — those files in one directory, 13 files, ~325 KB | no, it is a build directory (`.gitignore`) |
 | `tools/build_app.py` | builds `app/www/` from `app/` and the CSVs; `--check` fails CI if it is stale | yes |
 | `tools/vercel_build.sh` | what Vercel runs: picks `python3`, builds the bundle, fails if `app/www/index.html` is missing | yes |
-| `vercel.json` | repository root: output `app/www`, no framework, no install, `sw.js` uncached | yes |
+| `vercel.json` | repository root: output `app/www`, build `sh tools/vercel_build.sh`, no framework, no install, `sw.js` uncached, CSP + `Permissions-Policy` + `X-Frame-Options` on everything | yes |
 | `app/android/` | the Capacitor project (the APK), not part of a web deploy | yes |
 | `planner/product/web/` | the *product's* pages, served by `python3 -m planner serve` — not a static site | yes |
 

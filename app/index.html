@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0a0d12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="description" content="267 dated, licence-checked repositories, 53 roles and a 72-area planning system — offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="Skills Directory">
 <meta property="og:description" content="Which repository should I actually open? 267 dated, licence-checked answers, a 72-area plan and a capability audit — all offline.">
 <meta property="og:type" content="website">
@@ -69,6 +70,11 @@
     <span>More</span>
   </a>
 </nav>
+
+<div class="update-bar" id="update-bar" role="status" hidden>
+  <span>A new version is ready.</span>
+  <button class="btn" type="button" id="update-reload">Reload</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="announce" role="status" aria-live="polite"></div>

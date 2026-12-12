@@ -20,6 +20,11 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// The page offers a reload when a new shell is waiting; this is the handshake behind that button.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;

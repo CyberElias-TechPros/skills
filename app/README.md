@@ -110,9 +110,26 @@ there is nothing to 404 and nothing to load. The identity is computed:
 - **Six threads for six layers** of the plan, each a colour on the left edge of its card, a mark per
   role family, and coverage drawn as thirteen segments before a sentence explains it.
 
-`app/tests/ui.test.mjs` drives all of it in jsdom — 67 checks today, including the theme cycle, the
-keyboard shortcut, the live region, the tiles, the sigils, and that the spotlight is the data's pick
-and not a favourite — so a redesign that breaks a promise fails CI.
+### The flows, not just the screens
+
+- **A page per row** (`#/repo/<slug>`): licence and its class, state, quality, verified date and age,
+  the areas it can serve, GitHub, save, compare, copy link, and a pre-filled issue if the row is wrong.
+- **Shareable searches** (`#/search?q=…&licence=permissive`): the address bar follows what you type
+  and what you filter, so a search is a link. ⧉ Copy link covers the current view.
+- **An update path**: a waiting service worker produces a Reload bar that posts `SKIP_WAITING`; the
+  build stamp from `data/version.txt` is shown under More, with the data's age and whether storage is
+  actually being written.
+- **Storage that can migrate**: schema 2, `sd.v1` upgraded on read, unknown values dropped, refused
+  writes surfaced rather than swallowed.
+- **A CSP** as a `<meta>` (any host) and a header (Vercel), and scheme-checked row URLs.
+
+The story-by-story map — route, code, test and the deliberate limits — is
+[`docs/USER-STORIES.md`](../docs/USER-STORIES.md).
+
+`app/tests/ui.test.mjs` drives all of it in jsdom — 86 checks today, including the theme cycle, the
+keyboard shortcut, the live region, the tiles, the sigils, the row page and its report link, pasted
+search links, copy-link, focus on route change, the storage migration, and that the spotlight is the
+data's pick and not a favourite — so a redesign that breaks a promise fails CI.
 
 ## How it is built
 

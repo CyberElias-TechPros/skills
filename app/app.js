@@ -6,7 +6,9 @@ import {
   licenceClassLabel,
 } from './core.js';
 
-const STORE = 'sd.v1';
+const STORE = 'sd.v2';
+const SCHEMA = 2;
+const LEGACY_STORES = ['sd.v1'];
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -82,28 +84,70 @@ const state = {
   auditResult: null,
   deferredPrompt: null,
   theme: 'system',
+  bySlug: new Map(),
+  version: '',
+  savedAt: '',
+  storageBroken: false,
+  updateReady: null,
 };
 
 // ---------------------------------------------------------------- persistence
 
+// Everything this app remembers lives in one key, versioned, so a future change can migrate rather
+// than reset. A corrupt or foreign value is ignored rather than allowed to break the boot.
+function readStored() {
+  const parse = (key) => {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || 'null');
+      return value && typeof value === 'object' ? value : null;
+    } catch { return null; }
+  };
+  const current = parse(STORE);
+  if (current) return { raw: current, migrated: false };
+  for (const legacy of LEGACY_STORES) {
+    const old = parse(legacy);
+    if (old) return { raw: old, migrated: true };
+  }
+  return { raw: {}, migrated: false };
+}
+
 function loadStored() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
-    if (Array.isArray(raw.favourites)) state.favourites = new Set(raw.favourites);
-    if (Array.isArray(raw.compare)) state.compare = raw.compare.slice(0, 4);
-    if (raw.plan && typeof raw.plan === 'object') state.plan = raw.plan;
-    if (raw.auditSel) state.auditSel = { roles: raw.auditSel.roles || [], areas: raw.auditSel.areas || [] };
-    if (raw.theme) state.theme = raw.theme;
-  } catch { /* a corrupt store should not stop the app */ }
+  const { raw, migrated } = readStored();
+  if (Array.isArray(raw.favourites)) {
+    state.favourites = new Set(raw.favourites.filter((url) => typeof url === 'string'));
+  }
+  if (Array.isArray(raw.compare)) {
+    state.compare = raw.compare.filter((url) => typeof url === 'string').slice(0, 4);
+  }
+  if (raw.plan && typeof raw.plan === 'object') {
+    const plan = {};
+    for (const [area, value] of Object.entries(raw.plan)) {
+      if (value === 'done' || value === 'skip') plan[area] = value;
+    }
+    state.plan = plan;
+  }
+  if (raw.auditSel && typeof raw.auditSel === 'object') {
+    const list = (value) => (Array.isArray(value) ? value.filter((id) => typeof id === 'string') : []);
+    state.auditSel = { roles: list(raw.auditSel.roles), areas: list(raw.auditSel.areas) };
+  }
+  if (['system', 'light', 'dark'].includes(raw.theme)) state.theme = raw.theme;
+  if (typeof raw.saved === 'string') state.savedAt = raw.saved;
+  if (migrated) saveStored();
 }
 
 function saveStored() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
+      schema: SCHEMA,
+      saved: new Date().toISOString(),
       favourites: [...state.favourites], compare: state.compare, plan: state.plan,
       auditSel: state.auditSel, theme: state.theme,
     }));
-  } catch { /* private mode: everything still works, nothing persists */ }
+    state.storageBroken = false;
+  } catch {
+    // Private mode, or the quota is gone. The app keeps working; it just cannot promise to remember.
+    state.storageBroken = true;
+  }
 }
 
 function toast(message) {
@@ -121,15 +165,71 @@ const ROUTES = {
   search: { tab: 'search' }, packs: { tab: 'packs' }, pack: { tab: 'packs' },
   roles: { tab: 'roles' }, role: { tab: 'roles' }, plan: { tab: 'plan' }, area: { tab: 'plan' },
   more: { tab: 'more' }, audit: { tab: 'more' }, compare: { tab: 'more' }, saved: { tab: 'more' },
-  about: { tab: 'more' },
+  about: { tab: 'more' }, repo: { tab: 'search' },
 };
 
+// `#/search?q=load+testing&licence=permissive&agent=1` is a link someone can paste, which is the
+// difference between a search you had to be there for and a search you can send.
 function parseHash() {
   const raw = (location.hash || '#/search').replace(/^#\/?/, '');
-  const [name, arg = ''] = raw.split('/');
-  return ROUTES[name] ? { name, arg: decodeURIComponent(arg) } : { name: 'search', arg: '' };
+  const [path, query = ''] = raw.split('?');
+  const [name, ...rest] = path.split('/');
+  const arg = rest.join('/');
+  let params = null;
+  try { params = new URLSearchParams(query); } catch { params = null; }
+  let decoded = '';
+  try { decoded = decodeURIComponent(arg); } catch { decoded = arg; }
+  return { name: ROUTES[name] ? name : 'search', arg: decoded, params };
 }
 
+function applyRoute(route) {
+  if (!route || !route.params) return;
+  const params = route.params;
+  if (params.has('q')) state.query = String(params.get('q') || '').slice(0, 120);
+  const licence = params.get('licence');
+  state.licence = licence === 'permissive' ? 'permissive' : 'any';
+  state.agentOnly = params.get('agent') === '1';
+  state.activeOnly = params.get('active') === '1';
+}
+
+function searchHash() {
+  const params = new URLSearchParams();
+  if (state.query.trim()) params.set('q', state.query.trim());
+  if (state.licence !== 'any') params.set('licence', state.licence);
+  if (state.agentOnly) params.set('agent', '1');
+  if (state.activeOnly) params.set('active', '1');
+  const query = params.toString();
+  return `#/search${query ? `?${query}` : ''}`;
+}
+
+function syncUrl() {
+  if (parseHash().name !== 'search') return;
+  const next = searchHash();
+  if (location.hash !== next) {
+    try { history.replaceState(null, '', next); } catch { /* a WebView without history still searches */ }
+  }
+}
+
+function daysSince(date) {
+  const then = Date.parse(`${date}T00:00:00Z`);
+  if (Number.isNaN(then)) return null;
+  return Math.max(0, Math.round((Date.now() - then) / 86400000));
+}
+
+function freshness() {
+  const days = daysSince(state.data.generated);
+  if (days === null) return { days: null, label: 'date unknown', stale: false };
+  return {
+    days,
+    label: days === 0 ? 'verified today' : `verified ${days} day${days === 1 ? '' : 's'} ago`,
+    stale: days > 45,
+  };
+}
+
+// A catalogue row is data, and data can be wrong or hostile; only http(s) leaves the app.
+function safeUrl(url) {
+  return /^https?:\/\//i.test(String(url || '')) ? String(url) : '#';
+}
 
 // ---------------------------------------------------------------- art
 
@@ -225,7 +325,7 @@ function rowCard(row, index, extra = '') {
       <div class="result-head">
         ${monogram(row)}
         <div class="result-title">
-          <h3><a href="${esc(row.u)}" target="_blank" rel="noopener noreferrer">${index ? `<span class="rank">${index}</span>` : ''}${esc(row.n)}</a></h3>
+          <h3><a href="#/repo/${encodeURIComponent(row.s)}">${index ? `<span class="rank">${index}</span>` : ''}${esc(row.n)}</a></h3>
           <div class="slug">${esc(row.s)}</div>
         </div>
       </div>
@@ -262,7 +362,7 @@ function searchView() {
     : [];
   return `<section class="hero">
       <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><span class="grain"></span></div>
-      <p class="eyebrow"><span class="pulse"></span>Offline catalogue · verified ${esc(state.data.generated)}</p>
+      <p class="eyebrow"><span class="pulse"></span>Offline catalogue · ${esc(freshness().label)}</p>
       <h2 class="display">Find the <em>repository</em><br>to open</h2>
       <p class="lede">Ask in your own words. The ranking is the same one the command line uses — same
       data, same date, ${num(counts.unique)} repositories.</p>
@@ -338,6 +438,70 @@ function packView(code) {
       · ${pack.count} rows · ${Math.round((pack.permissive / pack.count) * 100)}% permissive
       ${pack.roles.length ? `· roles ${pack.roles.map((r) => `<a href="#/role/${esc(r)}">${esc(r)}</a>`).join(' ')}` : ''}</p></div></div>
     ${rows.map((row, i) => rowCard(row, i + 1)).join('')}`;
+}
+
+
+function repoView(slug) {
+  const back = backLink('#/search', 'Search');
+  const row = state.bySlug.get(String(slug || ''));
+  if (!row) {
+    return `${back}<div class="empty"><strong>No row called “${esc(slug)}”.</strong>
+      Rows are addressed by their owner/name slug, for example gatling/gatling. Search for it instead.</div>`;
+  }
+  const saved = state.favourites.has(row.u);
+  const compared = state.compare.includes(row.u);
+  const since = daysSince(row.v);
+  const pack = state.data.packs.find((item) => item.code === row.p);
+  const areaList = String(row.r || '').split(/\s+/).filter(Boolean)
+    .map((id) => state.data.areas.find((area) => area.id === id))
+    .filter(Boolean);
+  const state_note = row.m === 'dormant' ? ' — no push in the last year'
+    : row.m === 'archived' ? ' — read-only, kept for the record' : '';
+  const reportBody = [
+    `Row: ${row.s}`,
+    `Verified: ${row.v}`,
+    '',
+    'What is wrong with this row? (licence, state, description, wrong domain, better alternative)',
+    '',
+    '---',
+    `row slug: ${row.s}`,
+    `catalogue: ${state.data.generated}`,
+  ].join('\n');
+  const report = 'https://github.com/CyberElias-TechPros/skills/issues/new?labels=data'
+    + `&title=${encodeURIComponent(`Row: ${row.s}`)}&body=${encodeURIComponent(reportBody)}`;
+  return `${back}
+    <div class="view-head">${monogram(row)}
+      <div><h2>${esc(row.n)}</h2>
+        <p class="mono-line">${esc(row.s)} · ${esc(row.d)}${pack ? ` · pack ${esc(pack.code)}-20` : ''}</p>
+      </div>
+    </div>
+    <div class="card">
+      <dl class="kv">
+        <dt>Repository</dt><dd><a href="${safeUrl(row.u)}" target="_blank" rel="noopener noreferrer">${esc(row.s)} ↗</a></dd>
+        <dt>Type</dt><dd>${esc(row.t || '—')}</dd>
+        <dt>Licence</dt><dd>${esc(row.l === 'none' ? 'none detected' : row.l)} <span class="fine">${esc(licenceClassLabel(row.lc))}</span></dd>
+        <dt>State</dt><dd><span class="dot ${esc(row.m)}"></span> ${esc(row.m)}${esc(state_note)}</dd>
+        <dt>Quality</dt><dd>Q${esc(row.q)} <span class="fine">the catalogue's own signal, not a review</span></dd>
+        <dt>Verified</dt><dd>${esc(row.v)}${since === null ? '' : ` · ${since} day${since === 1 ? '' : 's'} ago`}</dd>
+      </dl>
+      <div class="btn-row" style="margin-top:14px">
+        <a class="btn primary" href="${safeUrl(row.u)}" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+        <button class="btn" type="button" data-action="save" data-url="${esc(row.u)}" aria-pressed="${saved}">${saved ? '★ Saved' : '☆ Save'}</button>
+        <button class="btn" type="button" data-action="compare" data-url="${esc(row.u)}" aria-pressed="${compared}">${compared ? '⇄ In compare' : '⇄ Compare'}</button>
+        <button class="btn" type="button" data-action="copy-link">⧉ Copy link</button>
+      </div>
+    </div>
+    ${row.desc ? `<div class="card"><div class="section-title" style="margin-top:0">What the catalogue says it is</div>
+      <p style="font-size:14px;margin:0">${esc(row.desc)}</p></div>` : ''}
+    ${areaList.length ? `<div class="card"><div class="section-title" style="margin-top:0">Planning areas it can serve (${areaList.length})</div>
+      <div class="chips wrap">${areaList.map((area) => `<a class="chip small" href="#/area/${esc(area.id)}">${esc(area.id)} · ${esc(area.title)}</a>`).join('')}</div></div>` : ''}
+    <div class="card">
+      <div class="section-title" style="margin-top:0">Something wrong with this row?</div>
+      <p style="font-size:13.5px;margin:0 0 12px;color:var(--muted)">Verified is not infallible: licences change,
+      repositories move, and a row can be the wrong fit for the words that found it. The issue this opens
+      carries the slug and the date, so nobody has to guess which row you mean.</p>
+      <a class="btn" href="${report}" target="_blank" rel="noopener noreferrer">Report this row</a>
+    </div>`;
 }
 
 function rolesView() {
@@ -450,9 +614,13 @@ function moreView() {
     <div class="card">
       <div class="section-title" style="margin-top:0">This install</div>
       <dl class="kv">
-        <dt>Data</dt><dd>${num(state.data.counts.unique)} repositories · verified ${esc(state.data.generated)}</dd>
+        <dt>Data</dt><dd>${num(state.data.counts.unique)} repositories · ${esc(freshness().label)}</dd>
+        <dt>Bundle</dt><dd>${state.version ? `<span class="mono">${esc(state.version)}</span>` : 'reading the build stamp…'}</dd>
         <dt>Offline</dt><dd>works with no network; the bundle ships inside the app</dd>
-        <dt>Storage</dt><dd>saved rows and plan progress stay on this device</dd>
+        <dt>Storage</dt><dd>${state.storageBroken
+          ? '<span class="badge lic-absent">not being saved</span> this browser refused storage — private mode, or the quota is full'
+          : 'saved rows and plan progress stay on this device'}</dd>
+        <dt>Last change</dt><dd>${state.savedAt ? esc(state.savedAt.slice(0, 16).replace('T', ' ')) : 'nothing saved yet'}</dd>
       </dl>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn primary" type="button" data-action="install">Install app</button>
@@ -563,7 +731,7 @@ function aboutView() {
       <p>A dated catalogue of ${num(state.data.counts.unique)} repositories, ${state.data.counts.roles} professional
       roles and a 72-area planning system, bundled for offline use.</p></div></div>
     <div class="card"><dl class="kv">
-      <dt>Verified</dt><dd>${esc(state.data.generated)} against the GitHub API</dd>
+      <dt>Verified</dt><dd>${esc(state.data.generated)} against the GitHub API · ${esc(freshness().label)}</dd>
       <dt>Slots</dt><dd>${num(state.data.counts.slots)} roles × 20 … ${num(state.data.counts.slots)} rows, ${num(state.data.counts.unique)} unique</dd>
       <dt>Roles</dt><dd>${state.data.counts.roles}</dd>
       <dt>Assignments</dt><dd>${num(state.data.counts.assignments)} role-to-repository</dd>
@@ -575,6 +743,9 @@ function aboutView() {
       Linked repositories keep their own licences — ${esc(licenceSummary())}. If you reuse the catalogue,
       keep the date and the qualification with it.</p>
     </div>
+    ${freshness().stale ? `<div class="notice"><strong>This answer is getting old.</strong> The catalogue was
+      verified ${freshness().days} days ago. Licences and archived states move; run the refresh workflow, or treat
+      a row as a starting point rather than a fact.</div>` : ''}
     <div class="card">
       <div class="section-title" style="margin-top:0">What this app does not know</div>
       <ul style="font-size:13.5px;margin:0;padding-left:18px;color:var(--muted)">
@@ -608,6 +779,7 @@ function render() {
   const views = {
     search: searchView, packs: packsView, pack: () => packView(route.arg),
     roles: rolesView, role: () => roleView(route.arg), plan: planView, area: () => areaView(route.arg),
+    repo: () => repoView(route.arg),
     more: moreView, audit: auditView, compare: compareView, saved: savedView, about: aboutView,
   };
   const view = $('#view');
@@ -668,15 +840,17 @@ const actions = {
     if (key === 'licence') state.licence = value;
     if (key === 'agent') state.agentOnly = !state.agentOnly;
     if (key === 'active') state.activeOnly = !state.activeOnly;
+    syncUrl();
     render();
   },
   sample(query) {
     state.query = query;
+    syncUrl();
     render();
     const input = $('#q');
     if (input) { input.value = query; input.focus(); }
   },
-  'clear-search'() { state.query = ''; render(); $('#q')?.focus(); },
+  'clear-search'() { state.query = ''; syncUrl(); render(); $('#q')?.focus(); },
   'audit-role'(id) {
     const list = state.auditSel.roles;
     const index = list.indexOf(id);
@@ -735,6 +909,29 @@ const actions = {
     }
     toast('Use your browser menu → “Add to Home screen”');
   },
+  async 'copy-link'() {
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Link copied');
+      return;
+    } catch { /* no clipboard permission, or no clipboard at all */ }
+    const field = document.createElement('textarea');
+    field.value = url;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.top = '-1000px';
+    document.body.append(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    field.remove();
+    toast(copied ? 'Link copied' : 'Copy failed — the address bar has the link');
+  },
+  retry() {
+    if (typeof location.reload === 'function') location.reload();
+    else location.href = location.href;
+  },
   'reset-plan'() {
     if (!confirm('Clear every plan status on this device?')) return;
     state.plan = {};
@@ -758,12 +955,20 @@ document.addEventListener('input', (event) => {
   if (event.target.id !== 'q') return;
   state.query = event.target.value;
   if (!state.route.name.startsWith('search')) return;
+  // replaceState adds no history entry, so the address bar can be kept honest on every keystroke.
+  syncUrl();
   renderResultsOnly();
 });
 
 window.addEventListener('hashchange', () => {
+  applyRoute(parseHash());
   render();
   window.scrollTo({ top: 0 });
+  const heading = $('#view h2');
+  if (heading && document.activeElement === document.body) {
+    heading.setAttribute('tabindex', '-1');
+    try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
+  }
 });
 
 document.addEventListener('change', async (event) => {
@@ -844,6 +1049,7 @@ window.addEventListener('beforeinstallprompt', (event) => {
 export async function boot(override) {
   loadStored();
   applyTheme();
+  applyRoute(parseHash());
   try {
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
       if (state.theme === 'system') applyTheme();
@@ -851,12 +1057,48 @@ export async function boot(override) {
   } catch { /* WebViews without a change listener still get the right theme at boot */ }
   const data = override || await fetch('./data/catalogue.json').then((response) => response.json());
   state.data = data;
+  state.bySlug = new Map((data.rows || []).map((row) => [row.s, row]));
   if (!location.hash) history.replaceState(null, '', '#/search');
   render();
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => { /* offline still works from cache */ });
-  }
+  loadVersion();
+  registerWorker();
   return state;
+}
+
+async function loadVersion() {
+  try {
+    const response = await fetch('./data/version.txt');
+    const stamp = (await response.text()).trim();
+    if (!stamp) return;
+    state.version = stamp;
+    if (['more', 'about'].includes(parseHash().name)) render();
+  } catch { /* the build stamp is a nicety, not a dependency */ }
+}
+
+function showUpdateBar(worker) {
+  const bar = $('#update-bar');
+  if (!bar || state.updateReady === worker) return;
+  state.updateReady = worker;
+  bar.hidden = false;
+  $('#update-reload')?.addEventListener('click', () => {
+    try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch { /* next load picks it up */ }
+    location.reload();
+  }, { once: true });
+}
+
+// A new shell is worth interrupting for exactly once: it means a fix or a new catalogue is waiting.
+function registerWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js').then((registration) => {
+    const offer = (worker) => {
+      if (!worker) return;
+      const check = () => { if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(worker); };
+      worker.addEventListener('statechange', check);
+      check();
+    };
+    if (registration.waiting) offer(registration.waiting);
+    registration.addEventListener('updatefound', () => offer(registration.installing));
+  }).catch(() => { /* offline still works from cache */ });
 }
 
 if (typeof document !== 'undefined' && !globalThis.__SD_TEST__) {
@@ -864,7 +1106,10 @@ if (typeof document !== 'undefined' && !globalThis.__SD_TEST__) {
     const view = $('#view');
     if (view) {
       view.innerHTML = `<div class="empty"><strong>The catalogue could not load.</strong>
-        ${esc(error.message)} — if this is the first run, open the app once online.</div>`;
+        ${esc(error.message)} — if this is the first run, open the app once online.
+        <div class="btn-row" style="margin-top:14px;justify-content:center">
+          <button class="btn primary" type="button" data-action="retry">Try again</button>
+        </div></div>`;
     }
   });
 }

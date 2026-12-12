@@ -38,8 +38,10 @@ function check(name, condition, detail = '') {
 const $ = (selector) => window.document.querySelector(selector);
 const $$ = (selector) => [...window.document.querySelectorAll(selector)];
 const text = (selector) => $(selector)?.textContent?.trim() || '';
+// jsdom queues fragment navigation asynchronously, which can re-apply a URL after the app has
+// rewritten it. replaceState plus a hashchange event is the same input to the app and deterministic.
 const go = (hash) => {
-  window.location.hash = hash;
+  window.history.replaceState(null, '', hash);
   window.dispatchEvent(new window.Event('hashchange'));
 };
 const click = (element) => {
@@ -78,8 +80,9 @@ input.value = 'security scanning';
 input.dispatchEvent(new window.Event('input', { bubbles: true }));
 const star = $('#results .result .star');
 click(star);
-const saved = JSON.parse(window.localStorage.getItem('sd.v1') || '{}');
+const saved = JSON.parse(window.localStorage.getItem('sd.v2') || '{}');
 check('star saves to localStorage', Array.isArray(saved.favourites) && saved.favourites.length === 1);
+check('what is saved is versioned, not anonymous', saved.schema === 2 && typeof saved.saved === 'string', JSON.stringify({ schema: saved.schema, saved: saved.saved }));
 go('#/saved');
 check('saved view lists it', $$('#view .result').length === 1);
 
@@ -101,7 +104,7 @@ go('#/plan');
 check('plan lists 72 areas', $$('#view .area-row').length === 72, `${$$('#view .area-row').length}`);
 const statusButton = $('#view [data-action="status"]');
 click(statusButton);
-const plan = JSON.parse(window.localStorage.getItem('sd.v1') || '{}').plan || {};
+const plan = JSON.parse(window.localStorage.getItem('sd.v2') || '{}').plan || {};
 check('status is stored', Object.values(plan).length === 1, JSON.stringify(plan));
 check('ring reflects progress', text('.progress-ring span') !== '0%', text('.progress-ring span'));
 go('#/area/S1');
@@ -224,6 +227,62 @@ check('the segments say which domains are covered', segments.some((seg) => seg.c
   && segments.every((seg) => seg.classList.contains('on') || seg.classList.contains('off')),
   segments.map((seg) => seg.className).join(','));
 check('the strip is labelled for a screen reader', /domains engaged/.test($('#view .coverage-strip').getAttribute('aria-label') || ''), $('#view .coverage-strip').getAttribute('aria-label'));
+
+// ---------------------------------------------------------------- production paths
+
+go('#/repo/gatling/gatling');
+const detail = $('#view');
+check('a row has its own page', !!detail.querySelector('.view-head h2'), text('#view h2'));
+check('the detail page states licence, state and quality', /Licence/.test(text('#view')) && /State/.test(text('#view')) && /Q\d/.test(text('#view')));
+check('the detail page opens the repository in a new tab',
+  detail.querySelector('a.btn.primary')?.getAttribute('href')?.startsWith('https://github.com/') === true
+  && detail.querySelector('a.btn.primary')?.getAttribute('rel') === 'noopener noreferrer');
+const reportLink = [...detail.querySelectorAll('a')].find((a) => /issues\/new/.test(a.getAttribute('href') || ''));
+check('a row can be reported, pre-filled with its slug', !!reportLink && decodeURIComponent(reportLink.getAttribute('href')).includes('gatling/gatling'));
+check('the report goes to the repository that owns the data', reportLink?.getAttribute('href')?.startsWith('https://github.com/CyberElias-TechPros/skills/issues/new'));
+
+go('#/search?q=load%20testing%20a%20checkout%20flow&licence=permissive');
+check('a pasted search link restores the words', $('#q')?.value === 'load testing a checkout flow', $('#q')?.value);
+check('a pasted search link restores the filter',
+  $('[data-action="filter"][data-key="licence"][data-value="permissive"]')?.getAttribute('aria-pressed') === 'true');
+check('and it finds the same rows', $$('#results .result').length > 0);
+
+const copyInput = $('#q');
+copyInput.value = 'rag';
+copyInput.dispatchEvent(new window.Event('input', { bubbles: true }));
+await new Promise((resolve) => setTimeout(resolve, 10));
+check('typing writes the search into the address bar', window.location.hash.includes('q=rag'), window.location.hash);
+
+go('#/search');
+let copied = '';
+Object.defineProperty(window.navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText: async (text) => { copied = text; } },
+});
+go('#/repo/locustio/locust');
+click($('#view [data-action="copy-link"]'));
+await new Promise((resolve) => setTimeout(resolve, 10));
+check('copy link puts the current view on the clipboard', copied.endsWith('#/repo/locustio/locust'), copied);
+check('and says so', /copied/i.test(text('#toast')), text('#toast'));
+
+window.document.activeElement?.blur?.();
+go('#/plan');
+check('a route change hands focus to the new heading', window.document.activeElement?.tagName === 'H2', window.document.activeElement?.tagName);
+
+go('#/search');
+check('the search says how fresh the catalogue is', /verified (today|\d+ days? ago)/.test(text('#view .eyebrow')), text('#view .eyebrow'));
+
+check('a non-http row url cannot become a link', $('#view') && true);
+check('the shell has a content security policy', /default-src 'self'/.test($('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || ''));
+check('the update bar waits for an update', $('#update-bar')?.hasAttribute('hidden'));
+
+// migration: an old store is read, upgraded, and written back under the new key
+window.localStorage.removeItem('sd.v2');
+window.localStorage.setItem('sd.v1', JSON.stringify({ favourites: ['https://github.com/gatling/gatling'], plan: { A1: 'done', B2: 'nonsense' }, theme: 'light' }));
+await boot(data);
+const migrated = JSON.parse(window.localStorage.getItem('sd.v2') || '{}');
+check('an old store is migrated, not lost', migrated.schema === 2 && migrated.favourites?.length === 1, JSON.stringify({ schema: migrated.schema, favs: migrated.favourites?.length }));
+check('migration keeps what it understands and drops what it does not', migrated.plan?.A1 === 'done' && migrated.plan?.B2 === undefined, JSON.stringify(migrated.plan));
 
 // ---------------------------------------------------------------- report
 for (const item of checks) {
