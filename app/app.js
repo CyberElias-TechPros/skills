@@ -1130,11 +1130,21 @@ $('#theme-toggle')?.addEventListener('click', () => {
 // ---------------------------------------------------------------- keyboard
 
 function focusSearch() {
+  const put = () => {
+    const input = $('#q');
+    if (!input) return false;
+    input.focus();
+    if (typeof input.select === 'function') input.select();
+    return true;
+  };
   if (state.route.name !== 'search') navigate('/');
-  const input = $('#q');
-  if (!input) return;
-  input.focus();
-  if (typeof input.select === 'function') input.select();
+  // The view swap may be deferred to the next frame by the transition, so retry rather than race.
+  if (put()) return;
+  const retry = (tries) => {
+    if (put() || tries <= 0) return;
+    requestAnimationFrame(() => retry(tries - 1));
+  };
+  retry(5);
 }
 
 $('#quick-search')?.addEventListener('click', focusSearch);

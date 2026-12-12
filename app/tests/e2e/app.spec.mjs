@@ -69,8 +69,8 @@ test.describe('the app in a browser', () => {
     const button = page.locator('#view .status-btn').first();
     const before = await button.getAttribute('data-status');
     await button.click();
+    await expect(page.locator('#view .status-btn').first()).not.toHaveAttribute('data-status', before);
     const after = await page.locator('#view .status-btn').first().getAttribute('data-status');
-    expect(after).not.toBe(before);
     await page.reload();
     await expect(page.locator('#view .status-btn').first()).toHaveAttribute('data-status', after);
   });
@@ -153,7 +153,11 @@ test.describe('the app in a browser', () => {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
         .analyze();
       const serious = results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact));
-      expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.length })), null, 2)).toEqual([]);
+      const detail = serious.map((v) => ({
+        id: v.id,
+        nodes: v.nodes.map((node) => ({ target: node.target, html: node.html.slice(0, 180), why: node.any.map((c) => c.message) })),
+      }));
+      expect(serious, JSON.stringify(detail, null, 2)).toEqual([]);
     });
   }
 });
