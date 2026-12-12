@@ -54,6 +54,10 @@ class HeadersTests(unittest.TestCase):
             if key[1] == "Cache-Control":
                 self.assertIn(value, self.headers, key[0])
 
+    def test_the_pages_that_change_with_a_deploy_do_not_cache(self):
+        for name in ("privacy", "terms", "refunds", "accessibility", "licences"):
+            self.assertIn(f"\n/{name}/*\n", "\n" + self.headers, name)
+
     def test_the_two_files_that_must_revalidate_do_not(self):
         for path, rule in (("/sw.js", "no-cache"), ("/", "no-cache"), ("/index.html", "no-cache")):
             block = re.search(rf"^{re.escape(path)}\n((?:  .*\n)+)", self.headers, re.M)

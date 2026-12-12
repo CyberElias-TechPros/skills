@@ -40,6 +40,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Play requires API 36 for new apps and updates (since 2026-08-31). The SDK image on the runner
+      # lags by a release, so install the platform the build actually asks for.
+      - name: Install the Android 16 platform
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          sdkmanager --list_installed | grep -E "platforms;android-36|build-tools;36" || true
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -116,6 +123,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      # Play requires API 36 for new apps and updates (since 2026-08-31). The SDK image on the runner
+      # lags by a release, so install the platform the build actually asks for.
+      - name: Install the Android 16 platform
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          sdkmanager --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
       - uses: actions/setup-python@v5
         with:

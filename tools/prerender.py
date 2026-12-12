@@ -137,7 +137,9 @@ def _row_list(rows: list[dict], *, numbered: bool = True) -> str:
 
 def _nav() -> str:
     return ('<p class="fine"><a href="/">Catalogue</a> · <a href="/packs/">Packs</a> · '
-            '<a href="/roles/">Roles</a> · <a href="/plan/">Plan</a> · <a href="/about/">About</a></p>')
+            '<a href="/roles/">Roles</a> · <a href="/plan/">Plan</a> · <a href="/about/">About</a> · '
+            '<a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · '
+            '<a href="/accessibility/">Accessibility</a> · <a href="/licences/">Licences</a></p>')
 
 
 def pages(catalogue: dict, shell: str, base: str = "") -> dict[str, bytes]:
@@ -355,7 +357,7 @@ def pages(catalogue: dict, shell: str, base: str = "") -> dict[str, bytes]:
     return out
 
 
-def sitemap(catalogue: dict, base: str) -> Optional[bytes]:
+def sitemap(catalogue: dict, base: str, extra_paths: Iterable[str] = ()) -> Optional[bytes]:
     """Every indexable page. Skipped without a base URL: sitemap locations must be absolute."""
     if not base:
         return None
@@ -365,6 +367,7 @@ def sitemap(catalogue: dict, base: str) -> Optional[bytes]:
     paths += [slug_path("pack", pack["code"]) for pack in catalogue["packs"]]
     paths += [slug_path("role", role["id"]) for role in catalogue["roles"]]
     paths += [slug_path("area", area["id"]) for area in catalogue["areas"]]
+    paths += list(extra_paths)
     seen, lines = set(), []
     for path in paths:
         if path in seen:

@@ -7,7 +7,7 @@ tries to preview a link, and the served HTML contained 48 words.
 
 ## What the build produces now
 
-`python3 tools/build_app.py` writes **416 real documents** into `app/www`, one per view:
+`python3 tools/build_app.py` writes **421 real documents** into `app/www`, one per view:
 
 | Path | Count | What it says |
 |---|---|---|
@@ -18,6 +18,7 @@ tries to preview a link, and the served HTML contained 48 words.
 | `/area/<ID>/` | 72 | Purpose, requirement, acceptance, risks, accountable role |
 | `/packs/`, `/roles/`, `/plan/`, `/about/` | 4 | Indexable lists |
 | `/more/`, `/audit/`, `/compare/`, `/saved/` | 4 | Exist so a deep link never 404s; `noindex` |
+| `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`, `/licences/` | 5 | The pages a launch is judged on, generated from `docs/legal/` |
 
 Each page carries, in its own markup (no JavaScript needed): a unique `<title>`, a ≤160-character
 description, a `<link rel="canonical">`, Open Graph and Twitter tags, navigation, a heading, and the
@@ -26,7 +27,7 @@ row, `ItemList` on a pack and the home page, and `WebSite` on the home page.
 
 When the script runs, the app replaces the page contents and routes client-side — a click is instant,
 the address bar holds the path, and a reload lands in the same place. Without the script, the document
-is still a readable page with working links, because every link points at another one of those 416
+is still a readable page with working links, because every link points at another one of those 421
 files. Legacy `#/…` links keep working: the router rewrites them to their path on arrival.
 
 ## Set the origin before you deploy
@@ -84,12 +85,12 @@ After deploying:
 
 ## Tests that hold it together
 
-`app/tests/test_prerender.py` (13 tests) and `app/tests/test_headers.py` (9) fail if: a page is
+`app/tests/test_prerender.py` (19 tests) and `app/tests/test_headers.py` (9) fail if: a page is
 missing, two pages share a title, a description is over 160 characters, a canonical is missing or
 wrong, a personal view becomes indexable, structured data stops parsing, a row page loses its licence
 or date, an internal link points at a file that was not generated, an inline executable script
 appears (CSP), an asset reference stops being rooted or stamped, `robots.txt` claims a sitemap that
-does not exist, or the home page stops linking the packs.
+does not exist, the home page stops linking the packs, or a legal page loses its heading.
 
 The browser suite adds three: a row answers `200` with its title and licence *before* JavaScript runs,
 an old `#/roles` link lands on `/roles/`, and `robots.txt` is served.

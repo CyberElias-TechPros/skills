@@ -7,6 +7,28 @@ same for every future update, and the debug key is regenerated on any machine th
 This document is the release path. It needs three things this repository cannot provide for you: a
 JDK 17, an Android SDK, and a keystore whose password only you know.
 
+## 0. The target API level, first
+
+Play refuses a new app or an update that does not target the required API level. Since
+**2026-08-31** that is **Android 16 (API 36)** for phones and tablets, and the extension window closed
+on 2026-11-01. The build here sets `compileSdkVersion = 36` and `targetSdkVersion = 36` in
+`app/android/variables.gradle`, with AGP 8.9 and Gradle 8.11; the CI workflow installs the platform
+before building.
+
+Check it on the artifact, not in the source:
+
+```console
+$ aapt dump badging app/android/app/build/outputs/apk/release/app-release.apk | grep targetSdk
+targetSdkVersion:'36'
+```
+
+Android 16 also changes behaviour the app has to survive: edge-to-edge drawing (no opt-out),
+predictive back (the old back callback is not called), and large screens ignoring a portrait lock. Test
+those on an API 36 device or emulator before the closed test, not after.
+
+A second deadline is already scheduled: from **2027-02-01**, updates without 16 KB page-size support
+are blocked. Re-check with `zipalign -c -P 16 -v 4 <apk>` after every Capacitor major upgrade.
+
 ## 1. Make the keystore, once
 
 ```console

@@ -120,6 +120,10 @@
           <h1>${esc(state.user.email)}</h1>
           <p class="lede">Your plans are yours: take the whole file with you, or delete the account and
             everything in it. No email to support, no retention you did not ask for.</p>
+          ${state.user.email_verified
+            ? '<p class="form-note">Email confirmed. Password resets and sign-off notices can reach you.</p>'
+            : `<p class="form-note">This email is not confirmed yet, so a password-reset link may not reach you.
+                 <button class="link" data-action="resend-verification">Send the confirmation link again</button></p>`}
         </div>
         <div class="section">
           <h2>What happens to your data</h2>
@@ -323,6 +327,7 @@
             <div class="form-error" id="auth-error"></div>
             <button class="primary" type="submit" style="width:100%">${register ? "Create account" : "Sign in"}</button>
           </form>
+          ${register ? "" : '<p class="form-note"><button class="link" data-action="forgot">Forgot your password?</button></p>'}
           <p class="form-note">Free accounts include 3 AI-written plans and unlimited framework drafts.</p>
         </div>
       </div>`);
@@ -1376,6 +1381,26 @@
         URL.revokeObjectURL(url);
         toast("Downloaded. That file is the whole account.");
       } catch (error) { toast(error.message, true); }
+    },
+    "forgot": async () => {
+      const field = document.getElementById("email");
+      const email = (field?.value || prompt("The email on the account:") || "").trim();
+      if (!email) return;
+      try {
+        await api("/api/auth/forgot", { method: "POST", body: { email } });
+        toast("If that account exists, a reset link is on its way. It works once, for 30 minutes.");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    },
+    "resend-verification": async () => {
+      try {
+        const data = await api("/api/auth/verify/resend", { method: "POST", body: {} });
+        toast(data.already_verified ? "That address is already confirmed."
+          : "Sent. The link works for seven days.");
+      } catch (error) {
+        toast(error.message, true);
+      }
     },
     "delete-account": async (node) => {
       const password = document.getElementById("account-password")?.value || "";

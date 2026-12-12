@@ -1,0 +1,45 @@
+# Copy to /etc/caddy/Caddyfile and replace the two hostnames.
+# Caddy obtains and renews the certificates; nothing here needs a cron job.
+#
+#   planner.example.com {  →  the product
+#   example.com         {  →  the static catalogue (app/www), if you are not using Vercel
+
+planner.example.com {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+	# The app sets its own CSP; this one is for the static shell and any proxy-level response.
+	reverse_proxy 127.0.0.1:8080 {
+		# A plan can take a while; a browser gives up sooner than this.
+		transport http {
+			response_header_timeout 120s
+		}
+	}
+	log {
+		output file /var/log/caddy/planner.log {
+			roll_size 50MiB
+			roll_keep 10
+		}
+	}
+}
+
+# Optional: serve the static bundle from the same VPS instead of Vercel.
+# example.com {
+# 	root * /srv/skills/app/www
+# 	encode zstd gzip
+# 	header {
+# 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+# 		X-Content-Type-Options "nosniff"
+# 		Referrer-Policy "strict-origin-when-cross-origin"
+# 		X-Frame-Options "DENY"
+# 		-Server
+# 	}
+# 	# Clean URLs: a directory index is served for /repo/owner/name/.
+# 	try_files {path} {path}/ {path}/index.html
+# 	file_server
+# }

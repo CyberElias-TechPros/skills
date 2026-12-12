@@ -36,11 +36,16 @@ host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a
 $ cat site.config.json
 {"baseUrl": ""}
 $ echo '{"baseUrl": "https://skills.example.com"}' > site.config.json
-$ python3 tools/build_app.py          # 416 pages, sitemap.xml, robots.txt, absolute canonicals
+$ python3 tools/build_app.py          # 421 pages, sitemap.xml, robots.txt, absolute canonicals
 ```
 
-Leave it empty and canonicals stay relative and no sitemap is written; nothing breaks, but you are
-leaving `docs/SEO.md`'s work half-done.
+Leave it empty and canonicals stay relative, no sitemap is written, and `security.txt` is skipped (its
+`Contact` needs a real domain); nothing breaks, but you are leaving `docs/SEO.md`'s work half-done and
+a store reviewer without a policy URL.
+
+The build also writes the five trust pages — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
+`/licences/` — from `docs/legal/`. They are ordinary documents in the bundle, cached and linked like
+the rest, and `app/tests/test_prerender.py` fails if one goes missing or loses its canonical.
 
 ### Vercel, from the dashboard
 
@@ -53,8 +58,8 @@ leaving `docs/SEO.md`'s work half-done.
 Steps 2–4 are already in `vercel.json`, so the import should show them filled in; if the dashboard
 offers an Output Directory of its own, clear it so `vercel.json` wins. The build takes about a second.
 
-What you get: 457 files, of which 416 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
-the lists), plus `sitemap.xml`, `robots.txt` and `_headers`. Vercel serves `/repo/gatling/gatling/`
+What you get: 462 files, of which 421 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
+the lists), plus `sitemap.xml`, `robots.txt`, `_headers` and, once `baseUrl` is set, `/.well-known/security.txt`. Vercel serves `/repo/gatling/gatling/`
 from that directory automatically; `vercel.json` sends `no-cache` for every directory page and a
 year-long immutable cache for the stamped assets.
 

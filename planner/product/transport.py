@@ -19,6 +19,7 @@ from typing import Any, Dict, Optional, Tuple
 from planner import VERSION
 from planner.ai import ModelError
 from planner.product import auth, billing
+from planner import security
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -74,8 +75,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "same-origin")
+        https = (self.headers.get("X-Forwarded-Proto") or "").lower() == "https"
+        for key, value in security.headers(https).items():
+            self.send_header(key, value)
         headers = {"Cache-Control": "no-store", **(extra or {})}
         for key, value in headers.items():
             self.send_header(key, value)
@@ -163,6 +165,27 @@ class Handler(BaseHTTPRequestHandler):
             return self._static(filename, content_type)
         if method == "GET" and path in PLAY_FILES:
             return self._playground(PLAY_FILES[path])
+
+        # Account recovery: the links in mail are ordinary URLs a browser follows, and the reset
+        # form posts like a form, because the page must work without JavaScript.
+        if method == "GET" and path == "/api/auth/verify":
+            ok = self.app.verify_email_link(query.get("token", ""))
+            return self._redirect("/?verified=1" if ok else "/?verified=0")
+        if method == "GET" and path == "/api/auth/reset":
+            status, page = self.app.reset_page(query.get("token", ""), query.get("error", ""))
+            return self._send(status, page.encode(), "text/html; charset=utf-8")
+        if method == "POST" and path == "/api/auth/reset" and \
+                (self.headers.get("Content-Type") or "").startswith("application/x-www-form-urlencoded"):
+            ctx = self._context()
+            if not self._same_origin(ctx):
+                return self._redirect("/?reset=cross-origin")
+            form = self._form()
+            try:
+                self.app.reset_password({"token": form.get("token", ""), "password": form.get("password", "")}, ctx)
+            except HttpError as error:
+                return self._redirect("/api/auth/reset?token=" + urllib.parse.quote(form.get("token", ""))
+                                      + "&error=" + urllib.parse.quote(error.message))
+            return self._send(200, self.app.reset_done_page().encode(), "text/html; charset=utf-8")
 
         # A shared plan is an HTML page, not a JSON API: it has to open in a mail client's browser.
         share_match = re.fullmatch(r"/s/([A-Za-z0-9_-]{16,64})/?", path)

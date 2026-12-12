@@ -9,6 +9,7 @@ the UI hides the upgrade path when it is running installed as an app.
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -23,7 +24,7 @@ from planner.ai import Model, ModelError, load
 from planner import issues as issue_export
 from planner import stack as stack_export
 from planner.compose import SECTIONS, clarify, compose, compose_section, render_document
-from planner.product import share as share_page
+from planner.product import mail, share as share_page
 from planner.compliance import pack as compliance_pack
 from planner.digest import digest as build_digest
 from planner.digest import render_markdown as render_digest
@@ -53,7 +54,9 @@ class App:
 
     def public_user(self, user: dict) -> dict:
         return {"id": user["id"], "email": user["email"], "tier": user["tier"],
-                "created_at": user["created_at"], "entitlements": self.entitlements(user),
+                "created_at": user["created_at"],
+                "email_verified": bool(user.get("email_verified_at")),
+                "entitlements": self.entitlements(user),
                 "subscription": {"status": user.get("subscription_status") or "",
                                  "current_period_end": user.get("current_period_end") or ""}}
 
@@ -129,6 +132,19 @@ class App:
             return 200, self.register(body, ctx)
         if method == "POST" and path == "/api/auth/login":
             return 200, self.login(body, ctx)
+        if method == "POST" and path == "/api/auth/forgot":
+            return 200, self.forgot(body, ctx)
+        if method == "POST" and path == "/api/auth/reset":
+            return 200, self.reset_password(body, ctx)
+        if method == "POST" and path == "/api/auth/verify/resend":
+            user = self.require(user)
+            if not self.limiter.allow(f"verify:{user['id']}", 3, 3600):
+                raise HttpError(429, "a few verification mails are enough for one hour")
+            if user.get("email_verified_at"):
+                return 200, {"ok": True, "already_verified": True, "verification_sent": False}
+            return 200, {"ok": True, "verification_sent": self.send_verification(user, ctx)}
+        if method == "POST" and path == "/api/auth/verify":
+            return 200, self.confirm_email(str(body.get("token") or ""), ctx)
         if method == "POST" and path == "/api/auth/logout":
             if ctx.get("token"):
                 self.store.delete_session(auth.hash_token(ctx["token"]))
@@ -306,7 +322,10 @@ class App:
         user = self.store.create_user(email, auth.hash_password(password),
                                       credits=int(os.environ.get("PLANNER_FREE_CREDITS", "3")))
         self.store.event(user["id"], "signup", email)
-        return self.start_session(user, ctx)
+        payload = self.start_session(user, ctx)
+        # A mail server that is down must not lose the account that was just created.
+        payload["verification_sent"] = self.send_verification(user, ctx)
+        return payload
 
     def login(self, body: dict, ctx: dict) -> dict:
         email = (body.get("email") or "").strip().lower()
@@ -319,6 +338,116 @@ class App:
         self.limiter.reset(key)
         self.store.event(user["id"], "login", ctx.get("ip", ""))
         return self.start_session(user, ctx)
+
+    # ------------------------------------------------------- account recovery
+    def send_verification(self, user: dict, ctx: dict) -> bool:
+        token = self.store.create_token(user["id"], "verify", 7 * 24 * 3600)
+        url = f"{ctx.get('base_url', '')}/api/auth/verify?token={token}"
+        result = mail.send(user["email"], "Confirm your planner email", mail.verify_message(url))
+        # Never the address, never the token: a reset link is a credential.
+        if result.get("mode") == "outbox":
+            print(f"mail: verification for user {user['id']} written to the outbox (no SMTP configured)")
+        elif not result.get("sent"):
+            print(f"mail: verification for user {user['id']} not sent ({result.get('error', 'unknown')})")
+        return bool(result.get("sent"))
+
+    def forgot(self, body: dict, ctx: dict) -> dict:
+        """Always answers the same way. Whether an account exists is not this endpoint's business."""
+        limit_ip = self.limiter.allow(f"forgot:{ctx.get('ip', '')}", 10, 3600)
+        email = str(body.get("email") or "").strip().lower()
+        if email:
+            self.limiter.allow(f"forgot:mail:{email}", 3, 3600)
+        if not limit_ip:
+            raise HttpError(429, "too many reset requests from here; wait an hour")
+        user = self.store.user_by_email(email) if email else None
+        if user:
+            token = self.store.create_token(user["id"], "reset", 30 * 60)
+            url = f"{ctx.get('base_url', '')}/api/auth/reset?token={token}"
+            name = (user["email"].split("@")[0] or "there")[:40]
+            result = mail.send(user["email"], "Reset your planner password", mail.reset_message(name, url))
+            self.store.event(user["id"], "auth.forgot", "sent" if result.get("sent") else "mail not sent")
+            if result.get("mode") == "outbox":
+                print(f"mail: reset for user {user['id']} written to the outbox (no SMTP configured)")
+            elif not result.get("sent"):
+                print(f"mail: reset for user {user['id']} not sent ({result.get('error', 'unknown')})")
+        return {"ok": True}
+
+    def reset_password(self, body: dict, ctx: dict) -> dict:
+        if not self.limiter.allow(f"reset:{ctx.get('ip', '')}", 10, 900):
+            raise HttpError(429, "too many attempts; wait fifteen minutes")
+        token = str(body.get("token") or "")
+        user = self.store.token_user("reset", token)
+        if not user:
+            raise HttpError(400, "this link is invalid or has expired; request a new one")
+        try:
+            password = auth.validate_password(str(body.get("password") or ""))
+        except ValueError as error:
+            raise HttpError(400, str(error)) from None
+        # One call: sets the hash and ends every other session, including a borrowed one.
+        self.store.set_password(user["id"], auth.hash_password(password))
+        self.store.use_token(token, "reset")
+        self.store.event(user["id"], "auth.reset", "password changed")
+        ctx["clear_cookie"] = True
+        return {"ok": True, "email": user["email"]}
+
+    def confirm_email(self, token: str, ctx: dict) -> dict:
+        user = self.store.token_user("verify", token)
+        if not user:
+            raise HttpError(400, "this confirmation link is invalid or has expired")
+        self.store.set_email_verified(user["id"])
+        self.store.use_token(token, "verify")
+        self.store.event(user["id"], "auth.verified", "")
+        return {"ok": True, "email": user["email"]}
+
+    def verify_email_link(self, token: str) -> bool:
+        """What the link in a mail actually does: a redirect a browser can follow."""
+        user = self.store.token_user("verify", token)
+        if not user:
+            return False
+        self.store.set_email_verified(user["id"])
+        self.store.use_token(token, "verify")
+        self.store.event(user["id"], "auth.verified", "")
+        return True
+
+    def reset_page(self, token: str, error: str = "") -> Tuple[int, str]:
+        """The page the reset mail opens: a plain form, no JavaScript, no token in a URL fragment."""
+        known = bool(self.store.token_user("reset", token))
+        notice = ("" if known else
+                  '<p class="notice">This link is invalid or has expired. '
+                  '<a href="/">Ask for a new one</a>.</p>')
+        if error:
+            notice = f'<p class="notice">{html.escape(error, quote=True)}</p>'
+        if not known:
+            error = ""
+        page = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your password — planner</title>
+<link rel="stylesheet" href="/styles.css">
+</head><body class="auth-page">
+<main class="card narrow">
+  <h1>Reset your password</h1>
+  {notice}
+  {'<form method="post" action="/api/auth/reset">' + f'<input type="hidden" name="token" value="{token}">' if known else '<form>'}
+    <label for="password">New password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10">
+    <p class="fine">At least 10 characters. Every other signed-in session ends when this succeeds.</p>
+    <button class="btn primary" type="submit" {'disabled' if not known else ''}>Set the new password</button>
+  </form>
+</main></body></html>"""
+        return (200 if known else 410), page
+
+    def reset_done_page(self) -> str:
+        return """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password changed — planner</title>
+<link rel="stylesheet" href="/styles.css">
+</head><body class="auth-page">
+<main class="card narrow">
+  <h1>Password changed</h1>
+  <p>Every other session has been signed out. <a href="/">Sign in with the new password</a>.</p>
+</main></body></html>"""
 
     def start_session(self, user: dict, ctx: dict) -> dict:
         token, hashed = auth.new_session()

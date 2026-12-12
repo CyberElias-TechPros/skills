@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS users (
     stripe_customer TEXT,
     stripe_subscription TEXT,
     subscription_status TEXT,
-    current_period_end TEXT
+    current_period_end TEXT,
+    email_verified_at TEXT
 );
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY,
@@ -134,7 +135,16 @@ CREATE TABLE IF NOT EXISTS comments (
     area TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS tokens (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_tokens_user ON tokens(user_id, kind);
 CREATE INDEX IF NOT EXISTS idx_members_project ON members(project_id);
 CREATE INDEX IF NOT EXISTS idx_comments_version ON comments(version_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_shares_version ON shares(version_id, created_at DESC);
@@ -191,6 +201,19 @@ class Store:
             ensure("shares", "expires_at", "TEXT")
             ensure("shares", "closed_at", "TEXT")
             ensure("signoffs", "email", "TEXT")
+        if version < 3:
+            # Account recovery: one table for both the reset and the verification token, and a
+            # mark on the user that the address was confirmed.
+            ensure("users", "email_verified_at", "TEXT")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS tokens ("
+                " token TEXT PRIMARY KEY,"
+                " user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,"
+                " kind TEXT NOT NULL,"
+                " expires_at TEXT NOT NULL,"
+                " used_at TEXT,"
+                " created_at TEXT NOT NULL)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_tokens_user ON tokens(user_id, kind)")
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @contextmanager
@@ -249,6 +272,51 @@ class Store:
             row = conn.execute("SELECT * FROM users WHERE stripe_customer = ?", (customer,)).fetchone()
         return dict(row) if row else None
 
+    # ------------------------------------------------------- account recovery
+    def create_token(self, user_id: int, kind: str, ttl_seconds: int) -> str:
+        """Returns the raw token once; only its SHA-256 is stored, exactly like a session."""
+        from planner.product import auth  # local import: auth imports nothing from here
+        raw = secrets.token_urlsafe(32)
+        expires = (datetime.now(timezone.utc) + timedelta(seconds=int(ttl_seconds))).isoformat(timespec="seconds")
+        with self._conn() as conn:
+            conn.execute("INSERT INTO tokens (token, user_id, kind, expires_at, created_at)"
+                         " VALUES (?, ?, ?, ?, ?)",
+                         (auth.hash_token(raw), user_id, kind, expires, now()))
+        return raw
+
+    def token_user(self, kind: str, raw: str) -> Optional[Dict[str, Any]]:
+        """The user this token belongs to, if it is unused and unexpired. Never tells you which failed."""
+        from planner.product import auth
+        if not raw:
+            return None
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT u.* FROM tokens t JOIN users u ON u.id = t.user_id"
+                " WHERE t.token = ? AND t.kind = ? AND t.used_at IS NULL AND t.expires_at > ?",
+                (auth.hash_token(raw), kind, now())).fetchone()
+        return dict(row) if row else None
+
+    def use_token(self, raw: str, kind: str) -> None:
+        from planner.product import auth
+        with self._conn() as conn:
+            conn.execute("UPDATE tokens SET used_at = ? WHERE token = ? AND kind = ? AND used_at IS NULL",
+                         (now(), auth.hash_token(raw), kind))
+
+    def set_email_verified(self, user_id: int) -> None:
+        with self._conn() as conn:
+            conn.execute("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?",
+                         (now(), user_id))
+
+    def set_password(self, user_id: int, password_hash: str) -> None:
+        """One place that changes a password, so no caller forgets to end the other sessions."""
+        with self._conn() as conn:
+            conn.execute("UPDATE users SET password = ? WHERE id = ?", (password_hash, user_id))
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+    def purge_tokens(self) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM tokens WHERE expires_at <= ?", (now(),))
+
     # --------------------------------------------------------------- sessions
     def create_session(self, token: str, user_id: int, expires_at: str, ip: str, agent: str) -> None:
         with self._conn() as conn:
@@ -269,6 +337,10 @@ class Store:
     def purge_sessions(self) -> None:
         with self._conn() as conn:
             conn.execute("DELETE FROM sessions WHERE expires_at <= ?", (now(),))
+
+    def delete_sessions_for(self, user_id: int) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
 
     # --------------------------------------------------------------- projects
     def create_project(self, user_id: int, idea: str, answers: dict, title: str = "") -> Dict[str, Any]:
