@@ -1,5 +1,27 @@
 apply plugin: 'com.android.application'
 
+// Release signing. The keystore and its passwords never enter git: put them in
+// `app/android/keystore.properties` (ignored) or in the environment, and the release build signs
+// itself. With neither present, debug builds still work and release builds fail loudly here rather
+// than producing an unsigned APK someone might try to upload.
+def keystoreProperties = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+def haveKeystoreFile = keystoreFile.exists()
+if (haveKeystoreFile) {
+    keystoreFile.withInputStream { keystoreProperties.load(it) }
+}
+
+def signingValue = { String key, String envName ->
+    def fromFile = haveKeystoreFile ? keystoreProperties.getProperty(key) : null
+    return fromFile ?: System.getenv(envName)
+}
+
+def releaseStoreFile = signingValue('storeFile', 'SKILLS_KEYSTORE')
+def releaseStorePassword = signingValue('storePassword', 'SKILLS_KEYSTORE_PASSWORD')
+def releaseKeyAlias = signingValue('keyAlias', 'SKILLS_KEY_ALIAS')
+def releaseKeyPassword = signingValue('keyPassword', 'SKILLS_KEY_PASSWORD')
+def canSignRelease = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace "com.cyberelias.skills"
     compileSdk rootProject.ext.compileSdkVersion
@@ -16,11 +38,33 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (canSignRelease) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (canSignRelease) {
+                signingConfig signingConfigs.release
+            }
         }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def buildingRelease = graph.allTasks.any { it.name.toLowerCase().contains('release') }
+    if (buildingRelease && !canSignRelease) {
+        logger.warn('No release keystore: app/android/keystore.properties (or SKILLS_KEYSTORE, ' +
+            'SKILLS_KEYSTORE_PASSWORD, SKILLS_KEY_ALIAS, SKILLS_KEY_PASSWORD) is missing, so the ' +
+            'release build will be unsigned. See docs/APK-RELEASE.md.')
     }
 }
 

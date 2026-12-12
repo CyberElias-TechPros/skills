@@ -4,6 +4,121 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — a release you could actually ship
+
+Three gaps were left in the production pass, each with a reason. Two are now closed and the third is
+written down instead of pretended away.
+
+### Added
+
+- **Signed Android releases.** `app/android/app/build.gradle` reads a keystore from
+  `app/android/keystore.properties` (gitignored) or from `SKILLS_KEYSTORE*` environment variables,
+  warns loudly when neither is present, and never produces a release build that pretends to be
+  signed. `sh tools/build_apk.sh release` builds and prints the APK and AAB paths;
+  `docs/APK-RELEASE.md` has the keytool command, the four CI secrets, and the pre-upload checklist —
+  including that losing the key means nobody can ever update the app.
+- **A signed CI job.** `.github/workflows/android.yml` gains `signed`, gated on the secrets, which
+  decodes the keystore, builds, and then runs `apksigner verify --print-certs` — a build that is not
+  actually signed fails there rather than at the upload.
+- **The store listing, prepared.** `store/listing/en-US/` holds title, short and full description and
+  "what's new" within Play's limits, and `store/listing/README.md` lists the five screenshots to take
+  and why each one: mock-ups would misrepresent the product, so they are the one part left to a
+  device.
+- **A privacy policy to publish.** `docs/PRIVACY.md` — nothing collected, nothing sent, what is in
+  `localStorage`, what the refresh workflow calls, and how to delete it.
+
+### Changed
+
+- **Export/import now moves the whole profile**, not just the plan: plan statuses, saved rows, the
+  compare list, the audit selection and the interface language. The file is named
+  `skills-directory-profile-<date>.json`, and import is still all-or-nothing — a file with no plan is
+  refused rather than half-applied. `docs/SYNC.md` states what that means and what a real backend
+  would take.
+
+## Unreleased — the interface in three languages
+
+The app was English-only. Every label, button, status and message now has a French and a Spanish
+translation, chosen under More → Language and remembered with the rest of the settings.
+
+### Added
+
+- **English, French, Spanish and "Automatic"** (which follows the browser). `<html lang>` follows the
+  choice, so a screen reader pronounces the interface correctly.
+- **A coverage test, not a promise.** `t()` records every key the interface asks for; the test suite
+  walks all thirteen routes and fails with a list of any key either dictionary is missing — 144 keys
+  today.
+- **`docs/I18N.md`** states the boundary: interface text translates, catalogue content does not,
+  because it is data with a source and a verified date, and dates stay ISO so they are never
+  ambiguous.
+
+## Unreleased — the account page worth showing
+
+The product pages (`planner/product/web/`) carried the plan a reviewer sees after a scan; the
+styling had not kept up with the rest of the repository's screens. This is presentation only — no
+selector the tests assert on was renamed and no behaviour changed.
+
+### Changed
+
+- **Tokens, not one-offs.** `--shadow-sm/md/lg`, `--ease`, `--ease-out`, `--radius-lg` and `--rail`
+  join the palette, so elevation and motion are decisions, not per-rule numbers.
+- **A surface with depth.** A radial wash behind the page, `optimizeLegibility`, an accent
+  `::selection`, animated `:focus-visible` rings, and hover/focus transitions on buttons and fields.
+- **A header that stays.** `.top` is sticky with blur and saturation, the section nav (`.snav`)
+  sticks under it with a mask fade, and table headers stick while the numbers scroll.
+- **Cards that respond.** `.card` lifts on hover; `.price-card.feature` gets an accent ring and `✓`
+  bullets; bars are gradients; figures use tabular numerals so columns line up.
+- **Motion that means something.** Modals fade in, sheets rise, toasts slide — each 120–240 ms and
+  all of it cancelled under `prefers-reduced-motion`.
+- **Two more media.** A full dark palette under `prefers-color-scheme: dark`, and a print sheet that
+  drops the chrome and keeps rows from breaking across pages. `index.html` declares
+  `color-scheme: light dark` and both `theme-color` values so mobile browsers tint the bar correctly.
+
+## Unreleased — production paths, not just features
+
+The app worked; it did not yet behave like something you would ship. This closes the gaps a release
+checklist asks about, one story at a time — mapped in `docs/USER-STORIES.md`, 26 stories with the
+route, the code and the test behind each.
+
+### Added
+
+- **A page per repository.** A row used to leave the app the moment you tapped it. `#/repo/<slug>` now
+  carries the facts first: licence and what class it is, archived/dormant/active, the quality signal,
+  the verified date and its age, the planning areas it can serve, and only then the way out to GitHub.
+- **Shareable searches.** The query and filters live in the URL (`#/search?q=…&licence=permissive`), so
+  a search can be sent, bookmarked or reloaded. ⧉ Copy link puts the current view on the clipboard,
+  with a fallback for browsers that refuse the clipboard API.
+- **Report this row.** A row page opens a pre-filled issue carrying the slug and the catalogue date, so
+  a wrong licence or a moved repository can be fixed by whoever notices it.
+- **Freshness on screen.** The hero, the row page and About all state how old the answer is, and past
+  45 days About says so as a warning rather than a date.
+- **An update path.** When a new shell is waiting, a bar offers Reload; the button posts
+  `SKIP_WAITING` and reloads. `sw.js` gained the message handler behind it.
+- **A build stamp on screen.** `data/version.txt` is read at boot and shown under More, next to the
+  data date and whether this browser is actually saving anything.
+- **A retry button** when the catalogue fails to load, instead of a sentence telling you to try later.
+
+### Changed
+
+- **Storage is schema 2** (`sd.v2`). A `sd.v1` store is migrated on read — favourites, plan statuses,
+  compare and audit selection survive; values it does not understand (a plan status that is not
+  `done`/`skip`) are dropped rather than carried forward. Writes record `schema` and a `saved` stamp,
+  and a refused write (private mode, quota) is surfaced in More instead of swallowed.
+- **URLs with slashes work**: `parseHash` keeps the rest of the path, so `#/repo/owner/name` addresses
+  a row whether or not the slug is percent-encoded.
+- **A content security policy** ships twice: as a `<meta>` for any static host and as a header for
+  Vercel (`default-src 'self'`; inline styles only; no frames), alongside `Permissions-Policy` and
+  `X-Frame-Options`. Row URLs are scheme-checked before they become links.
+- **Focus follows the route**: a route change moves focus to the new heading for keyboard and screen
+  reader users, but never steals it from a field someone is typing in.
+
+### Tests
+
+`app/tests/ui.test.mjs` 68 → **86 checks**: the row page and its facts, the pre-filled report link,
+pasted search links restoring words and filters, the address bar following what you type, copy-link,
+focus on route change, freshness, the CSP, the update bar, and the storage migration. The suite's
+navigation helper now uses `replaceState` + a `hashchange` event because jsdom's asynchronous fragment
+navigation could re-apply a URL after the app had rewritten it.
+
 ## Unreleased — the app looks like the work it does
 
 A redesign, not a repaint: the app now has a design system instead of a stylesheet.

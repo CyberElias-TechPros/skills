@@ -38,7 +38,9 @@ Release signing is deliberately not automated here — add a keystore via GitHub
 `release` build type if you want a Play Store upload. Debug builds are signed with the standard
 debug key, which is why Android warns about unknown sources when you install one.
 
-**Releasing.** Pushing a tag that starts with `v` builds the APK and uploads it to the matching
+**Releasing.** `sh tools/build_apk.sh release` produces a signed APK and AAB when a keystore is
+configured — [`docs/APK-RELEASE.md`](../docs/APK-RELEASE.md) has the keytool command, the CI secrets
+and the pre-upload checklist; `store/listing/` has the texts. Pushing a tag that starts with `v` builds the APK and uploads it to the matching
 GitHub release, creating the release first if the tag arrives before it. If the tag was made in
 the web UI and no workflow ran, dispatch it directly:
 
@@ -110,9 +112,30 @@ there is nothing to 404 and nothing to load. The identity is computed:
 - **Six threads for six layers** of the plan, each a colour on the left edge of its card, a mark per
   role family, and coverage drawn as thirteen segments before a sentence explains it.
 
-`app/tests/ui.test.mjs` drives all of it in jsdom — 67 checks today, including the theme cycle, the
-keyboard shortcut, the live region, the tiles, the sigils, and that the spotlight is the data's pick
-and not a favourite — so a redesign that breaks a promise fails CI.
+### The flows, not just the screens
+
+- **A page per row** (`#/repo/<slug>`): licence and its class, state, quality, verified date and age,
+  the areas it can serve, GitHub, save, compare, copy link, and a pre-filled issue if the row is wrong.
+- **Shareable searches** (`#/search?q=…&licence=permissive`): the address bar follows what you type
+  and what you filter, so a search is a link. ⧉ Copy link covers the current view.
+- **An update path**: a waiting service worker produces a Reload bar that posts `SKIP_WAITING`; the
+  build stamp from `data/version.txt` is shown under More, with the data's age and whether storage is
+  actually being written.
+- **Storage that can migrate**: schema 2, `sd.v1` upgraded on read, unknown values dropped, refused
+  writes surfaced rather than swallowed.
+- **A CSP** as a `<meta>` (any host) and a header (Vercel), and scheme-checked row URLs.
+- **Three interface languages.** English, French and Spanish under More → Language, remembered, with
+  "Automatic" following the browser. Keys are the English strings, so a missing translation falls
+  back to readable English; catalogue text stays as authored. `docs/I18N.md` states the boundary.
+
+The story-by-story map — route, code, test and the deliberate limits — is
+[`docs/USER-STORIES.md`](../docs/USER-STORIES.md).
+
+`app/tests/ui.test.mjs` drives all of it in jsdom — 86 checks today, including the theme cycle, the
+keyboard shortcut, the live region, the tiles, the sigils, the row page and its report link, pasted
+search links, copy-link, focus on route change, the storage migration, the three languages and their
+coverage test, and a profile exported on one device arriving on another, and that the spotlight is the
+data's pick and not a favourite — so a redesign that breaks a promise fails CI.
 
 ## How it is built
 
@@ -139,7 +162,8 @@ resource. `python3 tools/build_app.py --check` fails CI if any tracked output is
 
 ```console
 python3 -m unittest discover -s app/tests -t .   # 8 bundle checks against the CSVs
-cd app && npm test                               # 14 parity cases + 26 jsdom UI checks
+cd app && npm test                               # 14 parity cases + 111 jsdom UI checks
+cd app && npm run test:e2e                       # real Chromium: flows, keyboard, offline, axe
 ```
 
 - **Parity** is the important one: the JS ranking must produce the same slugs as
@@ -147,6 +171,14 @@ cd app && npm test                               # 14 parity cases + 26 jsdom UI
   If someone tunes the Python ranking and forgets the port, the build fails.
 - **UI** drives the real app in jsdom — typing, filters, saving, plan status, audit, compare —
   so the screens are exercised without a browser.
+- **Browser** (`tests/e2e/`, Playwright + axe) runs the built bundle in Chromium at desktop and Pixel 7
+  sizes: it types into search, opens a row page, pastes a search link, cycles the theme, uses `/` from
+  another route, changes a plan status and reloads, goes offline and reloads again, checks that a tab
+  click hands focus to the new heading, and runs axe (`wcag2a`/`wcag2aa`/`wcag21aa`) on six routes,
+  failing on any `serious` or `critical` violation. It needs a downloaded browser, so it lives in the
+  CI job `browser`; locally run `npx playwright install --with-deps chromium` first, then
+  `npm run test:e2e`. `lighthouserc.json` adds the speed budget (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 400 ms,
+  accessibility ≥ 0.93) as the CI job `lighthouse`.
 - **Not covered:** the CSS is not screenshot-tested, and a Capacitor plugin behaviour (status bar,
   back button) is delegated to the WebView. The APK is built and asserted to contain `index.html`
   and the catalogue, but nobody has run it on a physical device in this repository's CI.

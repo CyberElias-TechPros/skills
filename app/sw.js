@@ -3,7 +3,7 @@
    a reinstall. No third-party requests are ever cached. */
 const SHELL = 'sd-shell-v2';
 const ASSETS = [
-  './', './index.html', './styles.css', './app.js', './core.js', './lang.js',
+  './', './index.html', './styles.css', './app.js', './core.js', './i18n.js', './lang.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/maskable-512.png', './data/catalogue.json',
 ];
@@ -18,6 +18,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key !== SHELL).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
+});
+
+// The page offers a reload when a new shell is waiting; this is the handshake behind that button.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {

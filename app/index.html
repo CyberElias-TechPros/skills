@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#0a0d12" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="description" content="267 dated, licence-checked repositories, 53 roles and a 72-area planning system — offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="Skills Directory">
 <meta property="og:description" content="Which repository should I actually open? 267 dated, licence-checked answers, a 72-area plan and a capability audit — all offline.">
 <meta property="og:type" content="website">
@@ -19,18 +20,18 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-i18n="Skip to content">Skip to content</a>
 
 <header class="app-header">
   <div class="brand">
     <img class="brand-mark" src="./icons/icon.svg" alt="" width="34" height="34">
     <div>
       <h1>Skills Directory</h1>
-      <span class="sub" id="subtitle">offline catalogue</span>
+      <span class="sub" id="subtitle" data-i18n="Offline catalogue">offline catalogue</span>
     </div>
   </div>
   <div class="header-actions">
-    <button class="icon-btn quick" id="quick-search" type="button" aria-label="Search the catalogue" title="Search (press /)">
+    <button class="icon-btn quick" id="quick-search" type="button" data-i18n-label="Search the catalogue" aria-label="Search the catalogue" title="Search (press /)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
     </button>
     <button class="icon-btn" id="theme-toggle" type="button" aria-label="Colour theme: system" title="Colour theme">
@@ -43,32 +44,37 @@
 
 <main id="main" tabindex="-1">
   <div id="view">
-    <div class="empty"><strong>Loading the catalogue…</strong>Reading the offline bundle.</div>
+    <div class="empty"><strong data-i18n="Loading the catalogue…">Loading the catalogue…</strong><span data-i18n="Reading the offline bundle.">Reading the offline bundle.</span></div>
   </div>
 </main>
 
-<nav class="tabbar" aria-label="Main">
+<nav class="tabbar" aria-label="Main" data-i18n-label="Main">
   <a href="#/search" data-tab="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-    <span>Search</span>
+    <span data-i18n="Search">Search</span>
   </a>
   <a href="#/packs" data-tab="packs">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>
-    <span>Packs</span>
+    <span data-i18n="Packs">Packs</span>
   </a>
   <a href="#/roles" data-tab="roles">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M17 5.5a3 3 0 0 1 0 5.6M18.5 20c0-2.6-.8-4.3-2.2-5.3"/></svg>
-    <span>Roles</span>
+    <span data-i18n="Roles">Roles</span>
   </a>
   <a href="#/plan" data-tab="plan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M4 12h13M4 18h7"/><path d="M18 16l2 2 3-4"/></svg>
-    <span>Plan</span>
+    <span data-i18n="Plan">Plan</span>
   </a>
   <a href="#/more" data-tab="more">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
-    <span>More</span>
+    <span data-i18n="More">More</span>
   </a>
 </nav>
+
+<div class="update-bar" id="update-bar" role="status" hidden>
+  <span data-i18n="A new version is ready.">A new version is ready.</span>
+  <button class="btn" type="button" id="update-reload" data-i18n="Reload">Reload</button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="announce" role="status" aria-live="polite"></div>

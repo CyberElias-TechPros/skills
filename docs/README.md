@@ -44,6 +44,13 @@ say so — see each README's "What it will not do" section.
   account, plan (12 sections), review register, ask with citations, the plan's own skills, a public
   skill path, an expiring share link, a sign-off, the digest, the export as a download, deletion, and
   the dead link afterwards. Thirteen steps; it fails at the first disagreement.
+- **Every user story, its route and its test:** [`USER-STORIES.md`](USER-STORIES.md) — 26 stories,
+- **The interface in French and Spanish, and where the boundary is:** [`I18N.md`](I18N.md) — keys are the English strings, content stays as authored, and how to add a language.
+- **Releasing the Android app:** [`APK-RELEASE.md`](APK-RELEASE.md) — the keystore, the signed build, the CI secrets, and what is not automated.
+- **Moving your work between devices:** [`SYNC.md`](SYNC.md) — the exported file is the sync story; what a real backend would need, written down.
+- **Privacy:** [`PRIVACY.md`](PRIVACY.md) — nothing collected, nothing sent; the text to publish with a store listing.
+  each with the flow that serves it and the check that would fail if it broke, plus the four
+  deliberate limits.
 - **What is deployable, and what is not:** [`DEPLOY.md`](DEPLOY.md) — the app is a static site
   (`app/www`, settings in `vercel.json`); `site/` is a one-page atlas that can be uploaded as three
   files when the repository cannot be linked; the product is a process with a disk, and Vercel is not it.
