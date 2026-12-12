@@ -1,0 +1,232 @@
+"""The generated pages have to be pages a crawler can use, not stubs with a title.
+
+Everything here is a property of the built bundle, which is what gets deployed:
+
+    python3 -m unittest discover -s app/tests -t .
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import unittest
+from html.parser import HTMLParser
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WWW = os.path.join(ROOT, "app", "www")
+sys.path.insert(0, ROOT)
+
+from tools import prerender  # noqa: E402
+
+with open(os.path.join(ROOT, "app", "data", "catalogue.json"), encoding="utf-8") as handle:
+    CATALOGUE = json.load(handle)
+
+PERSONAL = {"more", "audit", "compare", "saved", "search"}
+
+
+def pages() -> dict[str, str]:
+    found: dict[str, str] = {}
+    for root, _dirs, names in os.walk(WWW):
+        for name in names:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(root, name)
+            rel = os.path.relpath(path, WWW).replace(os.sep, "/")
+            with open(path, encoding="utf-8") as handle:
+                found[rel] = handle.read()
+    return found
+
+
+class Page(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.titles: list[str] = []
+        self.metas: list[dict[str, str]] = []
+        self.links: list[dict[str, str]] = []
+        self.scripts: list[dict[str, str]] = []
+        self.h1: list[str] = []
+        self.h2: list[str] = []
+        self._capture = None
+        self._buffer: list[str] = []
+        self.depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag in {"div", "main"}:
+            self.depth += 1
+        if tag == "meta":
+            self.metas.append(attributes)
+        elif tag == "link":
+            self.links.append(attributes)
+        elif tag == "script":
+            self.scripts.append(attributes)
+        elif tag in {"h1", "h2"}:
+            self._capture = tag
+            self._buffer = []
+
+    def handle_endtag(self, tag):
+        if tag in {"div", "main"}:
+            self.depth -= 1
+        if tag == self._capture:
+            text = " ".join("".join(self._buffer).split())
+            (self.h1 if tag == "h1" else self.h2).append(text)
+            self._capture = None
+
+    def handle_data(self, data):
+        if self._capture:
+            self._buffer.append(data)
+        if self.get_starttag_text() and self.get_starttag_text().startswith("<title>"):
+            self.titles.append(" ".join(data.split()))
+
+
+class PrerenderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = pages()
+        cls.parsed = {name: Page() for name in cls.pages}
+        for name, parsed in cls.parsed.items():
+            parsed.feed(cls.pages[name])
+        # Every path the bundle actually serves.
+        cls.paths = set()
+        for name in cls.pages:
+            slug = name[: -len("index.html")] if name.endswith("index.html") else name
+            cls.paths.add("/" + slug)
+        for name in os.listdir(WWW):
+            if os.path.isfile(os.path.join(WWW, name)):
+                cls.paths.add("/" + name)
+
+    def test_one_page_per_row_pack_role_and_area(self):
+        slugs = {row["s"] for row in CATALOGUE["rows"]}
+        self.assertEqual(len([n for n in self.pages if n.startswith("repo/")]), len(slugs))
+        self.assertEqual(len([n for n in self.pages if n.startswith("pack/")]), len(CATALOGUE["packs"]))
+        self.assertEqual(len([n for n in self.pages if n.startswith("role/")]), len(CATALOGUE["roles"]))
+        self.assertEqual(len([n for n in self.pages if n.startswith("area/")]), len(CATALOGUE["areas"]))
+        self.assertEqual(len(self.pages), len(slugs) + len(CATALOGUE["packs"]) + len(CATALOGUE["roles"])
+                         + len(CATALOGUE["areas"]) + len(prerender.VIEWS) + 1)
+
+    def test_every_page_has_its_own_title_and_description(self):
+        titles: dict[str, str] = {}
+        for name, page in self.parsed.items():
+            match = re.search(r"<title>(.*?)</title>", self.pages[name], re.S)
+            self.assertIsNotNone(match, name)
+            title = match.group(1).strip()
+            self.assertTrue(title, name)
+            self.assertLessEqual(len(title), 90, f"{name}: {title}")
+            self.assertNotIn(title, titles, f"{name} and {titles.get(title)} share a title")
+            titles[title] = name
+            description = [m for m in page.metas if m.get("name") == "description"]
+            self.assertEqual(len(description), 1, name)
+            text = description[0].get("content", "")
+            self.assertTrue(text, name)
+            self.assertLessEqual(len(text), 160, f"{name}: {len(text)} chars")
+
+    def test_every_page_declares_its_canonical_path(self):
+        for name, page in self.parsed.items():
+            canonical = [link for link in page.links if link.get("rel") == "canonical"]
+            self.assertEqual(len(canonical), 1, name)
+            expected = "/" + (name[: -len("index.html")] if name.endswith("index.html") else name)
+            self.assertEqual(canonical[0]["href"], expected, name)
+
+    def test_only_the_personal_views_are_noindex(self):
+        for name, page in self.parsed.items():
+            robots = [m for m in page.metas if m.get("name") == "robots"]
+            personal = name.split("/")[0] in PERSONAL and name.count("/") == 1
+            if personal:
+                self.assertTrue(robots and "noindex" in robots[0]["content"], name)
+            else:
+                self.assertFalse(robots, f"{name} should be indexable")
+
+    def test_structured_data_parses_and_is_scoped(self):
+        kinds = set()
+        for name in self.pages:
+            blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.pages[name], re.S)
+            self.assertTrue(blocks, name)
+            for block in blocks:
+                parsed = json.loads(block)
+                self.assertEqual(parsed.get("@context"), "https://schema.org", name)
+                kinds.add(parsed.get("@type"))
+        self.assertTrue({"BreadcrumbList", "SoftwareSourceCode", "WebSite", "ItemList"} <= kinds, kinds)
+
+    def test_a_row_page_states_the_facts_not_just_the_name(self):
+        row = CATALOGUE["rows"][0]
+        html = self.pages[f'repo/{row["s"]}/index.html']
+        for fact in (row["s"], row["l"], row["m"], row["v"], f'Q{row["q"]}'):
+            self.assertIn(fact, html, f'{row["s"]}: {fact} missing')
+        self.assertIn(f'href="{prerender.slug_path("pack", row["p"])}"', html)
+        self.assertIn('rel="noopener noreferrer"', html)
+
+    def test_the_pre_boot_page_has_a_heading_and_real_text(self):
+        for name, page in self.parsed.items():
+            self.assertTrue(page.h1 or page.h2, f"{name} has no heading")
+            text = re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", self.pages[name], flags=re.S))
+            self.assertGreater(len(text.split()), 40, f"{name} is too thin to index")
+
+    def test_every_internal_link_points_at_a_file_that_exists(self):
+        broken: list[str] = []
+        for name, page in self.parsed.items():
+            for link in page.links:
+                href = link.get("href", "")
+                if not href.startswith("/") or href.startswith("//"):
+                    continue
+                clean = href.split("?")[0].split("#")[0]
+                if clean in self.paths:
+                    continue
+                static = clean.endswith((".css", ".js", ".png", ".svg", ".json", ".txt", ".webmanifest", ".xml"))
+                if static and os.path.isfile(os.path.join(WWW, clean.lstrip("/"))):
+                    continue
+                broken.append(f"{name} → {href}")
+        self.assertEqual(broken[:10], [], f"{len(broken)} broken internal links")
+
+    def test_no_page_carries_an_inline_executable_script(self):
+        for name in self.pages:
+            for script in self.parsed[name].scripts:
+                kind = script.get("type", "text/javascript")
+                if kind == "application/ld+json":
+                    continue
+                self.assertEqual(kind, "module", name)
+                self.assertTrue(script.get("src", "").startswith("/"), name)
+                self.assertRegex(script["src"], r"\?v=[0-9a-f]{10}$", name)
+
+    def test_assets_are_rooted_so_a_subdirectory_page_can_find_them(self):
+        html = self.pages["repo/gatling/gatling/index.html"]
+        self.assertIn('href="/styles.css?v=', html)
+        self.assertNotIn('href="./styles.css', html)
+
+    def test_robots_and_sitemap(self):
+        with open(os.path.join(WWW, "robots.txt"), encoding="utf-8") as handle:
+            robots = handle.read()
+        self.assertIn("User-agent: *", robots)
+        self.assertIn("Allow: /", robots)
+        self.assertIn("Disallow: /search", robots)
+        self.assertNotIn("Sitemap:", robots, "no base URL is configured, so no sitemap is claimed")
+
+        base = "https://example.test"
+        self.assertIn(f"Sitemap: {base}/sitemap.xml", prerender.robots(base).decode())
+        self.assertIsNone(prerender.sitemap(CATALOGUE, ""))
+        xml = prerender.sitemap(CATALOGUE, base).decode()
+        self.assertTrue(xml.startswith('<?xml version="1.0" encoding="UTF-8"?>'))
+        for row in CATALOGUE["rows"][:20]:
+            self.assertIn(f"{base}/repo/{row['s']}/", xml)
+        self.assertIn(f"<lastmod>{CATALOGUE['generated']}</lastmod>", xml)
+        self.assertNotIn("/search", xml)
+
+    def test_a_configured_origin_makes_canonicals_and_share_cards_absolute(self):
+        base = "https://example.test"
+        shell = self.pages["repo/gatling/gatling/index.html"]
+        generated = prerender.pages(CATALOGUE, shell, base)
+        home = generated["index.html"].decode()
+        self.assertIn(f'<meta property="og:url" content="{base}/">', home)
+        self.assertIn(f'<meta property="og:image" content="{base}/icons/icon-512.png">', home)
+        self.assertIn(f'<link rel="canonical" href="{base}/">', home)
+        row = generated["repo/gatling/gatling/index.html"].decode()
+        self.assertIn(f'<link rel="canonical" href="{base}/repo/gatling/gatling/">', row)
+
+    def test_the_home_page_lists_the_packs_so_the_crawl_has_a_root(self):
+        home = self.pages["index.html"]
+        for pack in CATALOGUE["packs"]:
+            self.assertIn(prerender.slug_path("pack", pack["code"]), home, pack["code"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -28,7 +28,7 @@ exactly as much and costs nothing, which is why that is the option wired up here
 
 | Thing | Number |
 |---|---|
-| Bundle | 337 KB over 15 files (`sh tools/vercel_build.sh` prints it) |
+| Bundle | 337 KB of assets over 15 files, plus 415 generated HTML pages (~4 KB each) — `sh tools/vercel_build.sh` prints the file count |
 | Largest single file | `data/catalogue.json`, 185 KB, fetched once per build and then served from the service worker |
 | What a repeat visitor costs Vercel | **0 bytes** — the service worker precaches the shell and serves it locally |
 | What a first-time visitor costs Vercel | ~337 KB compressed further by the platform |
@@ -61,8 +61,8 @@ of proxying is a second TLS hop and two places to debug cache behaviour.
 | Host | Command / setup | What it costs |
 |---|---|---|
 | **Vercel** (current) | `npx vercel deploy --prod`, or the dashboard import; `deploy.yml` is wired | Hobby: 100 GB/month, non-commercial; Pro otherwise |
-| **Cloudflare Pages** | secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; the workflow does the rest | Free for static, unmetered; custom domain and TLS included |
-| **Cloudflare proxy *in front of* Vercel** | DNS-only first, issue the certificate in Vercel, then orange-cloud; SSL/TLS **Full (strict)**; Cache Rules: cache everything except `/`, `/index.html`, `/sw.js`; no session cookies exist here | Adds a hop; splits cache debugging across two vendors; Vercel's bot-protection ruleset stops working |
+| **Cloudflare Pages** | secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; the workflow does the rest (or `npx wrangler pages deploy app/www --project-name skills-directory`) | Free for static, unmetered; custom domain and TLS included; serves the same 416 pages and reads `_headers` |
+| **Cloudflare proxy *in front of* Vercel** | DNS-only first, issue the certificate in Vercel, then orange-cloud; SSL/TLS **Full (strict)**; Cache Rules: cache everything except `/`, `/index.html`, `/sw.js` and the generated pages (`/repo/*`, `/pack/*`, `/role/*`, `/area/*`, `/packs/*`, `/roles/*`, `/plan/*`, `/about/*`, `/more/*`, `/audit/*`, `/compare/*`, `/saved/*` — all `no-cache`), or just follow the response headers, which now say all of that | Adds a hop; splits cache debugging across two vendors; Vercel's bot-protection ruleset stops working |
 | **Any static host** | `sh tools/vercel_build.sh`, then serve `app/www` | whatever the host charges |
 
 Recommendation for this app: **Vercel or Cloudflare Pages, not both.** If the limit that is being hit

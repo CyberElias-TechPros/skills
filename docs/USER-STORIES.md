@@ -35,6 +35,8 @@ The app is a static bundle: no account, no server, no network at runtime. "Local
 | 24 | **Know whether my work is being saved** | More → Storage says "not being saved" when the browser refuses (private mode, quota) | `saveStored`, `moreView` | `what is saved is versioned, not anonymous` |
 | 25 | **Survive a broken bundle** | boot failure → the message plus a Try again button | boot catch, `actions.retry` | not in the suite — the failure path needs a network-less boot |
 | 26 | **Print the plan** | `@media print` drops the chrome, keeps cards unbroken | `styles.css` | visual, not asserted |
+| 27 | **Find a row from a search engine, or send one** | `/repo/<owner>/<name>/` is a real document with the facts, a canonical, Open Graph tags and `SoftwareSourceCode`; the app takes over when its script runs | `tools/prerender.py`, `parsePath` in `app.js` | `test_prerender.py` (13), `a row is a real page before any JavaScript runs` |
+| 28 | **Follow an old link** | `#/roles` is rewritten to `/roles/` before anything renders | `parseRoute` | `an old hash link is rewritten to its path`, `an old hash link lands on the path it means` |
 
 ## Deliberate limits, and the story they close
 

@@ -28,6 +28,20 @@ for Cloudflare Pages and Netlify, and `app/tests/test_headers.py` fails if the a
 `immutable` headers ever disagree. [`CLOUDFLARE.md`](CLOUDFLARE.md) has the arithmetic and the
 host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a fresh checkout is enough.
 
+### Before any host: set the origin
+
+`site.config.json` holds the one thing the build cannot know — the public URL:
+
+```console
+$ cat site.config.json
+{"baseUrl": ""}
+$ echo '{"baseUrl": "https://skills.example.com"}' > site.config.json
+$ python3 tools/build_app.py          # 416 pages, sitemap.xml, robots.txt, absolute canonicals
+```
+
+Leave it empty and canonicals stay relative and no sitemap is written; nothing breaks, but you are
+leaving `docs/SEO.md`'s work half-done.
+
 ### Vercel, from the dashboard
 
 1. **vercel.com/new** → import `CyberElias-TechPros/skills`.
@@ -38,6 +52,11 @@ host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a
 
 Steps 2–4 are already in `vercel.json`, so the import should show them filled in; if the dashboard
 offers an Output Directory of its own, clear it so `vercel.json` wins. The build takes about a second.
+
+What you get: 457 files, of which 416 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
+the lists), plus `sitemap.xml`, `robots.txt` and `_headers`. Vercel serves `/repo/gatling/gatling/`
+from that directory automatically; `vercel.json` sends `no-cache` for every directory page and a
+year-long immutable cache for the stamped assets.
 
 ### Vercel, from a terminal
 

@@ -68,13 +68,13 @@ class HeadersTests(unittest.TestCase):
         self.assertTrue(year_long <= set(STAMPED), year_long - set(STAMPED))
 
     def test_the_html_stamps_every_asset_it_links(self):
-        stamp = re.search(r'"\./app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
+        stamp = re.search(r'"/app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
         for name in STAMPED_HTML:
-            self.assertIn(f'"./{name}?v={stamp}"', self.html, name)
+            self.assertIn(f'"/{name}?v={stamp}"', self.html, name)
             self.assertNotIn(f'"./{name}"', self.html, f"{name} is also referenced unstamped")
 
     def test_module_imports_carry_the_same_stamp(self):
-        stamp = re.search(r'"\./app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
+        stamp = re.search(r'"/app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
         app_js = read(os.path.join(WWW, "app.js"))
         core_js = read(os.path.join(WWW, "core.js"))
         self.assertIn(f"'./core.js?v={stamp}'", app_js)
@@ -84,7 +84,7 @@ class HeadersTests(unittest.TestCase):
             self.assertNotIn(f"'./{name}'", app_js + core_js, f"{name} is imported unstamped somewhere")
 
     def test_the_service_worker_precaches_the_same_stamped_urls(self):
-        stamp = re.search(r'"\./app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
+        stamp = re.search(r'"/app\.js\?v=([0-9a-f]{10})"', self.html).group(1)
         assets = re.search(r"const ASSETS = \[(.*?)\];", self.sw, re.S).group(1)
         for name in STAMPED:
             self.assertIn(f"'./{name}?v={stamp}'", assets, name)

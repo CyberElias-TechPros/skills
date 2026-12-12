@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const ROUTES = ['#/search', '#/packs', '#/roles', '#/plan', '#/more', '#/about'];
+const ROUTES = ['/', '/packs/', '/roles/', '/plan/', '/more/', '/about/'];
 
 test.describe('the app in a browser', () => {
   test('boots into the catalogue with its numbers', async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe('the app in a browser', () => {
   test('opens a row page and keeps the reader inside the app', async ({ page }) => {
     await page.goto('/#/search?q=locust');
     await page.locator('#results .result h3 a').first().click();
-    await expect(page).toHaveURL(/#\/repo\//);
+    await expect(page).toHaveURL(/\/repo\/.+\/$/);
     await expect(page.locator('#view .kv')).toContainText(/Licence/);
     await expect(page.locator('#view .kv')).toContainText(/State/);
     await expect(page.locator('#view a.btn.primary')).toHaveAttribute('href', /^https:\/\/github\.com\//);
@@ -118,9 +118,35 @@ test.describe('the app in a browser', () => {
     expect(serious, JSON.stringify(serious.map((v) => v.id))).toEqual([]);
   });
 
+
+  test('a row is a real page before any JavaScript runs', async ({ page, request }) => {
+    const response = await request.get('/repo/gatling/gatling/');
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('rel="canonical"');
+    expect(html).toMatch(/<title>[^<]*gatling/i);
+    expect(html).toMatch(/Apache-2\.0/);
+    expect(html).toContain('application/ld+json');
+    await page.goto('/repo/gatling/gatling/');
+    await expect(page.locator('#view h2')).toHaveText('gatling');
+    await expect(page).toHaveURL(/\/repo\/gatling\/gatling\/$/);
+  });
+
+  test('an old hash link lands on the path it means', async ({ page }) => {
+    await page.goto('/#/roles');
+    await expect(page).toHaveURL(/\/roles\/$/);
+    await expect(page.locator('#view h2')).toContainText(/roles/i);
+  });
+
+  test('robots.txt and the header file are served', async ({ request }) => {
+    const robots = await request.get('/robots.txt');
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain('Disallow: /search');
+  });
+
   for (const route of ROUTES) {
     test(`no serious accessibility violations on ${route}`, async ({ page }) => {
-      await page.goto(`/${route}`);
+      await page.goto(route);
       await expect(page.locator('#view')).toBeVisible();
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

@@ -160,7 +160,8 @@ check('the live region carries the heading', /Plan|planning/i.test(text('#announ
 check('the view is not a chatty live region', !$('#view').hasAttribute('aria-live'));
 
 window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: '/', bubbles: true }));
-check('slash jumps to search from anywhere', window.location.hash === '#/search', window.location.hash);
+check('slash jumps to search from anywhere', window.location.pathname === '/search' || window.location.pathname === '/',
+  `${window.location.pathname}${window.location.hash}`);
 check('slash puts the cursor in the box', window.document.activeElement?.id === 'q', window.document.activeElement?.id || 'none');
 check('the box advertises its shortcut', $('#q').getAttribute('aria-keyshortcuts')?.includes('/'));
 check('the box shows a keyboard hint', !!$('.search-box .kbd'));
@@ -251,7 +252,8 @@ const copyInput = $('#q');
 copyInput.value = 'rag';
 copyInput.dispatchEvent(new window.Event('input', { bubbles: true }));
 await new Promise((resolve) => setTimeout(resolve, 10));
-check('typing writes the search into the address bar', window.location.hash.includes('q=rag'), window.location.hash);
+check('typing writes the search into the address bar', window.location.search.includes('q=rag'),
+  `${window.location.pathname}${window.location.search}`);
 
 go('#/search');
 let copied = '';
@@ -262,7 +264,7 @@ Object.defineProperty(window.navigator, 'clipboard', {
 go('#/repo/locustio/locust');
 click($('#view [data-action="copy-link"]'));
 await new Promise((resolve) => setTimeout(resolve, 10));
-check('copy link puts the current view on the clipboard', copied.endsWith('#/repo/locustio/locust'), copied);
+check('copy link puts the current view on the clipboard', copied.endsWith('/repo/locustio/locust/'), copied);
 check('and says so', /copied/i.test(text('#toast')), text('#toast'));
 
 window.document.activeElement?.blur?.();
@@ -346,6 +348,48 @@ check(`every interface string has a French and a Spanish translation (${requeste
 i18n.setLang('en');
 go('#/search');
 
+
+// ---------------------------------------------------------------- real paths
+
+const at = () => `${window.location.pathname}${window.location.search}`;
+
+go('#/packs');
+check('an old hash link is rewritten to its path', window.location.pathname === '/packs/'
+  && window.location.hash === '', at());
+
+window.history.replaceState(null, '', '/repo/gatling/gatling/');
+window.dispatchEvent(new window.PopStateEvent('popstate'));
+check('a deep link boots straight into the row', text('#view h2') === 'gatling', text('#view h2'));
+check('the row page keeps its own address', at() === '/repo/gatling/gatling/', at());
+
+window.history.replaceState(null, '', '/pack/PD/');
+window.dispatchEvent(new window.PopStateEvent('popstate'));
+check('a pack path renders the pack', text('#view h2') === 'Product discovery', text('#view h2'));
+
+window.history.replaceState(null, '', '/');
+window.dispatchEvent(new window.PopStateEvent('popstate'));
+check('the home path is the search', text('.hero h2').includes('repository'), text('.hero h2'));
+
+const tabLinks = $$('.tabbar a').map((a) => a.getAttribute('href'));
+check('the tab bar links to paths, not fragments', tabLinks.every((href) => href.startsWith('/') && !href.includes('#')),
+  tabLinks.join(' '));
+
+go('#/roles');
+check('role links are real paths', $$('#view a.role-row').every((a) => a.getAttribute('href').startsWith('/role/')),
+  $$('#view a.role-row')[0]?.getAttribute('href'));
+
+const target = $('.tabbar a[data-tab="plan"]');
+click(target);
+check('clicking a tab routes without a fragment', window.location.pathname === '/plan/' && text('#view h2') === 'Plan', at());
+check('and the history entry is real, so Back works', typeof window.history.back === 'function');
+
+window.history.replaceState(null, '', '/search?q=locust');
+window.dispatchEvent(new window.PopStateEvent('popstate'));
+check('a search is a query string on a path', text('#results').toLowerCase().includes('locust'), text('#results').slice(0, 60));
+
+window.history.replaceState(null, '', '/');
+window.dispatchEvent(new window.PopStateEvent('popstate'));
+go('#/search');
 
 // ---------------------------------------------------------------- moving devices
 

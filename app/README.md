@@ -124,6 +124,9 @@ there is nothing to 404 and nothing to load. The identity is computed:
 - **Storage that can migrate**: schema 2, `sd.v1` upgraded on read, unknown values dropped, refused
   writes surfaced rather than swallowed.
 - **A CSP** as a `<meta>` (any host) and a header (Vercel), and scheme-checked row URLs.
+- **A URL per view.** `/repo/gatling/gatling/`, `/pack/PD/`, `/role/BE/`, `/area/S1/` are real paths,
+  generated as documents by `tools/prerender.py` and routed client-side once the script runs; old
+  `#/…` links are rewritten to their path. `docs/SEO.md` is the why and the verification.
 - **Three interface languages.** English, French and Spanish under More → Language, remembered, with
   "Automatic" following the browser. Keys are the English strings, so a missing translation falls
   back to readable English; catalogue text stays as authored. `docs/I18N.md` states the boundary.
@@ -145,7 +148,7 @@ app/
   styles.css          mobile-first, CSS variables, safe-area aware
   core.js             search ranking, capability audit, plan maths — no DOM
   lang.js             GENERATED: the alias and stopword vocabulary from router/search.py
-  app.js              rendering, routing, persistence, event delegation
+  app.js              rendering, path routing, persistence, event delegation
   sw.js               service worker: shell precache, network-first data
   manifest.webmanifest
   data/catalogue.json GENERATED: 280 rows, 53 roles, 72 areas, 14 packs
@@ -162,7 +165,7 @@ resource. `python3 tools/build_app.py --check` fails CI if any tracked output is
 
 ```console
 python3 -m unittest discover -s app/tests -t .   # 8 bundle checks against the CSVs
-cd app && npm test                               # 14 parity cases + 111 jsdom UI checks
+cd app && npm test                               # 14 parity cases + 121 jsdom UI checks
 cd app && npm run test:e2e                       # real Chromium: flows, keyboard, offline, axe
 ```
 

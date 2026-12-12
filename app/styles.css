@@ -2116,3 +2116,29 @@ a.role-row:hover .id {
     text-decoration: underline;
   }
 }
+
+/* The generated pages carry their content before the app boots, so it has to look deliberate. */
+.seo-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.seo-list a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.seo-list a:hover {
+  border-bottom-color: var(--accent);
+}
+
+.seo-list .fine {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}

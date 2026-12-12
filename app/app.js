@@ -172,10 +172,14 @@ const ROUTES = {
   about: { tab: 'more' }, repo: { tab: 'search' },
 };
 
-// `#/search?q=load+testing&licence=permissive&agent=1` is a link someone can paste, which is the
-// difference between a search you had to be there for and a search you can send.
+// Every view has a real path: `/repo/gatling/gatling/`, `/pack/PLT/`, `/role/BE/`, `/plan/`. A
+// fragment is not a URL a search engine indexes or a chat app previews, so the address bar carries
+// paths — and each one exists as a generated file. Old `#/…` links still work: they are rewritten
+// to their path the moment they are opened.
+const VIEW_PATHS = ['packs', 'roles', 'plan', 'more', 'audit', 'compare', 'saved', 'about'];
+
 function parseHash() {
-  const raw = (location.hash || '#/search').replace(/^#\/?/, '');
+  const raw = (location.hash || '').replace(/^#\/?/, '');
   const [path, query = ''] = raw.split('?');
   const [name, ...rest] = path.split('/');
   const arg = rest.join('/');
@@ -184,6 +188,48 @@ function parseHash() {
   let decoded = '';
   try { decoded = decodeURIComponent(arg); } catch { decoded = arg; }
   return { name: ROUTES[name] ? name : 'search', arg: decoded, params };
+}
+
+function parsePath() {
+  let params = null;
+  try { params = new URLSearchParams(location.search); } catch { params = null; }
+  let path = '/';
+  try { path = decodeURI(location.pathname || '/'); } catch { path = location.pathname || '/'; }
+  path = path.replace(/\/+$/, '') || '/';
+  const [head, ...rest] = path.replace(/^\//, '').split('/');
+  const arg = rest.join('/');
+  if (!head || head === 'index.html' || head === 'search') return { name: 'search', arg: '', params };
+  if (['repo', 'pack', 'role', 'area'].includes(head) && arg) return { name: head, arg, params };
+  if (VIEW_PATHS.includes(head) && !arg) return { name: head, arg: '', params };
+  return { name: 'search', arg: '', params };
+}
+
+/** The canonical path for a slug: `owner/name` keeps its slash, every segment is escaped. */
+function slugPath(prefix, slug) {
+  return `/${prefix}/${String(slug).split('/').map((part) => encodeURIComponent(part)).join('/')}/`;
+}
+
+function routePath(route = state.route) {
+  switch (route.name) {
+    case 'repo': return slugPath('repo', route.arg);
+    case 'pack': return slugPath('pack', route.arg);
+    case 'role': return slugPath('role', route.arg);
+    case 'area': return slugPath('area', route.arg);
+    case 'search': return `/${searchQuery()}`;
+    default: return VIEW_PATHS.includes(route.name) ? `/${route.name}/` : '/';
+  }
+}
+
+/** Which view a URL asks for. A hash wins (legacy links), then the path. */
+function parseRoute() {
+  const hash = location.hash || '';
+  if (/^#\/?[a-z]/.test(hash)) {
+    const route = parseHash();
+    route.params = route.params || new URLSearchParams();
+    try { history.replaceState(null, '', routePath(route)); } catch { /* the hash still works */ }
+    return route;
+  }
+  return parsePath();
 }
 
 function applyRoute(route) {
@@ -196,21 +242,43 @@ function applyRoute(route) {
   state.activeOnly = params.get('active') === '1';
 }
 
-function searchHash() {
+// A search is a URL someone can send: query and filters in the query string, on `/search`.
+function searchQuery() {
   const params = new URLSearchParams();
   if (state.query.trim()) params.set('q', state.query.trim());
   if (state.licence !== 'any') params.set('licence', state.licence);
   if (state.agentOnly) params.set('agent', '1');
   if (state.activeOnly) params.set('active', '1');
   const query = params.toString();
-  return `#/search${query ? `?${query}` : ''}`;
+  return query ? `search?${query}` : '';
 }
 
 function syncUrl() {
-  if (parseHash().name !== 'search') return;
-  const next = searchHash();
-  if (location.hash !== next) {
+  if (state.route.name !== 'search') return;
+  const next = `/${searchQuery()}`;
+  if (`${location.pathname}${location.search}` !== next) {
     try { history.replaceState(null, '', next); } catch { /* a WebView without history still searches */ }
+  }
+}
+
+/** Move to a view without a page load; the path is real, so a reload lands in the same place. */
+function navigate(path, { replace = false } = {}) {
+  const method = replace ? 'replaceState' : 'pushState';
+  try { history[method](null, '', path); } catch { location.assign(path); return; }
+  applyRoute(parsePath());
+  render();
+  afterRouteChange();
+}
+
+function afterRouteChange() {
+  try { window.scrollTo({ top: 0 }); } catch { /* jsdom */ }
+  const heading = $('#view h2');
+  const active = document.activeElement;
+  const typing = !!active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'
+    || active.tagName === 'SELECT' || active.isContentEditable);
+  if (heading && !typing) {
+    heading.setAttribute('tabindex', '-1');
+    try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
   }
 }
 
@@ -329,7 +397,7 @@ function rowCard(row, index, extra = '') {
       <div class="result-head">
         ${monogram(row)}
         <div class="result-title">
-          <h3><a href="#/repo/${encodeURIComponent(row.s)}">${index ? `<span class="rank">${index}</span>` : ''}${esc(row.n)}</a></h3>
+          <h3><a href="${slugPath('repo', row.s)}">${index ? `<span class="rank">${index}</span>` : ''}${esc(row.n)}</a></h3>
           <div class="slug">${esc(row.s)}</div>
         </div>
       </div>
@@ -414,7 +482,7 @@ function packsView() {
       <p>${t('{n} packs, twenty rows each: rows 1–5 are hand-picked entry points, the rest follow the automated signal. Every pack names its own gaps.', { n: state.data.packs.length })}</p></div></div>
     <div class="grid two">${state.data.packs.map((pack) => {
     const pct = Math.round((pack.permissive / pack.count) * 100);
-    return `<a class="pack-card" href="#/pack/${esc(pack.code)}">
+    return `<a class="pack-card" href="${slugPath('pack', pack.code)}">
         <div class="pack-top">
           ${sigil(pack.code)}
           <div class="pack-title">
@@ -433,17 +501,17 @@ function packView(code) {
   const rows = dominatedRows(code.toUpperCase());
   if (!rows.length) return `<div class="empty"><strong>${t('No pack {code}.', { code: esc(code) })}</strong> ${t('Open Packs to see the list.')}</div>`;
   const pack = state.data.packs.find((p) => p.code === code.toUpperCase());
-  return `${backLink('#/packs', t('All packs'))}
+  return `${backLink('/packs/', t('All packs'))}
     <div class="view-head">${sigil(pack.code)}<div><h2>${esc(pack.domain)}</h2>
       <p><span class="code" style="font-family:ui-monospace,monospace;color:var(--amber)">${esc(pack.code)}-20</span>
       · ${t('{n} rows', { n: pack.count })} · ${t('{n}% permissive', { n: Math.round((pack.permissive / pack.count) * 100) })}
-      ${pack.roles.length ? `· roles ${pack.roles.map((r) => `<a href="#/role/${esc(r)}">${esc(r)}</a>`).join(' ')}` : ''}</p></div></div>
+      ${pack.roles.length ? `· roles ${pack.roles.map((r) => `<a href="${slugPath('role', r)}">${esc(r)}</a>`).join(' ')}` : ''}</p></div></div>
     ${rows.map((row, i) => rowCard(row, i + 1)).join('')}`;
 }
 
 
 function repoView(slug) {
-  const back = backLink('#/search', t('Search'));
+  const back = backLink('/', t('Search'));
   const row = state.bySlug.get(String(slug || ''));
   if (!row) {
     return `${back}<div class="empty"><strong>${t('No row called “{slug}”.', { slug: esc(slug) })}</strong>
@@ -495,7 +563,7 @@ function repoView(slug) {
     ${row.desc ? `<div class="card"><div class="section-title" style="margin-top:0">${t('What the catalogue says it is')}</div>
       <p style="font-size:14px;margin:0">${esc(row.desc)}</p></div>` : ''}
     ${areaList.length ? `<div class="card"><div class="section-title" style="margin-top:0">${t('Planning areas it can serve ({n})', { n: areaList.length })}</div>
-      <div class="chips wrap">${areaList.map((area) => `<a class="chip small" href="#/area/${esc(area.id)}">${esc(area.id)} · ${esc(area.title)}</a>`).join('')}</div></div>` : ''}
+      <div class="chips wrap">${areaList.map((area) => `<a class="chip small" href="${slugPath('area', area.id)}">${esc(area.id)} · ${esc(area.title)}</a>`).join('')}</div></div>` : ''}
     <div class="card">
       <div class="section-title" style="margin-top:0">${t('Something wrong with this row?')}</div>
       <p style="font-size:13.5px;margin:0 0 12px;color:var(--muted)">${t('Verified is not infallible: licences change, repositories move, and a row can be the wrong fit for the words that found it. The issue this opens carries the slug and the date, so nobody has to guess which row you mean.')}</p>
@@ -509,7 +577,7 @@ function rolesView() {
       <p>${t('Each role has a primary pack and an adjacent one at the boundary it shares with another discipline. Tap a role for its twenty, then read the adjacent pack.')}</p></div></div>
     ${families.map((family) => `<div class="card">
       <div class="family-head">${sigil(family, true)}<div class="section-title" style="margin-top:0">${esc(family)}</div></div>
-      ${state.data.roles.filter((r) => r.family === family).map((role) => `<a class="role-row" href="#/role/${esc(role.id)}" style="text-decoration:none">
+      ${state.data.roles.filter((r) => r.family === family).map((role) => `<a class="role-row" href="${slugPath('role', role.id)}" style="text-decoration:none">
           <span class="id">${esc(role.id)}</span>
           <span class="name">${esc(role.role)}</span>
           <span class="packs">${esc(role.pp)}${role.sp ? ` · ${esc(role.sp)}` : ''}</span>
@@ -522,10 +590,10 @@ function roleView(id) {
   if (!role) return `<div class="empty"><strong>${t('Unknown role {id}.', { id: esc(id) })}</strong> ${t('Open Roles to see the list.')}</div>`;
   const primary = roleRows(state.data.rows, role, false);
   const adjacent = role.sp ? roleRows(state.data.rows, { ...role, pp: role.sp, sp: '' }, false) : [];
-  return `${backLink('#/roles', t('All roles'))}
+  return `${backLink('/roles/', t('All roles'))}
     <div class="view-head"><div><h2>${esc(role.role)}</h2>
       <p><span style="font-family:ui-monospace,monospace;color:var(--amber)">${esc(role.id)}</span> · ${esc(role.family)}
-      · primary <a href="#/pack/${esc(role.pp)}">${esc(role.pd)}</a>${role.sp ? ` · adjacent <a href="#/pack/${esc(role.sp)}">${esc(role.sd)}</a>` : ''}</p></div></div>
+      · primary <a href="${slugPath('pack', role.pp)}">${esc(role.pd)}</a>${role.sp ? ` · adjacent <a href="${slugPath('pack', role.sp)}">${esc(role.sd)}</a>` : ''}</p></div></div>
     <p class="section-title">${t('Primary pack — {code}', { code: `${esc(role.pp)}-20` })}</p>
     ${primary.map((row, i) => rowCard(row, i + 1)).join('')}
     ${adjacent.length ? `<p class="section-title">${t('Adjacent pack — {code}', { code: `${esc(role.sp)}-20` })}</p>
@@ -554,7 +622,7 @@ function planView() {
     const status = state.plan[area.id] || 'todo';
     return `<div class="area-row" data-status="${status}">
           <div>
-            <a href="#/area/${esc(area.id)}" style="color:inherit"><span class="a-id">${esc(area.id)}</span><span class="a-title">${esc(area.title)}</span></a>
+            <a href="${slugPath('area', area.id)}" style="color:inherit"><span class="a-id">${esc(area.id)}</span><span class="a-title">${esc(area.title)}</span></a>
             <div class="a-owner">${esc(area.roleLabel)}${area.type === 'C' ? t(' · conditional') : ''}</div>
           </div>
           <button class="status-btn" type="button" data-action="status" data-area="${esc(area.id)}" data-status="${status}"
@@ -579,16 +647,16 @@ function areaView(id) {
     ['Depends on', area.depends], ['Risks', area.risks], ['Evidence', area.evidence],
     ['Acceptance', area.acceptance], ['Lifecycle', area.lifecycle],
   ].filter(([, value]) => value);
-  return `${backLink('#/plan', t('Plan'))}
+  return `${backLink('/plan/', t('Plan'))}
     <div class="view-head"><div><h2><span style="font-family:ui-monospace,monospace;color:var(--amber);font-size:15px">${esc(area.id)}</span> ${esc(area.title)}</h2>
       <p>${t('Layer {n}', { n: area.layer })} · ${area.type === 'C'
     ? t('conditional — {trigger}', { trigger: esc(area.trigger || t('trigger-based')) })
     : t('always required')}</p></div></div>
     <div class="card">
       <dl class="kv">
-        <dt>${t('Accountable')}</dt><dd>${role ? `<a href="#/role/${esc(role.id)}">${esc(role.role)}</a>` : esc(area.roleLabel)}</dd>
+        <dt>${t('Accountable')}</dt><dd>${role ? `<a href="${slugPath('role', role.id)}">${esc(role.role)}</a>` : esc(area.roleLabel)}</dd>
         ${area.consultedLabels.length ? `<dt>${t('Consulted')}</dt><dd>${esc(area.consultedLabels.join(', '))}</dd>` : ''}
-        ${role ? `<dt>${t('Pack')}</dt><dd><a href="#/pack/${esc(role.pp)}">${esc(role.pd)}</a></dd>` : ''}
+        ${role ? `<dt>${t('Pack')}</dt><dd><a href="${slugPath('pack', role.pp)}">${esc(role.pd)}</a></dd>` : ''}
       </dl>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn" type="button" data-action="status" data-area="${esc(area.id)}" data-status="${status}">
@@ -606,11 +674,11 @@ function moreView() {
   return `<div class="view-head"><div><h2>${t('More')}</h2>
       <p>${t('Everything else: coverage audit, comparison, saved rows, and what this app does not know.')}</p></div></div>
     <div class="card">
-      <a class="role-row" href="#/audit"><span class="id">⌗</span><span class="name">${t('Capability audit')}</span><span class="packs">${t('coverage')}</span></a>
-      <a class="role-row" href="#/compare"><span class="id">⇄</span><span class="name">${t('Compare repositories')}</span><span class="packs">${compared}/4</span></a>
-      <a class="role-row" href="#/saved"><span class="id">★</span><span class="name">${t('Saved')}</span><span class="packs">${saved}</span></a>
-      <a class="role-row" href="#/plan"><span class="id">✓</span><span class="name">${t('Planning progress')}</span><span class="packs">${t('{n} areas', { n: 72 })}</span></a>
-      <a class="role-row" href="#/about"><span class="id">i</span><span class="name">${t('About, licences and limits')}</span><span class="packs"></span></a>
+      <a class="role-row" href="/audit/"><span class="id">⌗</span><span class="name">${t('Capability audit')}</span><span class="packs">${t('coverage')}</span></a>
+      <a class="role-row" href="/compare/"><span class="id">⇄</span><span class="name">${t('Compare repositories')}</span><span class="packs">${compared}/4</span></a>
+      <a class="role-row" href="/saved/"><span class="id">★</span><span class="name">${t('Saved')}</span><span class="packs">${saved}</span></a>
+      <a class="role-row" href="/plan/"><span class="id">✓</span><span class="name">${t('Planning progress')}</span><span class="packs">${t('{n} areas', { n: 72 })}</span></a>
+      <a class="role-row" href="/about/"><span class="id">i</span><span class="name">${t('About, licences and limits')}</span><span class="packs"></span></a>
     </div>
     <div class="card">
       <div class="section-title" style="margin-top:0">${t('This install')}</div>
@@ -680,7 +748,7 @@ function auditView() {
     ${result.unknownRoles.length || result.unknownAreas.length ? `<p style="color:var(--danger);font-size:13px">Ignored: ${esc([...result.unknownRoles, ...result.unknownAreas].join(', '))}</p>` : ''}`
     : '';
 
-  return `${backLink('#/more', t('More'))}
+  return `${backLink('/more/', t('More'))}
     <div class="view-head"><div><h2>${t('Capability audit')}</h2>
       <p>Pick the roles you actually have, and any areas you already scoped. The audit says which of the
       thirteen capability domains they engage — and which are left with nobody accountable.</p></div></div>
@@ -708,10 +776,10 @@ function compareView() {
     .map((url) => state.data.rows.find((row) => row.u === url))
     .filter(Boolean);
   if (!rows.length) {
-    return `${backLink('#/more', 'More')}<div class="empty"><strong>Nothing to compare yet.</strong>
+    return `${backLink('/more/', 'More')}<div class="empty"><strong>Nothing to compare yet.</strong>
       Add up to four repositories with the ⇄ button on any result.</div>`;
   }
-  return `${backLink('#/more', 'More')}
+  return `${backLink('/more/', 'More')}
     <div class="view-head"><div><h2>Compare</h2><p>Same four facts for each: licence, state, quality signal, date verified.</p></div></div>
     <div class="card" style="padding:6px 10px"><div class="table-wrap"><table class="coverage">
       <thead><tr><th>Repository</th><th>Licence</th><th>State</th><th>Q</th><th></th></tr></thead>
@@ -729,13 +797,13 @@ function savedView() {
   const rows = [...state.favourites]
     .map((url) => state.data.rows.find((row) => row.u === url))
     .filter(Boolean);
-  return `${backLink('#/more', 'More')}
+  return `${backLink('/more/', 'More')}
     <div class="view-head"><div><h2>Saved</h2><p>${rows.length} row${rows.length === 1 ? '' : 's'} kept on this device.</p></div></div>
     ${rows.length ? rows.map((row) => rowCard(row, 0)).join('') : `<div class="empty"><strong>Nothing saved.</strong> Tap ☆ on any row to keep it here.</div>`}`;
 }
 
 function aboutView() {
-  return `${backLink('#/more', 'More')}
+  return `${backLink('/more/', 'More')}
     <div class="view-head"><div><h2>About</h2>
       <p>A dated catalogue of ${num(state.data.counts.unique)} repositories, ${state.data.counts.roles} professional
       roles and a 72-area planning system, bundled for offline use.</p></div></div>
@@ -783,8 +851,7 @@ function licenceSummary() {
 // ---------------------------------------------------------------- render
 
 function render() {
-  const route = parseHash();
-  state.route = route;
+  const route = state.route = parseRoute();
   const views = {
     search: searchView, packs: packsView, pack: () => packView(route.arg),
     roles: rolesView, role: () => roleView(route.arg), plan: planView, area: () => areaView(route.arg),
@@ -984,19 +1051,32 @@ document.addEventListener('input', (event) => {
   renderResultsOnly();
 });
 
+// A hash is a legacy link: rewrite it to its path, then render it like any other route.
 window.addEventListener('hashchange', () => {
-  applyRoute(parseHash());
+  applyRoute(parseRoute());
   render();
-  window.scrollTo({ top: 0 });
-  // Hand focus to the new heading — but never steal it from a field someone is typing in.
-  const heading = $('#view h2');
-  const active = document.activeElement;
-  const typing = !!active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'
-    || active.tagName === 'SELECT' || active.isContentEditable);
-  if (heading && !typing) {
-    heading.setAttribute('tabindex', '-1');
-    try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
-  }
+  afterRouteChange();
+});
+
+window.addEventListener('popstate', () => {
+  applyRoute(parsePath());
+  render();
+  afterRouteChange();
+});
+
+// Real paths are also real links: intercept the ones inside the app and route them, so a click is
+// instant but a crawler, a middle-click and "open in new tab" all still get the document.
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+      || event.shiftKey || event.altKey) return;
+  const anchor = event.target.closest && event.target.closest('a[href]');
+  if (!anchor || anchor.hasAttribute('data-action') || anchor.dataset.external) return;
+  const href = anchor.getAttribute('href') || '';
+  if (!href.startsWith('/') || href.startsWith('//')) return;
+  if (anchor.target && anchor.target !== '_self') return;
+  if (href.startsWith('/icons/') || /\.(png|svg|json|txt|webmanifest|js|css)$/.test(href)) return;
+  event.preventDefault();
+  navigate(href);
 });
 
 document.addEventListener('change', async (event) => {
@@ -1042,10 +1122,7 @@ $('#theme-toggle')?.addEventListener('click', () => {
 // ---------------------------------------------------------------- keyboard
 
 function focusSearch() {
-  if (state.route.name !== 'search') {
-    location.hash = '#/search';
-    render();
-  }
+  if (state.route.name !== 'search') navigate('/');
   const input = $('#q');
   if (!input) return;
   input.focus();
@@ -1091,7 +1168,7 @@ export async function boot(override) {
   setLang(state.lang);
   applyStaticStrings();
   applyTheme();
-  applyRoute(parseHash());
+  applyRoute(parseRoute());
   try {
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
       if (state.theme === 'system') applyTheme();
@@ -1100,7 +1177,6 @@ export async function boot(override) {
   const data = override || await fetch('./data/catalogue.json').then((response) => response.json());
   state.data = data;
   state.bySlug = new Map((data.rows || []).map((row) => [row.s, row]));
-  if (!location.hash) history.replaceState(null, '', '#/search');
   render();
   loadVersion();
   registerWorker();

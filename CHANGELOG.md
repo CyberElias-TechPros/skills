@@ -4,6 +4,39 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — a URL for every row
+
+The app was one indexable page: it rendered from JSON in the browser, all of its views lived behind
+`#/…`, and the served HTML held 48 words. Search engines and link previews had almost nothing to work
+with. Both problems have the same cause — a route that is not a URL — and the same fix.
+
+### Added
+
+- **416 generated documents** in `app/www`, one per view: `/repo/<owner>/<name>/`, `/pack/<CODE>/`,
+  `/role/<ID>/`, `/area/<ID>/`, `/packs/`, `/roles/`, `/plan/`, `/about/`, plus `noindex` pages for
+  the personal views so a deep link never 404s. Each carries a unique title, a description, a
+  canonical, Open Graph and Twitter tags, a heading, its links, and the row's facts as text —
+  `tools/prerender.py`, run by `build_app.py`, so `--check` proves they match the catalogue.
+- **Structured data**: `BreadcrumbList` on every page, `SoftwareSourceCode` on a row, `ItemList` on a
+  pack and the home page, `WebSite` on the home page.
+- **Real paths instead of fragments.** The router parses `location.pathname`, pushes paths, and
+  intercepts internal links so a click is still instant — while middle-click, "open in new tab" and a
+  crawler all get the document. Old `#/…` links are rewritten to their path on arrival.
+- **`robots.txt` and, when `site.config.json` has a `baseUrl`, `sitemap.xml`** with a `lastmod` of the
+  catalogue's verification date.
+- **13 pre-render tests and 9 header tests**: missing pages, duplicate titles, over-long
+  descriptions, wrong canonicals, indexable personal views, broken internal links, inline executable
+  scripts, unrooted assets, and a sitemap claimed without existing.
+
+### Changed
+
+- `vercel.json` now sends `no-cache` for every directory page (twelve prefixes) as well as `/`,
+  `/index.html` and `/sw.js`, and the generated `_headers` translates `(.*)` to `*` so Cloudflare
+  Pages enforces the same thing.
+- `app/tests/ui.test.mjs` grew to 121 checks (path routing, hash rewriting, click interception, tab
+  links, pack and search paths); the browser suite to 42 (a row served with no JavaScript, a legacy
+  hash link, `robots.txt`).
+
 ## Unreleased — caching that a CDN can believe
 
 The bundle had no cache policy beyond a `no-cache` on the service worker: every repeat request
