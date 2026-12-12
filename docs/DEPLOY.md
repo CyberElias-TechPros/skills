@@ -21,7 +21,12 @@ Where the folders are, because this is where people get lost:
 | `planner/product/web/` | the *product's* pages, served by `python3 -m planner serve` — not a static site | yes |
 
 Because `app/www/` is not committed, a host that only serves files cannot deploy it as-is: it has to
-build it. `vercel.json` therefore carries a `buildCommand`, and a fresh checkout is enough.
+build it.
+
+Cache policy is decided once: `vercel.json` carries it, the build renders it into `app/www/_headers`
+for Cloudflare Pages and Netlify, and `app/tests/test_headers.py` fails if the asset stamping and the
+`immutable` headers ever disagree. [`CLOUDFLARE.md`](CLOUDFLARE.md) has the arithmetic and the
+host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a fresh checkout is enough.
 
 ### Vercel, from the dashboard
 

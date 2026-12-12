@@ -4,6 +4,35 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — caching that a CDN can believe
+
+The bundle had no cache policy beyond a `no-cache` on the service worker: every repeat request
+revalidated, and nothing could be cached for long because no URL ever changed. That is now fixed at
+the source, and the same rules reach two hosts.
+
+### Added
+
+- **Content-stamped asset URLs.** One build id, computed from the shell and the catalogue, is written
+  into `index.html`, into the module imports of `app.js` and `core.js`, and into the service worker's
+  precache list. `Cache-Control: public, max-age=31536000, immutable` is now honest: a new build is a
+  new URL.
+- **`app/www/_headers`, generated from `vercel.json`** so Cloudflare Pages and Netlify enforce the same
+  rules as Vercel, with the catch-all first and specific paths after it.
+- **`app/tests/test_headers.py`** — 9 tests that fail if the two header sources drift, if a file cached
+  for a year is not stamped, if `/`, `/index.html` or `/sw.js` stops revalidating, or if the service
+  worker precaches a different URL from the one the HTML asks for.
+- **A Cloudflare Pages deploy** (`.github/workflows/cloudflare-pages.yml`), inert until
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist — the one change that takes the bytes off
+  Vercel entirely.
+- **`docs/CLOUDFLARE.md`** — which parts of the usual "Cloudflare in front of Vercel" playbook do not
+  apply to a 337 KB static bundle with no Next.js, no sessions and no API, the arithmetic for the
+  Hobby transfer limit, and the three-way host comparison.
+
+### Changed
+
+- The catalogue is served `max-age=3600, stale-while-revalidate=86400` instead of revalidating on
+  every request; the service worker keeps it network-first, so a refresh still lands.
+
 ## Unreleased — a release you could actually ship
 
 Three gaps were left in the production pass, each with a reason. Two are now closed and the third is

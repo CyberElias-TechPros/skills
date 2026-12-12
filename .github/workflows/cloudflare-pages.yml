@@ -1,0 +1,52 @@
+name: cloudflare-pages
+
+# The alternative to Vercel: Cloudflare Pages serves static assets free and unmetered, and `app/www`
+# is already a static bundle with a `_headers` file the build generates from vercel.json. Inert until
+# the two secrets exist, so a fork stays quiet instead of failing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: deploy the bundle to Pages
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Explain what is missing, if anything
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::notice::No CLOUDFLARE_API_TOKEN secret — skipping the Pages deploy. See docs/CLOUDFLARE.md."
+
+      - name: Build the bundle Pages will serve
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: sh tools/vercel_build.sh
+
+      - name: The headers file Pages reads must be in the bundle
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: test -f app/www/_headers && head -8 app/www/_headers
+
+      - name: Deploy to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx --yes wrangler@3 pages deploy app/www --project-name skills-directory --branch main
