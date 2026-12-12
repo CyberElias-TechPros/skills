@@ -1,0 +1,79 @@
+name: refresh
+
+# The verification loop, scheduled. A dated catalogue that nobody re-checks is a document
+# pretending to be a service: this job re-reads the GitHub API, regenerates every derived
+# artefact, and opens a pull request for a human to accept or reject.
+#
+# It never pushes to a protected branch and never merges. If the API is rate-limited or a
+# repository has vanished, the diff says so and the PR stays unmerged.
+
+on:
+  schedule:
+    - cron: "0 6 1 1,4,7,10 *"   # quarterly, 06:00 UTC on the 1st
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  reverify:
+    name: re-verify the catalogue and open a PR
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Re-read the GitHub API for all 280 slots
+        working-directory: directory
+        run: python3 verify.py
+
+      - name: Regenerate the catalogue
+        working-directory: directory
+        run: python3 build.py
+
+      - name: Refresh packaged data and the plugin
+        run: |
+          python3 -m router.sync_data
+          python3 tools/build_plugin.py
+
+      - name: Write the dated report and snapshot
+        run: ./bin/skillrouter report --write
+
+      - name: The regenerated tree must still pass its own gates
+        run: |
+          python3 -m unittest discover -s router/tests
+          (cd directory && python3 -m unittest discover -s tests)
+          ./bin/skillrouter doctor
+
+      - name: Open a pull request if anything moved
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Nothing changed since the last verification — the catalogue is current."
+            exit 0
+          fi
+          date=$(date -u +%Y-%m-%d)
+          branch="refresh/${date}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "Re-verify the catalogue (${date})"
+          git push origin "$branch"
+          cat > /tmp/pr-body.md <<'BODY'
+          Automated re-run of verify.py and every generator.
+
+          Review the diff in directory/verification.csv (what the API says now) and
+          directory/reports/ — the report's drift section lists what was added, removed,
+          newly archived, re-licensed or stalled since the last snapshot.
+
+          Do not merge if a repository has been archived, had its licences changed to
+          something you cannot use, or disappeared. Fix the pack first, then merge.
+          BODY
+          gh pr create --base main --head "$branch" \
+            --title "Re-verification ${date}" \
+            --body-file /tmp/pr-body.md

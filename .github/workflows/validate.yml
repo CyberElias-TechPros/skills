@@ -1,0 +1,218 @@
+name: validate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  integrity:
+    name: generated artifacts are consistent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint and type-check
+        run: |
+          python3 -m pip install --quiet ruff mypy
+          ruff check .
+          mypy
+      - name: Offline integrity tests
+        working-directory: directory
+        run: python3 -m unittest discover -s tests -v
+      - name: Generators compile
+        run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py planner/*.py planner/web/*.py planner/product/*.py
+      - name: No high-severity pattern in this repository's own code
+        run: python3 directory/audit/scan.py directory router tools app planner --fail-on-high-code
+
+  router:
+    name: router, plugin and packaged data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Router tests
+        run: python3 -m unittest discover -s router/tests -v
+      - name: Packaged catalogue matches directory/
+        run: python3 -m router.sync_data --check
+      - name: Plugin skills are regenerated
+        run: python3 tools/build_plugin.py --check
+      - name: Data the router reads is complete
+        run: ./bin/skillrouter doctor
+      - name: Package installs and answers from anywhere
+        run: |
+          python3 -m pip install --quiet .
+          cd /tmp && skillrouter ask "dependency scanning" -n 1 && skillrouter doctor
+
+  planner:
+    name: planner engine, renderer and API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Source documents still parse
+        run: python3 -m planner.extract
+      - name: Engine, renderer, review, diff, CLI and web API
+        run: python3 -m unittest discover -s planner/tests -t . -v
+      - name: The operator can see what model this machine has
+        run: |
+          python3 -m planner ai
+          python3 -m planner ai --json /tmp/ai.json
+          python3 -c "import json; print(json.load(open('/tmp/ai.json'))['verdict'])"
+      - name: The whole loop runs headless
+        run: |
+          python3 -m planner plan "a marketplace where farmers sell produce to restaurants" --json /tmp/plan.json --quiet
+          python3 -m planner review /tmp/plan.json --template > /tmp/register.json
+          python3 -m planner review /tmp/plan.json --register /tmp/register.json --md /tmp/review.md
+          python3 -m planner diff /tmp/plan.json /tmp/plan.json --md /tmp/diff.md
+          grep -q "Gate review" /tmp/review.md && grep -q "Nothing changed" /tmp/diff.md
+      - name: The plan leaves as work
+        run: |
+          python3 -m planner export /tmp/plan.json --issues csv --out /tmp/issues.csv
+          python3 -m planner export /tmp/plan.json --issues md --unknowns --out /tmp/issues.md
+          python3 -m planner export /tmp/plan.json --stack --out /tmp/stack.md
+          head -1 /tmp/issues.csv | grep -q '^title,body,labels,area,gate,role,role_label'
+          grep -q '^- \[ \]' /tmp/issues.md
+          grep -q 'not an endorsement' /tmp/stack.md
+          # An empty register must fail the build, and a gate that does not exist must be an error.
+          if python3 -m planner gate /tmp/plan.json --require G0 >/dev/null 2>&1; then
+            echo "a blocked gate passed the build" >&2
+            exit 1
+          fi
+          if python3 -m planner gate /tmp/plan.json --require G9 >/dev/null 2>&1; then
+            echo "an unknown gate was accepted" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          plan = json.load(open("/tmp/plan.json"))
+          register = {"items": {}, "gates": {}, "waivers": []}
+          for gate in plan["gates"]:
+              for row in gate["rows"]:
+                  register["items"][f"{gate['id']}/{row['required']}"] = {
+                      "state": "E", "artefact": "decision record",
+                      "url": "https://example.com/record", "date": "2026-12-01",
+                      "owner": "product", "critical": False}
+          json.dump(register, open("/tmp/full-register.json", "w"))
+          PY
+          python3 -m planner gate /tmp/plan.json --register /tmp/full-register.json --require G0
+      - name: The skill atlas is consistent, and a path fits a diary
+        run: |
+          python3 tools/build_ai_skills.py --check
+          python3 -m planner skills --background non-technical --goal automate --hours 6 --md /tmp/path.md
+          grep -q "weeks at" /tmp/path.md
+          grep -q "not an endorsement" /tmp/path.md
+          grep -q "What to skip" /tmp/path.md
+          python3 -m planner skills --plan /tmp/plan.json --md /tmp/plan-skills.md
+          grep -q "Skills for this plan" /tmp/plan-skills.md
+          grep -q "^## " /tmp/plan-skills.md
+          # A path that does not fit the hours a person has is a lie; the same inputs must reproduce it.
+          python3 - <<'PY'
+          from planner import skills
+          path = skills.plan_for("software", "job", 10)
+          assert path["weeks"] == -(-path["hours"] // path["hours_per_week"]), path["weeks"]
+          assert skills.render_markdown(path) == skills.render_markdown(skills.plan_for("software", "job", 10))
+          ids = [s["id"] for phase in path["phases"] for s in phase["skills"]]
+          assert len(ids) == len(set(ids)), ids
+          print(f"{len(ids)} skills, {path['hours']} hours, {path['weeks']} weeks at {path['hours_per_week']}/week")
+          PY
+
+      - name: The product boots, takes an account and produces a plan
+        env:
+          PLANNER_DB: planner-data/ci.db
+          PLANNER_QUIET: "1"
+        run: |
+          python3 -m planner serve --port 8091 &
+          python3 - <<'PY'
+          import http.cookiejar, json, time, urllib.request
+
+          base = "http://127.0.0.1:8091"
+          opener = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+          for _ in range(80):
+              try:
+                  opener.open(base + "/api/health", timeout=1).read()
+                  break
+              except Exception:
+                  time.sleep(0.25)
+          else:
+              raise SystemExit("the product server did not start")
+
+          def post(path, body):
+              request = urllib.request.Request(
+                  base + path, data=json.dumps(body).encode(),
+                  headers={"Content-Type": "application/json"}, method="POST")
+              return json.load(opener.open(request, timeout=30))
+
+          def get(path):
+              return json.load(opener.open(base + path, timeout=60))
+
+          post("/api/auth/register", {"email": "ci@example.com", "password": "correct horse battery"})
+          project = post("/api/projects", {
+              "idea": "a marketplace where farmers sell produce to restaurants, with delivery",
+              "answers": {}})["project"]
+          job = post(f"/api/projects/{project['id']}?action=generate", {"use_model": False})["job"]
+          for _ in range(240):
+              state = get(f"/api/jobs/{job['id']}")["job"]
+              if state["status"] in ("done", "failed", "error"):
+                  break
+              time.sleep(0.25)
+          assert state["status"] == "done", state
+          version = get(f"/api/versions/{state['version_id']}")
+          sections = [key for key, value in version["composed"].items() if value]
+          assert len(sections) == 12, sections
+          markdown = get(f"/api/versions/{state['version_id']}/markdown")["markdown"]
+          assert len(markdown.splitlines()) > 300, len(markdown.splitlines())
+          template = get(f"/api/versions/{state['version_id']}/review?template=1")["register"]
+          review = post(f"/api/versions/{state['version_id']}/review", {"register": template})
+          assert review["review"]["summary"]["blocked"] >= 1, review["review"]["summary"]
+          assert "Gate review" in review["markdown"]
+          print(f"account → project → {len(sections)} sections, {len(markdown.splitlines())} lines, "
+                f"{review['review']['summary']['blocked']} blocked items")
+          PY
+
+  app:
+    name: offline app bundle and JS tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: App bundle is regenerated
+        run: python3 tools/build_app.py --check
+      - name: Atlas page is regenerated
+        run: python3 tools/build_site.py --check
+      - name: Bundle matches the catalogue
+        run: python3 -m unittest discover -s app/tests -t . -v
+      - name: Ranking parity and UI
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+  plugin-json:
+    name: plugin manifests are valid JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Parse every manifest
+        run: python3 tools/check_manifests.py

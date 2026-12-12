@@ -1,0 +1,73 @@
+area,layer,accountable_role,role_id,consulted_roles,consulted_ids
+S1,1 Strategy and viability,Founder / sponsor,A1,"Product manager, UX / interaction designer",A2 B1
+S2,1 Strategy and viability,Product manager,A2,"User researcher, Product strategist",A4 A3
+S3,1 Strategy and viability,Product strategist,A3,"Founder / sponsor, Pricing and monetisation analyst",A1 F2
+S4,1 Strategy and viability,Founder / sponsor,A1,"Product strategist, Growth and product marketing lead",A3 F5
+S5,1 Strategy and viability,Founder / sponsor,A1,"Finance lead, Pricing and monetisation analyst, Product manager",F1 F2 A2
+S6,1 Strategy and viability,Finance lead,F1,"Founder / sponsor, Pricing and monetisation analyst",A1 F2
+S7,1 Strategy and viability,Architect,C5,"Founder / sponsor, Platform / SRE",A1 C8
+S8,1 Strategy and viability,Product manager,A2,"Product analyst, Finance lead",A6 F1
+S9,1 Strategy and viability,Founder / sponsor,A1,"Product strategist, Compliance / regulatory lead, Procurement / vendor manager",A3 L3 E6
+S10,1 Strategy and viability,Founder / sponsor,A1,"Product manager, Architect",A2 C5
+P1,2 Product definition and experience,Product manager,A2,"UX / interaction designer, Backend engineer",B1 C2
+P2,2 Product definition and experience,Product manager,A2,"User researcher, UX / interaction designer, Service designer",A4 B1 A5
+P3,2 Product definition and experience,Product manager,A2,"Frontend engineer, Product analyst",C1 A6
+P4,2 Product definition and experience,Product manager,A2,"Backend engineer, QA / test engineer",C2 C10
+P5,2 Product definition and experience,Architect,C5,"Platform / SRE, Performance engineer, Product manager",C8 C11 A2
+P6,2 Product definition and experience,UX / interaction designer,B1,"UI / visual designer, Product manager",B2 A2
+P7,2 Product definition and experience,UX / interaction designer,B1,"UI / visual designer, Content designer, Frontend engineer",B2 B5 C1
+P8,2 Product definition and experience,UI / visual designer,B2,"Design system lead, Accessibility specialist, Frontend engineer",B3 B4 C1
+P9,2 Product definition and experience,Accessibility specialist,B4,"UI / visual designer, Frontend engineer, QA / test engineer",B2 C1 C10
+P10,2 Product definition and experience,Trust and safety lead,L4,"Content designer, Product manager, Product counsel",B5 A2 L2
+P11,2 Product definition and experience,Localisation manager,A8,"Content designer, Product counsel, Support lead",B5 L2 E3
+P12,2 Product definition and experience,Product analyst,A6,"Data engineer, Data steward / governance lead, Product manager",C6 G1 A2
+T1,3 Technical and data architecture,Architect,C5,"Mobile engineer, Platform / SRE, Product manager",C3 C8 A2
+T2,3 Technical and data architecture,Architect,C5,"Backend engineer, Platform / SRE",C2 C8
+T3,3 Technical and data architecture,Data engineer,C6,"Backend engineer, Privacy lead / DPO, Data steward / governance lead",C2 L1 G1
+T4,3 Technical and data architecture,Backend engineer,C2,"Architect, Mobile engineer, Platform / SRE",C5 C3 C8
+T5,3 Technical and data architecture,Security engineer,C9,"Backend engineer, Mobile engineer, Product manager",C2 C3 A2
+T6,3 Technical and data architecture,Platform / SRE,C8,"Backend engineer, Security engineer",C2 C9
+T7,3 Technical and data architecture,Performance engineer,C11,"Platform / SRE, Frontend engineer",C8 C1
+T8,3 Technical and data architecture,Platform / SRE,C8,"Backend engineer, Mobile engineer, ML / AI engineer",C2 C3 C7
+T9,3 Technical and data architecture,Security engineer,C9,"Platform / SRE, Architect",C8 C5
+T10,3 Technical and data architecture,Architect,C5,"Product manager, Product counsel",A2 L2
+T11,3 Technical and data architecture,Delivery lead / engineering manager,E1,"Architect, Technical writer",C5 A7
+T12,3 Technical and data architecture,Finance lead,F1,"Platform / SRE, Performance engineer, BI / analytics engineer",C8 C11 G3
+T13,3 Technical and data architecture,ML / AI engineer,C7,"Privacy lead / DPO, Product counsel, Security engineer, Product manager",L1 L2 C9 A2
+R1,"4 Trust, risk and governance",Security engineer,C9,"Platform / SRE, Backend engineer, IT / internal ops administrator",C8 C2 E5
+R2,"4 Trust, risk and governance",Privacy lead / DPO,L1,"Data engineer, Product counsel, Product manager",C6 L2 A2
+R3,"4 Trust, risk and governance",Product counsel,L2,"Founder / sponsor, Finance lead",A1 F1
+R4,"4 Trust, risk and governance",Compliance / regulatory lead,L3,"Product counsel, Privacy lead / DPO, Product strategist",L2 L1 A3
+R5,"4 Trust, risk and governance",Product counsel,L2,"Founder / sponsor, Product strategist",A1 A3
+R6,"4 Trust, risk and governance",Trust and safety lead,L4,"Fraud and risk analyst, Security engineer, Product manager",L5 C9 A2
+R7,"4 Trust, risk and governance",Product manager,A2,"UX / interaction designer, Trust and safety lead, Founder / sponsor",B1 L4 A1
+R8,"4 Trust, risk and governance",Data steward / governance lead,G1,"Data engineer, Product analyst, Privacy lead / DPO",C6 A6 L1
+R9,"4 Trust, risk and governance",Platform / SRE,C8,"Incident commander, Compliance / regulatory lead, Security engineer",E4 L3 C9
+R10,"4 Trust, risk and governance",Trust and safety lead,L4,"Compliance / regulatory lead, Privacy lead / DPO, Accessibility specialist",L3 L1 B4
+R11,"4 Trust, risk and governance",Finance lead,F1,"Product counsel, Compliance / regulatory lead, Founder / sponsor",L2 L3 A1
+R12,"4 Trust, risk and governance",Compliance / regulatory lead,L3,"Privacy lead / DPO, Security engineer, Procurement / vendor manager",L1 C9 E6
+D1,5 Delivery and market launch,Delivery lead / engineering manager,E1,"Founder / sponsor, Product manager",A1 A2
+D2,5 Delivery and market launch,Delivery lead / engineering manager,E1,"Backend engineer, Product manager",C2 A2
+D3,5 Delivery and market launch,Project / programme manager,E2,"Delivery lead / engineering manager, Architect, Founder / sponsor",E1 C5 A1
+D4,5 Delivery and market launch,Finance lead,F1,"Procurement / vendor manager, Product counsel, Security engineer",E6 L2 C9
+D5,5 Delivery and market launch,QA / test engineer,C10,"Frontend engineer, Backend engineer, UX / interaction designer",C1 C2 B1
+D6,5 Delivery and market launch,Platform / SRE,C8,"QA / test engineer, Mobile engineer, Delivery lead / engineering manager",C10 C3 E1
+D7,5 Delivery and market launch,Mobile engineer,C3,"Product manager, Privacy lead / DPO, Frontend engineer",A2 L1 C1
+D8,5 Delivery and market launch,Founder / sponsor,A1,"Product manager, Growth and product marketing lead, Support lead",A2 F5 E3
+D9,5 Delivery and market launch,Growth and product marketing lead,F5,"Product strategist, Pricing and monetisation analyst, Product analyst",A3 F2 A6
+D10,5 Delivery and market launch,Product manager,A2,"Product analyst, Customer success manager, UX / interaction designer",A6 F4 B1
+D11,5 Delivery and market launch,Support lead,E3,"Technical writer, Product manager",A7 A2
+D12,5 Delivery and market launch,Technical writer,A7,"Delivery lead / engineering manager, Architect, Support lead",E1 C5 E3
+O1,6 Operations and evolution,Platform / SRE,C8,"Security engineer, Product analyst",C9 A6
+O2,6 Operations and evolution,Support lead,E3,"Product manager, Customer success manager",A2 F4
+O3,6 Operations and evolution,Incident commander,E4,"Platform / SRE, Support lead, Compliance / regulatory lead",C8 E3 L3
+O4,6 Operations and evolution,Product analyst,A6,"Finance lead, BI / analytics engineer, Data scientist",F1 G3 G2
+O5,6 Operations and evolution,Finance lead,F1,"Pricing and monetisation analyst, Backend engineer, Fraud and risk analyst",F2 C2 L5
+O6,6 Operations and evolution,Delivery lead / engineering manager,E1,"Platform / SRE, Architect",C8 C5
+O7,6 Operations and evolution,Product manager,A2,"Product analyst, Customer success manager, Founder / sponsor",A6 F4 A1
+O8,6 Operations and evolution,Compliance / regulatory lead,L3,"Privacy lead / DPO, Procurement / vendor manager",L1 E6
+O9,6 Operations and evolution,Founder / sponsor,A1,"Localisation manager, Compliance / regulatory lead, Support lead",A8 L3 E3
+O10,6 Operations and evolution,Architect,C5,"Data engineer, Platform / SRE, Delivery lead / engineering manager",C6 C8 E1
+O11,6 Operations and evolution,Procurement / vendor manager,E6,"Finance lead, Security engineer, Privacy lead / DPO",F1 C9 L1
+O12,6 Operations and evolution,Founder / sponsor,A1,"IT / internal ops administrator, Technical writer, Delivery lead / engineering manager",E5 A7 E1
+O13,6 Operations and evolution,Founder / sponsor,A1,"Product counsel, Privacy lead / DPO, Procurement / vendor manager",L2 L1 E6

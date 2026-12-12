@@ -1,0 +1,301 @@
+# Changelog
+
+Dated, because the catalogue's value is that its claims carry a date. Versions follow
+[semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
+rather than versioned.
+
+## Unreleased — the app looks like the work it does
+
+A redesign, not a repaint: the app now has a design system instead of a stylesheet.
+
+### The second pass: the app gets art, not decoration
+
+The first pass made the app coherent. This one gives it an identity, generated from its own data so
+the offline bundle gains no images and makes no requests.
+
+- **A tile per repository.** Initials, a gradient from a six-colour palette chosen by hashing the
+  slug, and a light angle from the same hash — 267 rows that read as one system, deterministic per
+  row.
+- **A coat of arms per pack.** Three arcs cut at seeded angles over a shared gradient, unique ids and
+  all, carried into the pack view's header where its twenty rows start.
+- **A hero instead of a header.** Three drifting orbs in amber, teal and violet under SVG grain, an
+  eyebrow with a live pulse, display type to 3.5rem with the operative word in gradient text, a
+  raised search field, and four stats that state the catalogue's size.
+- **A start-here card**: the highest-Q row among active, permissive repositories, labelled with the
+  rule that picked it. The data chooses; the page says so.
+- **Ranked rows are numbered**, status buttons say `○ Open / ✓ Done / ⊘ Skipped`, and the six plan
+  layers each carry a coloured thread on their left edge.
+
+- **Roles and coverage got drawn too**: every role family carries its own mark, and an audit draws
+  coverage as thirteen segments you can read before you read the sentence.
+
+`app/tests/ui.test.mjs` grew from 45 to 67 checks: the hero and its stats, one spotlight and that it
+matches the data's own pick, a tile per row and its palette, a sigil per pack with unique gradient
+ids, drawn from geometry rather than an image, the rank pills, the plan's six layers, the family
+marks, and the coverage strip with its label.
+
+### Changed
+
+- **`app/styles.css` is a token sheet.** Colour, radius, depth, rhythm, motion and type live in
+  custom properties with a complete light-theme override; components read them, so the two themes
+  cannot drift apart. Dark is deeper and quieter, the amber accent is spent sparingly, and every
+  surface carries a hairline border instead of a hard edge.
+- **The theme button cycles system → light → dark.** It starts on *system* and follows the OS while
+  that is the choice; the glyph, the `aria-label`, `data-theme` and `<meta name="theme-color">` all
+  follow the resolved theme. The old two-way toggle ignored the OS entirely.
+- **The layout becomes a rail on wide screens.** Past 960px the bottom tab bar moves to a left rail
+  and the content re-centres; the pack grid goes to three columns; the toast follows the content, not
+  the viewport.
+- **Motion is real but escapable.** Cards and packs stagger in, the plan's progress ring animates
+  its own `--p` through a registered `@property`, route changes cross-fade with
+  `document.startViewTransition` where it exists, and `prefers-reduced-motion` removes all of it.
+- **Keyboard and screen reader work.** `/` and `Ctrl/⌘K` reach search from any view, `Escape`
+  clears it, the box shows a `/` key cap and advertises `aria-keyshortcuts`; the view heading is
+  announced through one `role="status"` region instead of turning the whole view into a live region.
+- **Search, filter and status controls got the states they were missing** — hover, active, pressed
+  and focus-visible on every control, a glow on the focused search box, and dashed dividers where the
+  list needed air.
+- **The app prints.** `@media print` removes the chrome and keeps cards unbroken.
+- Service-worker cache bumped to `sd-shell-v2` so an installed app picks the redesign up without a
+  reinstall.
+
+### Added
+
+- `app/tests/ui.test.mjs` gained 18 checks over the interface itself: the three-way theme cycle, the
+  resolved theme and the browser-chrome colour, the page title per route, the live region, the
+  keyboard shortcut and its hint, and that the shell loads no script it does not ship.
+
+## Unreleased — the planner becomes a product
+
+The engine was a thing you ran. This is a thing you sign into.
+
+### Added
+
+- **The plan leaves as work** — `planner export --issues json|csv|md` writes one issue per area in
+  scope, each carrying the framework's requirement, the evidence that closes it, the gate it blocks
+  and the role accountable; `--unknowns` adds the unanswered questions as their own tickets. Import
+  straight into Linear, Jira or GitHub Issues. The Export tab in the app downloads the same files, and
+  the catalogue answers "what do we build it with" per role, with licences, maintenance state and the
+  date each row was verified — labelled as a listing, not an endorsement.
+- **A gate that fails a build** — `planner gate plan.json --register register.json --require G0,G1`
+  prints the review, names the first blocked item and its reason, and exits non-zero. The reusable
+  workflow `.github/workflows/plan-gate.yml` runs it in CI and keeps the review as an artefact and in
+  the job summary, so a signed-off gate is a fact in the pipeline.
+- **Ask the plan, and be told when it does not know** — `POST /api/versions/<id>/ask` retrieves the
+  plan's own passages (areas, evidence, risks, roles, gates, sections) and answers with quotations and
+  their sources. No model in the path, so an answer can always be checked; no match means "the plan
+  does not say", not a guess. Ten curated templates with the answers and the scope each produces give
+  the composer a starting point without a gallery of other people's plans.
+- **Teams: invite by email, comment on the plan, read the audit trail** — `POST
+  /api/projects/<id>/members` invites an address; whoever registers with it sees the project with
+  their role, reads every version and comments on it (optionally against an area id). Teammates cannot
+  generate, clarify, rewrite, invite or delete: those stay with the owner, and each attempt is a 403 in
+  a test. `GET /api/activity` lists what happened, and a teammate's comment reaches the owner's trail.
+- **A compliance starter pack that counts its own gaps** — DPIA, data map, WCAG 2.2 AA and ASVS
+  documents generated from the plan's in-scope areas and the version's data entities, each with the
+  role who must sign it, each TODO counted and named. Labelled, on every page, as a starting document
+  and not legal advice. `planner compliance --dir docs/compliance`, or
+  `GET /api/versions/<id>/compliance`; the Export tab downloads each document.
+- **The living plan: a digest that can only say what the register supports** — `planner digest` and
+  the Overview card report gates open, absent and overdue items, evidence older than 180 days, what
+  moved since the previous version and who has signed it. An unsaved register is stated, not assumed.
+  Reviews now persist their register with the version, so the digest and the next reader see the same
+  evidence.
+- **Read-only review links with client sign-off** — `POST /api/versions/<id>/share` returns
+  `/s/<token>`, a server-rendered page that opens without an account, cannot be edited, and works
+  printed. Readers record a decision (approve / changes, name, role, note) against that exact
+  version; the owner sees opens and sign-offs in the Export tab, the audit trail, and can close the
+  link. `noindex`, `no-store`, rate-limited per address, and tokens are 24-char random strings.
+- **What-if planning, free** — `POST /api/versions/<id>/variants` plans the same idea under other
+  answers and diffs it: areas entering or leaving scope, what is deferred, questions closed, tiers
+  that moved. Deterministic, so the comparison cannot be kinder than the plan, and no credit is spent.
+  The clarify panel has the button ("See what changes") next to the paid re-plan.
+
+- **The app** (`planner/product/`) — one process, one SQLite file: accounts, projects, saved
+  versions, a job queue and Stripe. `python3 -m planner serve` serves it on `:8090`, `/play` keeps the
+  old open playground, and `--playground` serves only that.
+- **AI composition** (`planner/ai.py`, `planner/compose.py`) — any OpenAI-compatible endpoint writes
+  twelve sections (use cases, scenarios, flows, business model, logic, data, UX, system, risks,
+  delivery, metrics, summary) *inside* the deterministic plan, under a grounding prompt that forbids
+  market sizes, competitor names, prices, invented dates and legal conclusions. Framework drafts stay
+  available with no key at all, are labelled as such, and say why; a failed call spends no credit.
+- **Keyless model chains** — a local gateway (FreeLLMAPI, LiteLLM, Ollama, vLLM) needs no key at all:
+  `PLANNER_AI_BASE_URL` plus a comma-separated `PLANNER_AI_MODEL`, or `auto` to take the endpoint's
+  own list. Each model is tried in turn; the one that answers is promoted for the rest of the process;
+  a broken one costs a request, not the plan. A single weak model now starts with one pass and falls
+  back to the twelve-call path on failure, so naming one free model never means "no plan".
+- **Section-by-section composition** — on a chain, the twelve sections are twelve calls, because a
+  free model can write one section and cannot emit a 7 000-token object. Failures are per section: the
+  framework's wording stays, the tab is marked, and the header counts what the model wrote
+  (`meta.source` is now `model`, `mixed` or `framework`; `meta.sections` carries the provenance of
+  each one).
+- **`planner ai`** — what this machine would use, the models the endpoint offers, and `--probe` to see
+  which actually answer, with timings and the verdict. Exits 1 when nothing answers.
+- **The idea starts on the landing page** — type the app, hit "Plan this app", and it survives the
+  sign-up wall into the composer. Nobody types their idea twice.
+- **The plan asks you questions** — `POST /api/versions/{id}/clarify` returns two or three questions
+  the plan cannot answer, cached per version. A model writes them against this plan; without one you
+  get the plan's own unresolved questions *with the engine's own options*, so an answer changes scope
+  rather than decorating it. Answering writes a new version, which can be diffed against the old one.
+- **Rewrite one section** — `POST /api/versions/{id}/sections/{key}` writes that section again into a
+  new version (never overwriting the old one), for one credit, with the run recorded in the version's
+  metadata. Refused honestly (`409`) when no model is configured.
+- **Progress that names the work** — the job's stage detail carries "section 7 of 12 · risks" as the
+  composer writes, and the bar is determinate from it. One pass, twelve passes, and the fallback from
+  the first to the second are all visible in the job and in `meta.warnings`.
+- **`compose_plan` MCP tool** — the same twelve sections over MCP, from the server's own
+  `PLANNER_AI_*`, falling back to a labelled framework draft.
+- **Accounts and entitlements** — pbkdf2 passwords, hashed session tokens in `HttpOnly; SameSite=Lax`
+  cookies, 3 free AI generations per account, unlimited framework drafts, per-IP rate limits.
+- **Web-only payments** — Stripe Checkout plus a signature-verified webhook; credits are granted by
+  the webhook and by nothing else. Billing routes answer `403` to the installed app, so the phone
+  build cannot take a payment, and no billing SDK is shipped in it.
+- **A real page** — no build step: landing, sign-in, projects, composer with 12 optional questions, a
+  progress-polled generation, fifteen tabs per version (twelve sections plus framework map, gates and
+  export), review-register download, diff download, pricing, upgrade.
+- **Tests** — 27 HTTP-level product tests (`planner/tests/test_product.py`) covering auth,
+  access control, the job queue, versions, review, a fake model including malformed output, credits
+  and signed/unsigned webhooks; 17 for model access (`planner/tests/test_ai.py`) against a real
+  OpenAI-shaped server that fails, lies and comes back empty; and 33 jsdom checks
+  (`app/tests/planner-product-ui.test.mjs`) that render every tab from real engine payloads.
+
+### Changed
+
+- `planner serve` now starts the product; the old surface is `planner serve --playground`.
+- `/api/projects/{id}/diff?a=&b=` is its own route instead of an action on the project.
+- Invalid answers to `/api/projects` and `/api/plan` are refused with the valid options listed,
+  rather than silently dropped.
+
+## Unreleased — the plan becomes a living artefact
+
+A generated plan is a document; a reviewed plan is a decision record. This release adds the loop.
+
+### Added
+
+- **`planner review`** (`planner/review.py`) — reviews a saved plan against an evidence register using
+  the rubric in `GATES.md`: every item is E / D / O / X, a gate opens when nothing is X and no O item
+  is critical. Enforces linkable evidence (an artefact with no date is X), dated unknowns, no
+  self-signing after G2, expiring waivers (an expired one *fails* the gate), and stale evidence
+  (older than 180 days) as a dated condition. `--template` writes the empty register to fill in;
+  `--today` makes a review reproducible.
+- **`planner diff`** (`planner/diff.py`) — exactly what changed between two saved plans: tiers with
+  their reasons, areas in and out of scope, questions resolved or opened, ownership shifts, gate
+  evidence added or removed. Two identical plans say "nothing changed", which is the point of a
+  deterministic planner.
+- **MCP tools** `review_plan` and `diff_plans` — an agent can hold a plan to its own evidence.
+- **21 tests** — 14 for the review rubric, 7 for the diff; and the CI planner job now runs the whole
+  loop headless (plan → register → review → diff).
+
+## 1.2.0 — 2026-12-10
+
+The knowledge base becomes a tool: describe an app, get the plan it implies.
+
+### Added
+
+- **`planner/`** — `engine.py` (archetype, profile, applicability, gates, roles, coverage, risks,
+  unknowns, ordered actions), `extract.py` (parses `MASTER.md`, `GATES.md`, the atlas and the
+  ownership matrix, and fails if a document changes shape), `render.py` (Markdown plan and a
+  one-screen summary), `cli.py` (`plan`, `questions`, `classify`, `explain`, `serve`).
+- **`planner/spec/questions.json`** — 23 questions: 22 from Part B of `ASSESSMENT.md`, plus `scale`,
+  which exists because the atlas tiers are aspirational.
+- **`planner/spec/rules.json`** — 24 trigger rules with the document and section each comes from, a
+  60-area universal spine, tier floors for C/A/P, light-by-complexity and depth tables, and one way
+  to close each unanswered question.
+- **Browser UI** (`planner/web/`) — no build step: the page posts `{idea, answers}` to `/api/plan` and
+  renders what the Python engine returns. Assumptions are shown with the word that triggered them;
+  areas filter by state and text; Markdown and JSON download.
+- **`plan_app` MCP tool** — same engine over the MCP server, with `summary`, `markdown` and `json`
+  formats, so an agent plans instead of guessing at scope.
+- **59 tests** — spec integrity (every rule, synonym, gate and light-area points at something real),
+  plan invariants (exactly one state per area, reasons for every required area, gates never mention
+  out-of-scope areas, deterministic output), inference grounding, rendering, CLI validation errors,
+  the HTTP API and the MCP tool.
+- **`app/tests/planner-ui.test.mjs`** — twenty jsdom checks that drive the real page against a real
+  engine payload: questions load, a submission plans, every state renders, the filter filters,
+  changing an answer re-plans, and a one-word idea never reaches the API.
+- **CI** — a `planner` job: documents parse, the suite passes, and a plan writes without a display.
+  The app job now runs the planner UI checks too.
+
+### Changed
+
+- Classification now weights shape over incidental domain words: “marketplace … restaurants” is a
+  two-sided marketplace, not a restaurant POS. 221 synonyms, each pointing at a real archetype and
+  tested against the atlas.
+- Tier ratings come from what the answers oblige; the atlas rating is shown as a prior, and a
+  two-step disagreement is named in the plan instead of applied silently.
+- Conditional and deferred are now distinct states with distinct sentences; an area with a live
+  trigger is conditional, everything else deferred is listed with what would bring it back.
+- The Android app's version advances to 1.2.0 (`versionCode 2`) so the release tag and the binary
+  it ships agree.
+
+## 1.1.0 — 2026-12-10
+
+The catalogue becomes an app. Same data, same ranking, no network.
+
+### Added
+
+- **Android app and PWA** (`app/`) — six screens over the same CSV: search with the identical
+  ranking, 14 packs, 53 roles with adjacent packs, the 72-area plan with per-area status and the
+  nine master fields, the capability audit, and a four-way comparison. Saved rows, plan progress
+  and theme persist on the device; the plan exports and imports as JSON.
+- **Capacitor 6 Android project** (`app/android/`) — minSdk 22, compileSdk 34, branded launcher
+  icons, round icon, adaptive foreground and splash, all generated by `tools/build_app.py`.
+- **`.github/workflows/android.yml`** — builds a debug APK, asserts the APK actually contains
+  `index.html` and `catalogue.json`, uploads it as an artifact, and attaches it to the GitHub
+  release when a `v*` tag is pushed (3.5 MB, `skills-directory-v1.1.0.apk`).
+- **`app/core.js`** — a port of `router/search.py` and `router/audit.py` whose vocabulary
+  (`app/lang.js`) is generated from the Python source, so the two cannot drift.
+- **Tests** — 8 Python bundle checks against the CSVs, 14 ranking-parity cases between JS and
+  Python, and 26 jsdom checks that drive the real UI.
+
+### Changed
+
+- `tools/build_app.py` generates the bundle, vocabulary, icons, `www/` and every native resource;
+  `--check` runs in CI so a stale bundle cannot ship.
+- `validate.yml` gains an app job: bundle freshness, bundle tests, parity and UI.
+
+### Known limits
+
+- The APK is built and inspected in CI, but has not been run on a physical device from this
+  repository.
+- The CSS has no screenshot regression test; the UI tests assert structure and behaviour only.
+- Release signing is not automated. A Play Store build needs a keystore and a `release` variant.
+
+## 1.0.0 — 2026-12-10
+
+First public release. The catalogue rows were verified against the GitHub API on this date; every
+skill, report and CLI answer states it.
+
+### Added
+
+- **`skillrouter`** — CLI (`ask`, `role`, `pack`, `packs`, `roles`, `audit`, `report`, `doctor`) and
+  an MCP server (`search_repositories`, `role_pack`, `capability_audit`, `catalogue_status`) over the
+  catalogue. Standard library only; no network calls.
+- **Capability coverage audit** — a scope of areas or roles mapped onto 13 capability domains, with
+  the uncovered domains named and the roles that would own them.
+- **Dated ecosystem report** — `skillrouter report --write` writes `directory/reports/<date>.md` and a
+  snapshot; later runs show drift (added, removed, newly archived, re-licensed, star movement).
+- **Installable plugin** — 13 generated skills, each ending in a dated twenty-repository pack, plus
+  `/skills-directory:ask`; `.claude-plugin/marketplace.json` for `/plugin marketplace add`.
+- **`pip install .`** — packages the catalogue data so the router works offline from anywhere.
+- **Licensing** — MIT for code (`LICENSE`), CC BY 4.0 for documents, skills and catalogue data
+  (`LICENSE-docs`); third-party terms unchanged in `THIRD-PARTY-NOTICES.md`.
+- **30 router tests**, plus CI checks that packaged data, plugin skills and manifests are current.
+- **A scheduled verification loop** — `.github/workflows/refresh.yml` re-reads the GitHub API
+  quarterly, regenerates every artefact, and opens a pull request with the drift for a human to
+  accept or reject.
+
+### Changed
+
+- `directory/build.py` now derives the route count for `directory/README.md` from `ROUTES` (was a
+  hardcoded 35 against 38 actual routes).
+- `directory/README.md` points at the router; `app-planning/INSTRUMENTS.md` documents the audit as an
+  instrument; `SECURITY.md` covers `router/` and `plugin/`.
+
+### Known limits, unchanged by this release
+
+- 240 of 267 repositories have had no code scan. Nothing in the directory was executed.
+- Python dependency advisories could not be checked offline; the zero-vulnerability result covers
+  1,295 npm production dependencies across six lockfiles only.
+- Licence data is what the GitHub API reports: 37 rows `NOASSERTION`, 9 with no licence detected.
+- The router knows 267 repositories. New libraries are invisible until the catalogue is re-verified.

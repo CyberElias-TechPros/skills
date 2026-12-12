@@ -1,0 +1,74 @@
+{
+  "Community-Access/accessibility-agents": {
+    "advisories": [],
+    "dependencies": 179,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "github/awesome-copilot": {
+    "advisories": [],
+    "dependencies": 235,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "petrkindlmann/qa-skills": {
+    "advisories": [],
+    "dependencies": 60,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "plugin87/ux-ui-agent-skills": {
+    "advisories": [],
+    "dependencies": 33,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "proffesor-for-testing/agentic-qe": {
+    "advisories": [],
+    "dependencies": 787,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "vercel-labs/agent-skills": {
+    "advisories": [],
+    "dependencies": 1,
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  }
+}

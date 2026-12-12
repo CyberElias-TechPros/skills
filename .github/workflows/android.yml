@@ -1,0 +1,125 @@
+name: android
+
+# Builds the debug APK. This workflow is the proof that the Android shell compiles:
+# the environment that develops this repository has no JDK or Android SDK, so the APK is
+# verified here rather than claimed in a README.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "app/**"
+      - "tools/build_app.py"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the APK to (e.g. v1.1.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the web bundle
+        run: python3 tools/build_app.py
+
+      - name: JS tests — ranking parity and the UI
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Sync the web app into the Android project
+        working-directory: app
+        run: npx cap sync android
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('app/android/**/*.gradle', 'app/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+
+      - name: Assemble debug APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Report what was built
+        run: |
+          ls -la app/android/app/build/outputs/apk/debug/
+          python3 - <<'PY'
+          import glob, os, zipfile
+          apk = glob.glob("app/android/app/build/outputs/apk/debug/*.apk")[0]
+          size = os.path.getsize(apk) / 1_048_576
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+          assets = [n for n in names if n.startswith("assets/public/")]
+          print(f"APK: {apk} ({size:.1f} MB)")
+          print(f"entries: {len(names)}, web assets bundled: {len(assets)}")
+          assert any(n.endswith("assets/public/index.html") for n in names), "index.html missing from APK"
+          assert any(n.endswith("assets/public/data/catalogue.json") for n in names), "catalogue missing from APK"
+          print("the APK contains the app and its data")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skills-directory-debug-apk
+          path: app/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+
+  attach:
+    name: attach the APK to the release
+    needs: apk
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: skills-directory-debug-apk
+          path: apk
+
+      - name: Upload the APK to the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -eu
+          ls -la apk
+          cd apk
+          for file in *.apk; do mv "$file" "skills-directory-${TAG}.apk"; done
+          ls -la
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+          gh release upload "$TAG" ./*.apk -R "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[] | "\(.name) \(.size) bytes"'

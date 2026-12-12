@@ -1,0 +1,1034 @@
+{
+  "version": 1,
+  "note": "Trigger rules transcribed from app-planning/ASSESSMENT.md Part B and weights from PROFILING.md. Data, not code: the Python engine and the JS port evaluate the same file, and a parity test keeps them equal.",
+  "spine": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8",
+    "S9",
+    "S10",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8",
+    "P9",
+    "P12",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T10",
+    "T11",
+    "T12",
+    "R1",
+    "R2",
+    "R3",
+    "R5",
+    "R7",
+    "R9",
+    "R12",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D10",
+    "D11",
+    "D12",
+    "O1",
+    "O2",
+    "O3",
+    "O4",
+    "O6",
+    "O7",
+    "O8",
+    "O10",
+    "O11",
+    "O12"
+  ],
+  "rules": [
+    {
+      "id": "cadence-once-or-seasonal",
+      "when": {
+        "q": "cadence",
+        "in": [
+          "seasonal",
+          "once"
+        ]
+      },
+      "areas": [
+        "D10",
+        "O5"
+      ],
+      "reason": "Activation and lifecycle differ sharply for products people use once or seasonally.",
+      "source": "ASSESSMENT Part B · Q5"
+    },
+    {
+      "id": "markets-beyond-home",
+      "when": {
+        "q": "markets",
+        "in": [
+          "multi",
+          "foreign"
+        ]
+      },
+      "areas": [
+        "S9",
+        "P11",
+        "R4",
+        "O9"
+      ],
+      "reason": "Each additional market brings its own law, payments, language and support hours.",
+      "source": "ASSESSMENT Part B · Q6"
+    },
+    {
+      "id": "launch-spike",
+      "when": {
+        "q": "load",
+        "in": [
+          "spike",
+          "seasonal_peak"
+        ]
+      },
+      "areas": [
+        "T7",
+        "D8",
+        "O1"
+      ],
+      "reason": "A launch spike makes capacity and readiness gating rather than aspirational.",
+      "source": "ASSESSMENT Part B · Q7"
+    },
+    {
+      "id": "constrained-devices",
+      "when": {
+        "q": "devices",
+        "in": [
+          "constrained"
+        ]
+      },
+      "areas": [
+        "P5",
+        "P7",
+        "T1",
+        "T8"
+      ],
+      "reason": "Low-end devices, metered data and unreliable power change payload, sync and degradation design.",
+      "source": "ASSESSMENT Part B · Q8"
+    },
+    {
+      "id": "app-store-distribution",
+      "when": {
+        "q": "distribution",
+        "in": [
+          "stores"
+        ]
+      },
+      "areas": [
+        "D7",
+        "R2",
+        "P9"
+      ],
+      "reason": "Store review brings policy, privacy labels and accessibility expectations with dates attached.",
+      "source": "ASSESSMENT Part B · Q9"
+    },
+    {
+      "id": "sensitive-data",
+      "when": {
+        "q": "personal_data",
+        "in": [
+          "sensitive",
+          "special"
+        ]
+      },
+      "areas": [
+        "R2",
+        "R4",
+        "R11",
+        "R12"
+      ],
+      "reason": "Sensitive personal data requires a DPIA, sector rules, insurance and an evidence store.",
+      "source": "ASSESSMENT Part B · Q10"
+    },
+    {
+      "id": "money-movement",
+      "when": {
+        "q": "money",
+        "in": [
+          "payments",
+          "holds",
+          "credit"
+        ]
+      },
+      "areas": [
+        "R4",
+        "R6",
+        "R11",
+        "O5",
+        "T4"
+      ],
+      "reason": "Money brings licensing, fraud, reconciliation, refunds and disputes into the critical path.",
+      "source": "ASSESSMENT Part B · Q11"
+    },
+    {
+      "id": "user-generated-content",
+      "when": {
+        "q": "content",
+        "in": [
+          "ugc",
+          "social",
+          "messaging"
+        ]
+      },
+      "areas": [
+        "P10",
+        "R6",
+        "R7",
+        "O3"
+      ],
+      "reason": "User content and messaging bring moderation, abuse handling, takedown and escalation.",
+      "source": "ASSESSMENT Part B · Q12"
+    },
+    {
+      "id": "decisions-about-people",
+      "when": {
+        "q": "decisions_about_people",
+        "in": [
+          "recommend",
+          "decide_review",
+          "autonomous"
+        ]
+      },
+      "areas": [
+        "R7",
+        "R4",
+        "T13",
+        "R8"
+      ],
+      "reason": "Decisions about people attract fairness, explainability, sector rules and an audit trail.",
+      "source": "ASSESSMENT Part B · Q13"
+    },
+    {
+      "id": "minors-or-vulnerable",
+      "when": {
+        "q": "minors",
+        "in": [
+          "maybe",
+          "yes"
+        ]
+      },
+      "areas": [
+        "R10",
+        "P9",
+        "R6"
+      ],
+      "reason": "Age assurance, safeguarding and spending limits become mandatory, not optional.",
+      "source": "ASSESSMENT Part B · Q14"
+    },
+    {
+      "id": "harm-beyond-inconvenience",
+      "when": {
+        "q": "harm",
+        "in": [
+          "financial",
+          "legal",
+          "physical",
+          "life"
+        ]
+      },
+      "areas": [
+        "R1",
+        "R6",
+        "R9",
+        "R11"
+      ],
+      "reason": "Real harm means safety engineering, incident readiness and insurance cover.",
+      "source": "ASSESSMENT Part B · Q15"
+    },
+    {
+      "id": "statutory-retention",
+      "when": {
+        "q": "retention",
+        "in": [
+          "statutory"
+        ]
+      },
+      "areas": [
+        "R2",
+        "R8",
+        "O13"
+      ],
+      "reason": "Statutory retention must be reconciled with deletion promises in the design, not after launch.",
+      "source": "ASSESSMENT Part B · Q16"
+    },
+    {
+      "id": "timing-or-hardware",
+      "when": {
+        "q": "realtime",
+        "in": [
+          "offline",
+          "collab",
+          "hardware"
+        ]
+      },
+      "areas": [
+        "T8",
+        "T1",
+        "P7"
+      ],
+      "reason": "Offline, collaboration or hardware access change conflict resolution and the test matrix.",
+      "source": "ASSESSMENT Part B · Q17"
+    },
+    {
+      "id": "key-integrations",
+      "when": {
+        "q": "integrations",
+        "in": [
+          "identity",
+          "payments",
+          "messaging",
+          "sector"
+        ]
+      },
+      "areas": [
+        "T4",
+        "T5",
+        "D3"
+      ],
+      "reason": "Identity, payment and sector integrations carry approval lead times and contract surface.",
+      "source": "ASSESSMENT Part B · Q18"
+    },
+    {
+      "id": "ai-in-the-product",
+      "when": {
+        "q": "ai",
+        "in": [
+          "assisted",
+          "generative",
+          "agentic"
+        ]
+      },
+      "areas": [
+        "T13",
+        "R4",
+        "R7",
+        "T12",
+        "O11"
+      ],
+      "reason": "Model output needs evaluation, disclosure, cost control and a deprecation path.",
+      "source": "ASSESSMENT Part B · Q19"
+    },
+    {
+      "id": "portability-required",
+      "when": {
+        "q": "portability",
+        "in": [
+          "export",
+          "both"
+        ]
+      },
+      "areas": [
+        "T10",
+        "D10"
+      ],
+      "reason": "Portability is an activation and trust lever, and is usually promised in sales before it exists.",
+      "source": "ASSESSMENT Part B · Q20"
+    },
+    {
+      "id": "organisation-hierarchy",
+      "when": {
+        "q": "tenancy",
+        "in": [
+          "org",
+          "reseller"
+        ]
+      },
+      "areas": [
+        "P1",
+        "T5",
+        "D7",
+        "R11"
+      ],
+      "reason": "Organisations bring roles, SSO/SCIM, tenant isolation and procurement.",
+      "source": "ASSESSMENT Part B · Q21"
+    },
+    {
+      "id": "tiny-team",
+      "when": {
+        "q": "team",
+        "in": [
+          "solo",
+          "small"
+        ]
+      },
+      "areas": [
+        "D1",
+        "D3",
+        "D5"
+      ],
+      "reason": "With one to three people, sequencing and ownership must be deliberate because nobody covers the gaps.",
+      "source": "ASSESSMENT Part B · Q22"
+    },
+    {
+      "id": "short-runway",
+      "when": {
+        "q": "runway",
+        "in": [
+          "under6"
+        ]
+      },
+      "areas": [
+        "S5",
+        "S6",
+        "D3",
+        "D8"
+      ],
+      "reason": "Under six months, pricing and launch scope become survival decisions.",
+      "source": "ASSESSMENT Part B · Q23"
+    },
+    {
+      "id": "evidence-demanded",
+      "when": {
+        "q": "evidence_demanded",
+        "in": [
+          "questionnaire",
+          "certification",
+          "regulator"
+        ]
+      },
+      "areas": [
+        "R11",
+        "R12",
+        "D12"
+      ],
+      "reason": "Someone already wants evidence: build the certification pack and handover docs before the first customer.",
+      "source": "ASSESSMENT Part B · Q25"
+    },
+    {
+      "id": "external-deadline",
+      "when": {
+        "q": "deadline",
+        "in": [
+          "external"
+        ]
+      },
+      "areas": [
+        "D3",
+        "D8"
+      ],
+      "reason": "A date someone else set moves the plan from scope decisions to critical path and buffer.",
+      "source": "ASSESSMENT Part B · Q26"
+    },
+    {
+      "id": "marketplace-shape",
+      "when": {
+        "q": "nature",
+        "in": [
+          "marketplace"
+        ]
+      },
+      "areas": [
+        "P10",
+        "R6",
+        "R7",
+        "R11",
+        "O5",
+        "T4"
+      ],
+      "reason": "A two-sided market needs listings moderation, trust and safety, payouts and dispute handling.",
+      "source": "ARCHETYPES.md · Marketplaces"
+    },
+    {
+      "id": "platform-shape",
+      "when": {
+        "q": "nature",
+        "in": [
+          "platform",
+          "infrastructure"
+        ]
+      },
+      "areas": [
+        "T4",
+        "T10",
+        "O7",
+        "D11"
+      ],
+      "reason": "Platforms die of breaking changes: contracts, deprecation and developer support are the product.",
+      "source": "ARCHETYPES.md · Platforms and developer ecosystems"
+    },
+    {
+      "id": "internal-shape",
+      "when": {
+        "q": "nature",
+        "in": [
+          "internal"
+        ]
+      },
+      "areas": [
+        "O10",
+        "D12"
+      ],
+      "reason": "Internal tools are judged by migration in and handover out, not by acquisition.",
+      "source": "ARCHETYPES.md · Work, productivity and enterprise"
+    }
+  ],
+  "defers": [
+    {
+      "id": "solo-team-keeps-no-ceremony",
+      "when": {
+        "q": "team",
+        "in": [
+          "solo"
+        ]
+      },
+      "areas": [
+        "O12",
+        "D2"
+      ],
+      "reason": "With one person there is no successor to plan for and no delivery board to convene; both stay listed, and both return the moment the team is bigger.",
+      "source": "ASSESSMENT Part D · By team size (1–3)"
+    },
+    {
+      "id": "idea-stage-is-not-operations",
+      "when": {
+        "q": "stage",
+        "in": [
+          "idea"
+        ]
+      },
+      "areas": [
+        "O1",
+        "O2",
+        "O4",
+        "O6",
+        "O7",
+        "O8",
+        "O9",
+        "O10",
+        "O11",
+        "O12",
+        "O13"
+      ],
+      "reason": "At the idea stage the framework should cost one to two days: S1, S2, S10 and gate G0. Everything operational belongs to a stage that has something to operate.",
+      "source": "ASSESSMENT Part D · By stage (Idea)"
+    },
+    {
+      "id": "validating-skips-certification-and-scale",
+      "when": {
+        "q": "stage",
+        "in": [
+          "validating"
+        ]
+      },
+      "areas": [
+        "R11",
+        "T7"
+      ],
+      "reason": "Validating costs about a week and is about evidence from people. Certifications and scale testing are bought later, with money this stage does not have.",
+      "source": "ASSESSMENT Part D · By stage (Validating)"
+    },
+    {
+      "id": "specifying-skips-the-policy-suite",
+      "when": {
+        "q": "stage",
+        "in": [
+          "specifying"
+        ]
+      },
+      "areas": [
+        "R12",
+        "O8"
+      ],
+      "reason": "Specifying is two weeks of decisions. A full policy suite and a compliance calendar are written once there is something to govern.",
+      "source": "ASSESSMENT Part D · By stage (Specifying)"
+    },
+    {
+      "id": "building-skips-expansion",
+      "when": {
+        "q": "stage",
+        "in": [
+          "building"
+        ]
+      },
+      "areas": [
+        "S9",
+        "O9"
+      ],
+      "reason": "Building is continuous and about shipping. Expansion planning is a decision for the stage after launch.",
+      "source": "ASSESSMENT Part D · By stage (Building)"
+    }
+  ],
+  "never_defers": [
+    "R2",
+    "T5",
+    "R9",
+    "O3",
+    "R3",
+    "P9",
+    "D1"
+  ],
+  "tiers": {
+    "assurance": {
+      "default": "A1",
+      "floors": [
+        {
+          "when": {
+            "q": "personal_data",
+            "in": [
+              "personal",
+              "sensitive",
+              "special"
+            ]
+          },
+          "min": "A1",
+          "why": "personal data of any kind at scale"
+        },
+        {
+          "when": {
+            "q": "personal_data",
+            "in": [
+              "sensitive"
+            ]
+          },
+          "min": "A2",
+          "why": "financial, location or identity data"
+        },
+        {
+          "when": {
+            "q": "personal_data",
+            "in": [
+              "special"
+            ]
+          },
+          "min": "A3",
+          "why": "special-category data"
+        },
+        {
+          "when": {
+            "q": "money",
+            "in": [
+              "payments"
+            ]
+          },
+          "min": "A2",
+          "why": "taking payments"
+        },
+        {
+          "when": {
+            "q": "money",
+            "in": [
+              "holds",
+              "credit"
+            ]
+          },
+          "min": "A3",
+          "why": "holding funds, payouts or credit"
+        },
+        {
+          "when": {
+            "q": "decisions_about_people",
+            "in": [
+              "recommend"
+            ]
+          },
+          "min": "A2",
+          "why": "decisions informed by scoring"
+        },
+        {
+          "when": {
+            "q": "decisions_about_people",
+            "in": [
+              "decide_review",
+              "autonomous"
+            ]
+          },
+          "min": "A3",
+          "why": "automated decisions about people"
+        },
+        {
+          "when": {
+            "q": "minors",
+            "in": [
+              "yes"
+            ]
+          },
+          "min": "A3",
+          "why": "minors by design"
+        },
+        {
+          "when": {
+            "q": "minors",
+            "in": [
+              "maybe"
+            ]
+          },
+          "min": "A2",
+          "why": "possible minors"
+        },
+        {
+          "when": {
+            "q": "content",
+            "in": [
+              "social",
+              "messaging"
+            ]
+          },
+          "min": "A2",
+          "why": "public social graph or messaging between users"
+        },
+        {
+          "when": {
+            "q": "harm",
+            "in": [
+              "financial",
+              "legal"
+            ]
+          },
+          "min": "A2",
+          "why": "financial or regulatory harm is plausible"
+        },
+        {
+          "when": {
+            "q": "harm",
+            "in": [
+              "physical",
+              "life"
+            ]
+          },
+          "min": "A4",
+          "why": "physical harm or loss of life is plausible"
+        },
+        {
+          "when": {
+            "q": "evidence_demanded",
+            "in": [
+              "certification",
+              "regulator"
+            ]
+          },
+          "min": "A3",
+          "why": "external evidence is already demanded"
+        }
+      ]
+    },
+    "complexity": {
+      "default": "C2",
+      "floors": [
+        {
+          "when": {
+            "q": "scale",
+            "in": [
+              "hundred_thousands"
+            ]
+          },
+          "min": "C3",
+          "why": "hundreds of thousands of users"
+        },
+        {
+          "when": {
+            "q": "scale",
+            "in": [
+              "millions"
+            ]
+          },
+          "min": "C4",
+          "why": "millions of users or multi-region"
+        },
+        {
+          "when": {
+            "q": "money",
+            "in": [
+              "payments",
+              "holds",
+              "credit"
+            ]
+          },
+          "min": "C3",
+          "why": "money flow with third parties"
+        },
+        {
+          "when": {
+            "q": "realtime",
+            "in": [
+              "collab",
+              "hardware"
+            ]
+          },
+          "min": "C4",
+          "why": "real-time collaboration or hardware integration"
+        },
+        {
+          "when": {
+            "q": "tenancy",
+            "in": [
+              "org",
+              "reseller"
+            ]
+          },
+          "min": "C3",
+          "why": "multi-tenant roles and isolation"
+        },
+        {
+          "when": {
+            "q": "ai",
+            "in": [
+              "generative",
+              "agentic"
+            ]
+          },
+          "min": "C3",
+          "why": "model integration with fallbacks and cost control"
+        },
+        {
+          "when": {
+            "q": "nature",
+            "in": [
+              "marketplace",
+              "platform",
+              "infrastructure"
+            ]
+          },
+          "min": "C3",
+          "why": "multiple actors and contracts"
+        }
+      ]
+    },
+    "purpose": {
+      "default": "P3",
+      "floors": [
+        {
+          "when": {
+            "q": "nature",
+            "in": [
+              "marketplace"
+            ]
+          },
+          "min": "P5",
+          "why": "transactions are executed here"
+        },
+        {
+          "when": {
+            "q": "nature",
+            "in": [
+              "platform",
+              "infrastructure"
+            ]
+          },
+          "min": "P7",
+          "why": "others build on it"
+        },
+        {
+          "when": {
+            "q": "nature",
+            "in": [
+              "internal"
+            ]
+          },
+          "min": "P3",
+          "why": "the path work takes"
+        },
+        {
+          "when": {
+            "q": "decisions_about_people",
+            "in": [
+              "recommend",
+              "decide_review",
+              "autonomous"
+            ]
+          },
+          "min": "P6",
+          "why": "judgements are produced here"
+        },
+        {
+          "when": {
+            "q": "ai",
+            "in": [
+              "generative",
+              "agentic"
+            ]
+          },
+          "min": "P6",
+          "why": "model output is the product"
+        }
+      ]
+    }
+  },
+  "light_by_complexity": {
+    "C0": [
+      "S6",
+      "S9",
+      "R11",
+      "R12",
+      "D3",
+      "D4",
+      "D7",
+      "D9",
+      "O5",
+      "O9",
+      "O11",
+      "O12",
+      "O13",
+      "T12",
+      "O10"
+    ],
+    "C1": [
+      "S9",
+      "R11",
+      "R12",
+      "D4",
+      "D7",
+      "D9",
+      "O5",
+      "O9",
+      "O11",
+      "O12",
+      "O13"
+    ],
+    "C2": [
+      "T7",
+      "T12",
+      "O10",
+      "O12"
+    ],
+    "C3": [],
+    "C4": [],
+    "C5": []
+  },
+  "depth_by_assurance": {
+    "A0": [
+      "R2",
+      "R5"
+    ],
+    "A1": [
+      "R1",
+      "R2",
+      "R3",
+      "R9",
+      "O1"
+    ],
+    "A2": [
+      "R1",
+      "R2",
+      "R6",
+      "R8",
+      "R9",
+      "R11",
+      "O3",
+      "O5"
+    ],
+    "A3": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R8",
+      "R9",
+      "R11",
+      "R12"
+    ],
+    "A4": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "T8",
+      "T9",
+      "O3",
+      "O13"
+    ]
+  },
+  "depth_by_purpose": {
+    "P1": [
+      "D7",
+      "P9",
+      "P8"
+    ],
+    "P2": [
+      "D10",
+      "P7",
+      "P8",
+      "P12"
+    ],
+    "P3": [
+      "P4",
+      "P7",
+      "T4",
+      "O2"
+    ],
+    "P4": [
+      "T3",
+      "T10",
+      "R8",
+      "O10"
+    ],
+    "P5": [
+      "R1",
+      "R8",
+      "R9",
+      "O5",
+      "T8"
+    ],
+    "P6": [
+      "T13",
+      "R7",
+      "R8",
+      "O1"
+    ],
+    "P7": [
+      "T4",
+      "T10",
+      "O7",
+      "D11"
+    ]
+  },
+  "unknown_guidance": {
+    "nature": "Decide the structural shape: consumer, internal, B2B, marketplace, platform or infrastructure. Everything else keys off it.",
+    "cadence": "Ask five target users how often they last did this task. A one-off and a daily habit are different products.",
+    "markets": "Name the launch market and check one obligation that applies there before planning language or payments.",
+    "load": "Find the one date or event that could spike demand, and decide whether you must survive it or can cap it.",
+    "devices": "Get one real device from the audience in your hands, or a network trace from where they use it.",
+    "distribution": "Read the store review guidelines end to end, or confirm the enterprise procurement path.",
+    "personal_data": "Write the data inventory: every field, its sensitivity, why it is needed and when it dies.",
+    "money": "Map who pays whom, who is liable, and which licence or partner is needed before money moves.",
+    "content": "Decide whether users can publish, and if so who is accountable for what they publish.",
+    "decisions_about_people": "Decide whether the product informs or decides, and write the appeal path if it decides.",
+    "minors": "Check whether your audience includes under-18s and what age assurance your markets require.",
+    "harm": "Write the worst realistic failure and who is harmed. This sets the assurance tier, not the other way round.",
+    "retention": "Ask a lawyer or accountant which records you must keep, and for how long.",
+    "realtime": "Test the hardest timing constraint: offline conflict, live co-editing, or a real device handshake.",
+    "integrations": "Ask each integration owner for approval lead time in writing; put the longest on the critical path.",
+    "ai": "Decide what the model's output influences, how it is evaluated, and what happens when it is wrong.",
+    "portability": "Find out what export format a buyer will accept before promising it in a sales call.",
+    "tenancy": "Draw the account hierarchy: who invites whom, what an admin can see, and what isolation means.",
+    "team": "Name every area's owner, including the ones nobody wants.",
+    "runway": "Write the number: months of runway, and the revenue or funding event that changes it.",
+    "evidence_demanded": "Get the actual questionnaire or certification scope from the party demanding it.",
+    "deadline": "Confirm in writing whether the date is fixed, what created it, and what happens if it slips.",
+    "scale": "Ask what breaks first at 100× today's volume — quota, latency, support or cash — and write the number you are actually planning for.",
+    "stage": "Ask what exists today: a document, a prototype, live users? A stage nobody states is the stage most plans are wrong about."
+  }
+}

@@ -1,0 +1,428 @@
+{
+  ".ruff_cache": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "Community-Access_accessibility-agents": {
+    "quality": {
+      "E501": 26
+    },
+    "quality_total": 26,
+    "security": {
+      "S310": 4
+    },
+    "security_total": 4
+  },
+  "Jeffallan_claude-skills": {
+    "quality": {
+      "E501": 21
+    },
+    "quality_total": 21,
+    "security": {
+      "S101": 217,
+      "S310": 3,
+      "S602": 3,
+      "S603": 10,
+      "S607": 6
+    },
+    "security_total": 239
+  },
+  "K-Dense-AI_scientific-agent-skills": {
+    "quality": {
+      "E401": 1,
+      "E402": 308,
+      "E501": 7740,
+      "E701": 50,
+      "E702": 149,
+      "E722": 2,
+      "E731": 7,
+      "E741": 5,
+      "F401": 55,
+      "F541": 133,
+      "F811": 1,
+      "F841": 14,
+      "W291": 51,
+      "W293": 889
+    },
+    "quality_total": 9405,
+    "security": {
+      "S101": 3698,
+      "S102": 28,
+      "S103": 1,
+      "S104": 2,
+      "S105": 5,
+      "S106": 16,
+      "S108": 20,
+      "S110": 8,
+      "S112": 1,
+      "S113": 1,
+      "S310": 24,
+      "S311": 11,
+      "S314": 11,
+      "S324": 3,
+      "S506": 1,
+      "S603": 163,
+      "S607": 20,
+      "S608": 2
+    },
+    "security_total": 4015
+  },
+  "LukasNiessen_kubernetes-skill": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "Orchestra-Research_AI-Research-SKILLs": {
+    "quality": {
+      "E402": 1,
+      "E501": 11,
+      "E722": 4,
+      "F401": 5,
+      "F541": 2,
+      "F821": 4,
+      "F841": 1
+    },
+    "quality_total": 28,
+    "security": {
+      "S102": 1
+    },
+    "security_total": 1
+  },
+  "RefoundAI_lenny-skills": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "Trystan-SA_product-engineer-skills": {
+    "quality": {
+      "E501": 58
+    },
+    "quality_total": 58,
+    "security": {},
+    "security_total": 0
+  },
+  "addyosmani_agent-skills": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "alirezarezvani_claude-skills": {
+    "quality": {
+      "E401": 2,
+      "E402": 18,
+      "E501": 21041,
+      "E701": 69,
+      "E702": 75,
+      "E712": 2,
+      "E713": 1,
+      "E722": 19,
+      "E731": 12,
+      "E741": 80,
+      "F401": 550,
+      "F402": 2,
+      "F541": 587,
+      "F601": 2,
+      "F811": 4,
+      "F821": 4,
+      "F841": 100,
+      "W291": 395,
+      "W292": 43,
+      "W293": 6071,
+      "W605": 1
+    },
+    "quality_total": 29078,
+    "security": {
+      "S101": 3,
+      "S103": 6,
+      "S105": 10,
+      "S108": 2,
+      "S110": 73,
+      "S112": 30,
+      "S113": 3,
+      "S310": 11,
+      "S311": 21,
+      "S314": 11,
+      "S324": 9,
+      "S602": 14,
+      "S603": 85,
+      "S607": 47,
+      "S608": 24
+    },
+    "security_total": 349
+  },
+  "anthropics_skills": {
+    "quality": {
+      "E501": 1688,
+      "E702": 3,
+      "E722": 1,
+      "E731": 4,
+      "E741": 7,
+      "F401": 3,
+      "F541": 10,
+      "F841": 6,
+      "W291": 239,
+      "W292": 5,
+      "W293": 17
+    },
+    "quality_total": 1983,
+    "security": {
+      "S101": 6,
+      "S108": 2,
+      "S110": 7,
+      "S112": 3,
+      "S310": 1,
+      "S311": 8,
+      "S314": 2,
+      "S602": 1,
+      "S603": 14,
+      "S607": 7
+    },
+    "security_total": 51
+  },
+  "boraoztunc_skills": {
+    "quality": {
+      "E501": 29
+    },
+    "quality_total": 29,
+    "security": {
+      "S603": 1
+    },
+    "security_total": 1
+  },
+  "cfsec": {
+    "quality": {
+      "E401": 1,
+      "E501": 1882,
+      "E702": 20,
+      "E731": 33,
+      "E741": 11,
+      "F401": 2,
+      "F541": 1,
+      "F821": 1,
+      "F841": 1
+    },
+    "quality_total": 1952,
+    "security": {
+      "S101": 14,
+      "S102": 1,
+      "S106": 1,
+      "S110": 2,
+      "S307": 1,
+      "S310": 1,
+      "S311": 1,
+      "S603": 21,
+      "S607": 13
+    },
+    "security_total": 55
+  },
+  "content-designer_ux-writing-skill": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "cookiy-ai_user-research-skill": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "coreyhaines31_marketingskills": {
+    "quality": {
+      "E401": 1,
+      "E501": 112,
+      "F401": 1
+    },
+    "quality_total": 114,
+    "security": {
+      "S603": 3,
+      "S607": 3
+    },
+    "security_total": 6
+  },
+  "deanpeters_Product-Manager-Skills": {
+    "quality": {
+      "E401": 5,
+      "E402": 3,
+      "E501": 420,
+      "E701": 2,
+      "E702": 11,
+      "E703": 1,
+      "E731": 1,
+      "E741": 3,
+      "F401": 5
+    },
+    "quality_total": 451,
+    "security": {
+      "S108": 1,
+      "S603": 2,
+      "S607": 2
+    },
+    "security_total": 5
+  },
+  "evolsb_claude-legal-skill": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "github_awesome-copilot": {
+    "quality": {
+      "E401": 1,
+      "E402": 2,
+      "E501": 5236,
+      "E712": 1,
+      "E722": 12,
+      "E731": 3,
+      "E741": 5,
+      "F401": 36,
+      "F541": 15,
+      "F601": 5,
+      "F841": 6,
+      "W291": 17,
+      "W292": 2,
+      "W293": 321
+    },
+    "quality_total": 5662,
+    "security": {
+      "S101": 2,
+      "S103": 1,
+      "S105": 26,
+      "S110": 21,
+      "S112": 2,
+      "S310": 3,
+      "S314": 14,
+      "S318": 1,
+      "S324": 1,
+      "S603": 17,
+      "S607": 15,
+      "S608": 3
+    },
+    "security_total": 106
+  },
+  "gnurio_nurijanian-skills": {
+    "quality": {
+      "E501": 8
+    },
+    "quality_total": 8,
+    "security": {},
+    "security_total": 0
+  },
+  "obra_superpowers": {
+    "quality": {
+      "E501": 10,
+      "F401": 1
+    },
+    "quality_total": 11,
+    "security": {
+      "S101": 38,
+      "S110": 1
+    },
+    "security_total": 39
+  },
+  "petrkindlmann_qa-skills": {
+    "quality": {
+      "E401": 1,
+      "E501": 472,
+      "E731": 2,
+      "F401": 4,
+      "F811": 1
+    },
+    "quality_total": 480,
+    "security": {
+      "S101": 15,
+      "S102": 2,
+      "S108": 1,
+      "S506": 1,
+      "S603": 23,
+      "S607": 7
+    },
+    "security_total": 49
+  },
+  "plugin87_ux-ui-agent-skills": {
+    "quality": {
+      "E501": 124,
+      "E702": 3,
+      "E731": 1,
+      "E741": 1
+    },
+    "quality_total": 129,
+    "security": {
+      "S607": 1
+    },
+    "security_total": 1
+  },
+  "proffesor-for-testing_agentic-qe": {
+    "quality": {
+      "E501": 17,
+      "F401": 1,
+      "F821": 3
+    },
+    "quality_total": 21,
+    "security": {},
+    "security_total": 0
+  },
+  "skillsrc2-code-review": {
+    "quality": {
+      "E501": 7,
+      "F401": 1,
+      "F541": 4
+    },
+    "quality_total": 12,
+    "security": {},
+    "security_total": 0
+  },
+  "skillsrc2-semia": {
+    "quality": {
+      "E501": 14
+    },
+    "quality_total": 14,
+    "security": {
+      "S101": 6,
+      "S103": 1,
+      "S108": 2,
+      "S112": 1,
+      "S310": 4,
+      "S603": 3
+    },
+    "security_total": 17
+  },
+  "vercel-labs_agent-skills": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "wondelai_skills": {
+    "quality": {},
+    "quality_total": 0,
+    "security": {},
+    "security_total": 0
+  },
+  "wshobson_agents": {
+    "quality": {
+      "E501": 874,
+      "F401": 8,
+      "F841": 1
+    },
+    "quality_total": 883,
+    "security": {
+      "S101": 1201,
+      "S104": 1,
+      "S105": 1,
+      "S108": 1,
+      "S110": 1,
+      "S112": 2,
+      "S311": 2,
+      "S324": 1,
+      "S603": 17,
+      "S607": 3
+    },
+    "security_total": 1230
+  }
+}

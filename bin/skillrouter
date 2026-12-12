@@ -1,0 +1,6 @@
+#!/bin/sh
+# Thin wrapper so the router runs from a checkout with no install step.
+# For a system-wide command: pip install .   (adds a `skillrouter` console script)
+set -e
+here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m router.cli "$@"

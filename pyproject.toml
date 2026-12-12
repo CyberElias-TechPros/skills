@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillrouter"
+version = "1.0.0"
+description = "Ask a curated, dated GitHub catalogue which repository to open — CLI and MCP server"
+readme = "router/README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "CyberElias TechPros" }]
+keywords = ["skills", "mcp", "agent", "catalogue", "routing"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/CyberElias-TechPros/skills"
+Source = "https://github.com/CyberElias-TechPros/skills"
+Issues = "https://github.com/CyberElias-TechPros/skills/issues"
+
+[project.scripts]
+skillrouter = "router.cli:main"
+skillrouter-mcp = "router.mcp_server:main"
+
+[tool.setuptools]
+packages = ["router", "router.tests"]
+
+[tool.setuptools.package-data]
+router = ["data/*.csv"]
+
+# Linting is a tool, not a style religion: the rules below catch bugs (unused names, shadowed
+# imports, mutable defaults, bare excepts) and stay out of the way of the long-form prose.
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+exclude = [".git", "build", "dist", "planner-data", "app/node_modules"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "B", "UP", "C4", "SIM"]
+ignore = [
+  "E501",    # long lines are prose and URLs here; the formatter is not the reviewer
+  "UP006",   # List/dict spellings are fine on 3.9
+  "UP035",
+  "UP045",
+  "B008",    # function calls in defaults are deliberate (engines, stores)
+  "SIM108",  # ternaries are not always clearer
+  "E701",    # a one-line `if x: return` is a style; the rules kept here catch defects
+  "E702",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"planner/tests/*" = ["B011", "SIM117"]
+"tools/*" = ["E402"]
+# The catalogue pipeline predates this linter. Its defect-finding rules still apply; the style rules
+# it trips (bare opens in a short script, single-letter loop names in a scanner) are left alone rather
+# than reformatted wholesale in code this pass did not otherwise touch.
+"directory/*" = ["SIM105", "SIM113", "SIM115", "C401", "E402", "E741"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+# The engine is typed loosely on purpose (its data is a document tree); importing it silently keeps
+# the check focused on the modules listed here instead of reporting the same tree 39 times.
+follow_imports = "silent"
+files = [
+  "planner/skills.py",
+  "planner/product/db.py",
+  "planner/product/billing.py",
+  "planner/product/auth.py",
+  "tools/build_ai_skills.py",
+]

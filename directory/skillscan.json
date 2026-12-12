@@ -1,0 +1,260 @@
+{
+  "Community-Access/accessibility-agents": {
+    "examples": [
+      "skills/a11y-core/SKILL.md",
+      "skills/a11y-tool-builder/SKILL.md",
+      "skills/accessibility-lead/SKILL.md"
+    ],
+    "skill_files": 113,
+    "truncated": false
+  },
+  "Digidai/product-manager-skills": {
+    "examples": [
+      "SKILL.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "Jeffallan/claude-skills": {
+    "examples": [
+      "plugin/skills/angular-architect/SKILL.md",
+      "plugin/skills/api-designer/SKILL.md",
+      "plugin/skills/architecture-designer/SKILL.md"
+    ],
+    "skill_files": 72,
+    "truncated": false
+  },
+  "K-Dense-AI/scientific-agent-skills": {
+    "examples": [
+      "skills/13c-metabolic-flux/SKILL.md",
+      "skills/adaptyv/SKILL.md",
+      "skills/aeon/SKILL.md"
+    ],
+    "skill_files": 177,
+    "truncated": false
+  },
+  "LukasNiessen/kubernetes-skill": {
+    "examples": [
+      "SKILL.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "Orchestra-Research/AI-Research-SKILLs": {
+    "examples": [
+      "0-autoresearch-skill/SKILL.md",
+      "01-model-architecture/litgpt/SKILL.md",
+      "01-model-architecture/mamba/SKILL.md"
+    ],
+    "skill_files": 98,
+    "truncated": false
+  },
+  "RefoundAI/lenny-skills": {
+    "examples": [
+      "skills/acquisition-channels/SKILL.md",
+      "skills/ai-assisted-prototyping/SKILL.md",
+      "skills/ai-evals/SKILL.md"
+    ],
+    "skill_files": 76,
+    "truncated": false
+  },
+  "Trystan-SA/product-engineer-skills": {
+    "examples": [
+      "skills/ab-test-design/SKILL.md",
+      "skills/accessibility-audit/SKILL.md",
+      "skills/adoption-plan/SKILL.md"
+    ],
+    "skill_files": 15,
+    "truncated": false
+  },
+  "addyosmani/agent-skills": {
+    "examples": [
+      "skills/accessibility-engineering/SKILL.md",
+      "skills/api-and-interface-design/SKILL.md",
+      "skills/browser-testing-with-devtools/SKILL.md"
+    ],
+    "skill_files": 26,
+    "truncated": false
+  },
+  "alirezarezvani/claude-skills": {
+    "examples": [
+      ".gemini/skills/changelog/SKILL.md",
+      ".gemini/skills/chaos-experiment/SKILL.md",
+      ".gemini/skills/competitive-matrix/SKILL.md"
+    ],
+    "skill_files": 502,
+    "truncated": false
+  },
+  "anthropics/skills": {
+    "examples": [
+      "skills/academy-guide/SKILL.md",
+      "skills/algorithmic-art/SKILL.md",
+      "skills/brand-guidelines/SKILL.md"
+    ],
+    "skill_files": 20,
+    "truncated": false
+  },
+  "awesome-skills/code-review-skill": {
+    "examples": [
+      "SKILL.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "berabuddies/Semia": {
+    "examples": [
+      "packages/semia-plugins/claude-code/skills/semia/SKILL.md",
+      "packages/semia-plugins/codex/skills/semia/SKILL.md",
+      "packages/semia-plugins/openclaw/skills/semia/SKILL.md"
+    ],
+    "skill_files": 56,
+    "truncated": false
+  },
+  "boraoztunc/skills": {
+    "examples": [
+      "adversarial-review/SKILL.md",
+      "analytics-tracking/SKILL.md",
+      "animate-expo/SKILL.md"
+    ],
+    "skill_files": 88,
+    "truncated": false
+  },
+  "cloudflare/security-audit-skill": {
+    "examples": [
+      "bench/audit-variants/lean/SKILL.md",
+      "skills/security-audit/SKILL.md"
+    ],
+    "skill_files": 2,
+    "truncated": false
+  },
+  "content-designer/ux-writing-skill": {
+    "examples": [
+      "SKILL.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "cookiy-ai/user-research-skill": {
+    "examples": [
+      "SKILL.md",
+      "plugins/user-research/skills/user-research-cookiy/SKILL.md"
+    ],
+    "skill_files": 2,
+    "truncated": false
+  },
+  "coreyhaines31/marketingskills": {
+    "examples": [
+      "skills/ab-testing/SKILL.md",
+      "skills/ad-creative/SKILL.md",
+      "skills/ads/SKILL.md"
+    ],
+    "skill_files": 53,
+    "truncated": false
+  },
+  "deanpeters/Product-Manager-Skills": {
+    "examples": [
+      "plugins/pm-define/skills/autonomous-investigation/SKILL.md",
+      "plugins/pm-define/skills/battle-card-builder/SKILL.md",
+      "plugins/pm-define/skills/derisk-measurement-advisor/SKILL.md"
+    ],
+    "skill_files": 215,
+    "truncated": false
+  },
+  "evolsb/claude-legal-skill": {
+    "examples": [
+      "skill.md"
+    ],
+    "skill_files": 1,
+    "truncated": false
+  },
+  "github/awesome-copilot": {
+    "examples": [
+      ".github/skills/agentic-workflows/SKILL.md",
+      ".github/skills/awesome-copilot-plugin-review/SKILL.md",
+      ".github/skills/code-review/SKILL.md"
+    ],
+    "skill_files": 494,
+    "truncated": false
+  },
+  "gnurio/nurijanian-skills": {
+    "examples": [
+      "skills/adversarial-roleplay/SKILL.md",
+      "skills/blind-spot-scan/SKILL.md",
+      "skills/corporate-misalignment-finder/SKILL.md"
+    ],
+    "skill_files": 15,
+    "truncated": false
+  },
+  "obra/superpowers": {
+    "examples": [
+      "skills/brainstorming/SKILL.md",
+      "skills/diagnosing-superpowers/SKILL.md",
+      "skills/dispatching-parallel-agents/SKILL.md"
+    ],
+    "skill_files": 15,
+    "truncated": false
+  },
+  "petrkindlmann/qa-skills": {
+    "examples": [
+      "skills/accessibility-testing/SKILL.md",
+      "skills/agentic-browser-testing/SKILL.md",
+      "skills/ai-bug-triage/SKILL.md"
+    ],
+    "skill_files": 50,
+    "truncated": false
+  },
+  "plugin87/ux-ui-agent-skills": {
+    "examples": [
+      ".claude/skills/a11y-audit/SKILL.md",
+      ".claude/skills/apply-aesthetic/SKILL.md",
+      ".claude/skills/brandkit/SKILL.md"
+    ],
+    "skill_files": 27,
+    "truncated": false
+  },
+  "proffesor-for-testing/agentic-qe": {
+    "examples": [
+      ".agents/skills/aqe-plan-quality/SKILL.md",
+      ".agents/skills/aqe-plan-work/SKILL.md",
+      ".agents/skills/aqe-research/SKILL.md"
+    ],
+    "skill_files": 307,
+    "truncated": false
+  },
+  "southleft/figma-console-mcp-skills": {
+    "examples": [
+      "skills/figjam-create-content/SKILL.md",
+      "skills/figma-analyze-component-set/SKILL.md",
+      "skills/figma-annotations/SKILL.md"
+    ],
+    "skill_files": 23,
+    "truncated": false
+  },
+  "vercel-labs/agent-skills": {
+    "examples": [
+      "skills/composition-patterns/SKILL.md",
+      "skills/deploy-to-vercel/SKILL.md",
+      "skills/react-best-practices/SKILL.md"
+    ],
+    "skill_files": 9,
+    "truncated": false
+  },
+  "wondelai/skills": {
+    "examples": [
+      "37signals-way/SKILL.md",
+      "architecture-optimization/SKILL.md",
+      "blue-ocean-strategy/SKILL.md"
+    ],
+    "skill_files": 199,
+    "truncated": false
+  },
+  "wshobson/agents": {
+    "examples": [
+      "plugins/accessibility-compliance/skills/screen-reader-testing/SKILL.md",
+      "plugins/accessibility-compliance/skills/wcag-audit-patterns/SKILL.md",
+      "plugins/agent-teams/skills/multi-reviewer-patterns/SKILL.md"
+    ],
+    "skill_files": 185,
+    "truncated": false
+  }
+}

@@ -1,0 +1,464 @@
+skill_id,skill_name,category,tier,hours,repo,url,licence,language,stars,pushed,archived,verified_on
+agents,AI agent development and orchestration,agents,E,40,langchain-ai/langgraph,https://github.com/langchain-ai/langgraph,MIT,Python,46172,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,crewAIInc/crewAI,https://github.com/crewAIInc/crewAI,MIT,Python,61740,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,Significant-Gravitas/AutoGPT,https://github.com/Significant-Gravitas/AutoGPT,NOASSERTION,Python,188442,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,openai/openai-agents-python,https://github.com/openai/openai-agents-python,MIT,Python,31155,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,agno-agi/agno,https://github.com/agno-agi/agno,Apache-2.0,Python,43466,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,pydantic/pydantic-ai,https://github.com/pydantic/pydantic-ai,MIT,Python,21649,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,google/adk-python,https://github.com/google/adk-python,Apache-2.0,Python,22627,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,MervinPraison/PraisonAI,https://github.com/MervinPraison/PraisonAI,MIT,Python,9942,2026-12-11,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,Shubhamsaboo/awesome-llm-apps,https://github.com/Shubhamsaboo/awesome-llm-apps,Apache-2.0,Python,147625,2026-12-08,false,2026-12-11
+agents,AI agent development and orchestration,agents,E,40,langroid/langroid,https://github.com/langroid/langroid,MIT,Python,4158,2026-12-07,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,n8n-io/n8n,https://github.com/n8n-io/n8n,NOASSERTION,TypeScript,213829,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,langgenius/dify,https://github.com/langgenius/dify,NOASSERTION,Python,162843,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,langflow-ai/langflow,https://github.com/langflow-ai/langflow,MIT,Python,157235,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,activepieces/activepieces,https://github.com/activepieces/activepieces,NOASSERTION,TypeScript,26022,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,browser-use/browser-use,https://github.com/browser-use/browser-use,MIT,Python,123237,2026-12-09,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,windmill-labs/windmill,https://github.com/windmill-labs/windmill,NOASSERTION,Rust,19066,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,infiniflow/ragflow,https://github.com/infiniflow/ragflow,Apache-2.0,Go,95446,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,triggerdotdev/trigger.dev,https://github.com/triggerdotdev/trigger.dev,Apache-2.0,TypeScript,16943,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,simstudioai/sim,https://github.com/simstudioai/sim,Apache-2.0,TypeScript,30305,2026-12-11,false,2026-12-11
+workflow-automation,Workflow automation,agents,F,24,kestra-io/kestra,https://github.com/kestra-io/kestra,Apache-2.0,Java,30505,2026-12-11,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,run-llama/llama_index,https://github.com/run-llama/llama_index,MIT,Python,53220,2026-12-08,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,langchain-ai/langchain,https://github.com/langchain-ai/langchain,MIT,Python,150650,2026-12-11,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,NirDiamant/RAG_Techniques,https://github.com/NirDiamant/RAG_Techniques,NOASSERTION,Jupyter Notebook,30718,2026-11-02,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,chroma-core/chroma,https://github.com/chroma-core/chroma,Apache-2.0,Rust,29860,2026-12-04,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,qdrant/qdrant,https://github.com/qdrant/qdrant,Apache-2.0,Rust,35993,2026-12-11,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,milvus-io/milvus,https://github.com/milvus-io/milvus,Apache-2.0,Go,46853,2026-12-11,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,microsoft/graphrag,https://github.com/microsoft/graphrag,MIT,Python,37001,2026-12-10,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,HKUDS/LightRAG,https://github.com/HKUDS/LightRAG,MIT,Python,41114,2026-12-10,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,mem0ai/mem0,https://github.com/mem0ai/mem0,Apache-2.0,Python,70351,2026-12-11,false,2026-12-11
+rag,Retrieval-augmented generation,engineering,E,32,stanford-oval/storm,https://github.com/stanford-oval/storm,MIT,Python,32043,2025-09-30,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,anthropics/claude-code,https://github.com/anthropics/claude-code,NOASSERTION,TypeScript,158969,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,google-gemini/gemini-cli,https://github.com/google-gemini/gemini-cli,Apache-2.0,TypeScript,109901,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,Aider-AI/aider,https://github.com/Aider-AI/aider,Apache-2.0,Python,50433,2026-05-22,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,cline/cline,https://github.com/cline/cline,Apache-2.0,TypeScript,72180,2026-12-10,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,OpenHands/OpenHands,https://github.com/OpenHands/OpenHands,MIT,TypeScript,95346,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,continuedev/continue,https://github.com/continuedev/continue,Apache-2.0,TypeScript,36655,2026-12-09,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,anomalyco/opencode,https://github.com/anomalyco/opencode,MIT,TypeScript,232432,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,obra/superpowers,https://github.com/obra/superpowers,MIT,Shell,336251,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,garrytan/gstack,https://github.com/garrytan/gstack,MIT,TypeScript,143527,2026-12-11,false,2026-12-11
+ai-coding,AI-assisted coding,agents,F,20,openinterpreter/openinterpreter,https://github.com/openinterpreter/openinterpreter,Apache-2.0,Rust,69059,2026-12-09,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,stackblitz/bolt.new,https://github.com/stackblitz/bolt.new,MIT,TypeScript,16634,2024-12-17,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,stackblitz-labs/bolt.diy,https://github.com/stackblitz-labs/bolt.diy,MIT,TypeScript,20207,2026-12-04,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,vercel/ai,https://github.com/vercel/ai,NOASSERTION,TypeScript,28501,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,CopilotKit/CopilotKit,https://github.com/CopilotKit/CopilotKit,MIT,TypeScript,39238,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,open-webui/open-webui,https://github.com/open-webui/open-webui,NOASSERTION,Svelte,160803,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,lobehub/lobehub,https://github.com/lobehub/lobehub,NOASSERTION,TypeScript,86600,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,assistant-ui/assistant-ui,https://github.com/assistant-ui/assistant-ui,MIT,TypeScript,13622,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,streamlit/streamlit,https://github.com/streamlit/streamlit,Apache-2.0,Python,46725,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,gradio-app/gradio,https://github.com/gradio-app/gradio,Apache-2.0,Python,44281,2026-12-11,false,2026-12-11
+ai-apps,AI web and mobile app building,agents,F,30,nextlevelbuilder/ui-ux-pro-max-skill,https://github.com/nextlevelbuilder/ui-ux-pro-max-skill,MIT,Python,162416,2026-12-10,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,pytorch/pytorch,https://github.com/pytorch/pytorch,NOASSERTION,Python,105998,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,huggingface/transformers,https://github.com/huggingface/transformers,Apache-2.0,Python,169788,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,scikit-learn/scikit-learn,https://github.com/scikit-learn/scikit-learn,BSD-3-Clause,Python,68556,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,keras-team/keras,https://github.com/keras-team/keras,Apache-2.0,Python,64476,2026-12-10,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,jax-ml/jax,https://github.com/jax-ml/jax,Apache-2.0,Python,36760,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,dmlc/xgboost,https://github.com/dmlc/xgboost,Apache-2.0,C++,29068,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,karpathy/nanoGPT,https://github.com/karpathy/nanoGPT,MIT,Python,65514,2025-11-12,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,Lightning-AI/pytorch-lightning,https://github.com/Lightning-AI/pytorch-lightning,Apache-2.0,Python,31503,2026-12-07,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,microsoft/ML-For-Beginners,https://github.com/microsoft/ML-For-Beginners,MIT,Jupyter Notebook,92743,2026-12-11,false,2026-12-11
+ml,Machine learning and deep learning,engineering,E,80,rasbt/LLMs-from-scratch,https://github.com/rasbt/LLMs-from-scratch,NOASSERTION,Jupyter Notebook,109835,2026-12-10,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,unslothai/unsloth,https://github.com/unslothai/unsloth,Apache-2.0,Python,83257,2026-12-11,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,hiyouga/LlamaFactory,https://github.com/hiyouga/LlamaFactory,Apache-2.0,Python,76496,2026-12-11,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,huggingface/peft,https://github.com/huggingface/peft,Apache-2.0,Python,21987,2026-12-11,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,huggingface/trl,https://github.com/huggingface/trl,Apache-2.0,Python,19956,2026-12-11,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,axolotl-ai-cloud/axolotl,https://github.com/axolotl-ai-cloud/axolotl,Apache-2.0,Python,12787,2026-12-10,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,meta-pytorch/torchtune,https://github.com/meta-pytorch/torchtune,BSD-3-Clause,Python,5832,2026-11-19,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,mlabonne/llm-course,https://github.com/mlabonne/llm-course,Apache-2.0,,85651,2026-02-05,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,argilla-io/distilabel,https://github.com/argilla-io/distilabel,Apache-2.0,Python,3482,2026-11-23,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,verl-project/verl,https://github.com/verl-project/verl,Apache-2.0,Python,24540,2026-12-11,false,2026-12-11
+fine-tuning,LLM fine-tuning,engineering,E,40,unslothai/notebooks,https://github.com/unslothai/notebooks,LGPL-3.0,Jupyter Notebook,5914,2026-12-11,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,pola-rs/polars,https://github.com/pola-rs/polars,MIT,Rust,40824,2026-12-11,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,duckdb/duckdb,https://github.com/duckdb/duckdb,MIT,C++,43989,2026-12-11,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,pydantic/pydantic,https://github.com/pydantic/pydantic,MIT,Python,29950,2026-12-11,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,fastapi/fastapi,https://github.com/fastapi/fastapi,MIT,Python,105345,2026-12-10,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,pandas-dev/pandas,https://github.com/pandas-dev/pandas,BSD-3-Clause,Python,50833,2026-12-11,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,sqlalchemy/sqlalchemy,https://github.com/sqlalchemy/sqlalchemy,MIT,Python,12345,2026-12-10,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,sinaptik-ai/pandas-ai,https://github.com/sinaptik-ai/pandas-ai,NOASSERTION,Python,23989,2025-10-28,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,defog-ai/sqlcoder,https://github.com/defog-ai/sqlcoder,Apache-2.0,Jupyter Notebook,4044,2024-05-23,false,2026-12-11
+python-sql,Python and SQL,engineering,F,40,astral-sh/uv,https://github.com/astral-sh/uv,Apache-2.0,Rust,93194,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,unclecode/crawl4ai,https://github.com/unclecode/crawl4ai,Apache-2.0,Python,88855,2026-11-30,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,firecrawl/firecrawl,https://github.com/firecrawl/firecrawl,AGPL-3.0,TypeScript,219284,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,docling-project/docling,https://github.com/docling-project/docling,MIT,Python,71832,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,microsoft/markitdown,https://github.com/microsoft/markitdown,MIT,Python,200913,2026-12-03,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,Unstructured-IO/unstructured,https://github.com/Unstructured-IO/unstructured,Apache-2.0,HTML,15846,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,dbt-labs/dbt,https://github.com/dbt-labs/dbt,Apache-2.0,Rust,14277,2026-12-10,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,apache/airflow,https://github.com/apache/airflow,Apache-2.0,Python,47890,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,dlt-hub/dlt,https://github.com/dlt-hub/dlt,Apache-2.0,Python,6200,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,dagster-io/dagster,https://github.com/dagster-io/dagster,Apache-2.0,Python,16537,2026-12-11,false,2026-12-11
+data-engineering,Data engineering and pipelines,engineering,E,48,datalab-to/marker,https://github.com/datalab-to/marker,Apache-2.0,Python,41237,2026-12-08,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,ollama/ollama,https://github.com/ollama/ollama,MIT,Go,189928,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,vllm-project/vllm,https://github.com/vllm-project/vllm,Apache-2.0,Python,98654,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,ggml-org/llama.cpp,https://github.com/ggml-org/llama.cpp,MIT,C++,138759,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,BerriAI/litellm,https://github.com/BerriAI/litellm,NOASSERTION,Python,64972,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,langfuse/langfuse,https://github.com/langfuse/langfuse,NOASSERTION,TypeScript,38501,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,Arize-ai/phoenix,https://github.com/Arize-ai/phoenix,NOASSERTION,Python,12625,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,mlflow/mlflow,https://github.com/mlflow/mlflow,Apache-2.0,Python,29188,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,sgl-project/sglang,https://github.com/sgl-project/sglang,Apache-2.0,Python,39688,2026-12-11,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,bentoml/OpenLLM,https://github.com/bentoml/OpenLLM,Apache-2.0,Python,12628,2026-11-23,false,2026-12-11
+mlops,MLOps and AI infrastructure,engineering,E,48,skypilot-org/skypilot,https://github.com/skypilot-org/skypilot,Apache-2.0,Python,10956,2026-12-11,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,ultralytics/ultralytics,https://github.com/ultralytics/ultralytics,AGPL-3.0,Python,64192,2026-12-11,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,facebookresearch/sam2,https://github.com/facebookresearch/sam2,Apache-2.0,Jupyter Notebook,20333,2026-05-30,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,QwenLM/Qwen3-VL,https://github.com/QwenLM/Qwen3-VL,Apache-2.0,Jupyter Notebook,20321,2026-01-30,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,m87-labs/moondream,https://github.com/m87-labs/moondream,Apache-2.0,Python,10183,2026-04-20,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,roboflow/supervision,https://github.com/roboflow/supervision,MIT,Python,52011,2026-12-11,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,OpenGVLab/InternVL,https://github.com/OpenGVLab/InternVL,MIT,Python,10181,2025-09-22,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,haotian-liu/LLaVA,https://github.com/haotian-liu/LLaVA,Apache-2.0,Python,25104,2024-08-12,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,PaddlePaddle/PaddleOCR,https://github.com/PaddlePaddle/PaddleOCR,Apache-2.0,Python,94192,2026-12-03,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,deepinsight/insightface,https://github.com/deepinsight/insightface,NOASSERTION,Python,30415,2026-10-19,false,2026-12-11
+multimodal,Multimodal AI and computer vision,engineering,E,48,openai/CLIP,https://github.com/openai/CLIP,MIT,Jupyter Notebook,34723,2026-03-25,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,dair-ai/Prompt-Engineering-Guide,https://github.com/dair-ai/Prompt-Engineering-Guide,MIT,MDX,80690,2026-03-11,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,yamadashy/repomix,https://github.com/yamadashy/repomix,MIT,TypeScript,29824,2026-12-06,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,danielmiessler/Fabric,https://github.com/danielmiessler/Fabric,MIT,Go,44899,2026-12-11,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,stanfordnlp/dspy,https://github.com/stanfordnlp/dspy,MIT,Python,39489,2026-12-11,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,f/prompts.chat,https://github.com/f/prompts.chat,NOASSERTION,MDX,179833,2026-12-11,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,1rgs/claude-code-proxy,https://github.com/1rgs/claude-code-proxy,NOASSERTION,Python,3774,2026-06-23,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,anthropics/prompt-eng-interactive-tutorial,https://github.com/anthropics/prompt-eng-interactive-tutorial,NOASSERTION,Jupyter Notebook,40406,2026-08-28,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,microsoft/promptflow,https://github.com/microsoft/promptflow,MIT,Python,11290,2026-11-22,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,tatsu-lab/stanford_alpaca,https://github.com/tatsu-lab/stanford_alpaca,Apache-2.0,Python,30211,2024-07-17,false,2026-12-11
+prompting,Iterative prompting and context management,creative,F,16,kangarooking/cangjie-skill,https://github.com/kangarooking/cangjie-skill,MIT,Python,13712,2026-10-02,false,2026-12-11
+ai-video,AI video production,creative,F,24,harry0703/MoneyPrinterTurbo,https://github.com/harry0703/MoneyPrinterTurbo,MIT,Python,148789,2026-12-11,false,2026-12-11
+ai-video,AI video production,creative,F,24,remotion-dev/remotion,https://github.com/remotion-dev/remotion,NOASSERTION,TypeScript,78943,2026-12-11,false,2026-12-11
+ai-video,AI video production,creative,F,24,PKU-YuanGroup/Open-Sora-Plan,https://github.com/PKU-YuanGroup/Open-Sora-Plan,MIT,Python,12203,2026-11-18,false,2026-12-11
+ai-video,AI video production,creative,F,24,hpcaitech/Open-Sora,https://github.com/hpcaitech/Open-Sora,Apache-2.0,Python,29985,2026-04-09,false,2026-12-11
+ai-video,AI video production,creative,F,24,Wan-Video/Wan2.1,https://github.com/Wan-Video/Wan2.1,Apache-2.0,Python,17618,2026-03-05,false,2026-12-11
+ai-video,AI video production,creative,F,24,zai-org/CogVideo,https://github.com/zai-org/CogVideo,Apache-2.0,Python,13257,2025-11-04,false,2026-12-11
+ai-video,AI video production,creative,F,24,OpenTalker/SadTalker,https://github.com/OpenTalker/SadTalker,NOASSERTION,Python,14237,2024-06-26,false,2026-12-11
+ai-video,AI video production,creative,F,24,Rudrabha/Wav2Lip,https://github.com/Rudrabha/Wav2Lip,NOASSERTION,Python,13313,2025-06-22,false,2026-12-11
+ai-video,AI video production,creative,F,24,zhouxiaoka/autoclip,https://github.com/zhouxiaoka/autoclip,MIT,Python,23811,2026-12-11,false,2026-12-11
+ai-video,AI video production,creative,F,24,FujiwaraChoki/MoneyPrinterV2,https://github.com/FujiwaraChoki/MoneyPrinterV2,AGPL-3.0,Python,32704,2026-09-15,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,Comfy-Org/ComfyUI,https://github.com/Comfy-Org/ComfyUI,GPL-3.0,Python,150883,2026-12-11,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,AUTOMATIC1111/stable-diffusion-webui,https://github.com/AUTOMATIC1111/stable-diffusion-webui,AGPL-3.0,Python,165425,2026-03-02,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,lllyasviel/Fooocus,https://github.com/lllyasviel/Fooocus,GPL-3.0,Python,54095,2025-12-01,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,black-forest-labs/flux,https://github.com/black-forest-labs/flux,Apache-2.0,Python,26105,2025-07-31,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,openai/whisper,https://github.com/openai/whisper,MIT,Python,114522,2026-08-31,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,SYSTRAN/faster-whisper,https://github.com/SYSTRAN/faster-whisper,MIT,Python,27433,2026-11-25,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,coqui-ai/TTS,https://github.com/coqui-ai/TTS,MPL-2.0,Python,46338,2024-08-16,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,2noise/ChatTTS,https://github.com/2noise/ChatTTS,AGPL-3.0,Python,40068,2026-04-10,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,fishaudio/fish-speech,https://github.com/fishaudio/fish-speech,NOASSERTION,Python,34115,2026-12-07,false,2026-12-11
+ai-media,"AI image, audio and media generation",creative,F,24,facebookresearch/audiocraft,https://github.com/facebookresearch/audiocraft,MIT,Jupyter Notebook,24021,2026-03-03,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,GEO-optim/GEO,https://github.com/GEO-optim/GEO,Apache-2.0,Python,360,2025-10-30,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,Bhanunamikaze/Agentic-SEO-Skill,https://github.com/Bhanunamikaze/Agentic-SEO-Skill,MIT,Python,1137,2026-10-14,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,AnswerDotAI/llms-txt,https://github.com/AnswerDotAI/llms-txt,Apache-2.0,Jupyter Notebook,2732,2026-12-03,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,firecrawl/create-llmstxt-py,https://github.com/firecrawl/create-llmstxt-py,NOASSERTION,Python,328,2025-06-02,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,schemaorg/schemaorg,https://github.com/schemaorg/schemaorg,Apache-2.0,HTML,6335,2026-12-11,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,spatie/schema-org,https://github.com/spatie/schema-org,MIT,PHP,1513,2026-11-05,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,iaincollins/structured-data-testing-tool,https://github.com/iaincollins/structured-data-testing-tool,ISC,JavaScript,82,2023-07-31,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,unclecode/crawl4ai,https://github.com/unclecode/crawl4ai,Apache-2.0,Python,88855,2026-11-30,false,2026-12-11
+geo,Generative engine optimisation,strategy,F,16,firecrawl/firecrawl,https://github.com/firecrawl/firecrawl,AGPL-3.0,TypeScript,219284,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,borghei/Claude-Skills,https://github.com/borghei/Claude-Skills,NOASSERTION,HTML,1331,2026-12-03,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,microsoft/generative-ai-for-beginners,https://github.com/microsoft/generative-ai-for-beginners,MIT,Jupyter Notebook,125206,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,microsoft/ai-agents-for-beginners,https://github.com/microsoft/ai-agents-for-beginners,MIT,Jupyter Notebook,82810,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,mattpocock/skills,https://github.com/mattpocock/skills,MIT,Shell,344804,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,paperclipai/paperclip,https://github.com/paperclipai/paperclip,MIT,TypeScript,121069,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,e2b-dev/awesome-ai-agents,https://github.com/e2b-dev/awesome-ai-agents,NOASSERTION,,31295,2026-12-05,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,anthropics/claude-cookbooks,https://github.com/anthropics/claude-cookbooks,MIT,Jupyter Notebook,56099,2026-12-10,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,openai/openai-cookbook,https://github.com/openai/openai-cookbook,MIT,Jupyter Notebook,77789,2026-12-11,false,2026-12-11
+ai-strategy,Problem identification and AI product strategy,strategy,F,24,langgenius/dify-official-plugins,https://github.com/langgenius/dify-official-plugins,Apache-2.0,Python,644,2026-12-10,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,Trusted-AI/AIF360,https://github.com/Trusted-AI/AIF360,Apache-2.0,Python,2891,2026-06-15,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,fairlearn/fairlearn,https://github.com/fairlearn/fairlearn,MIT,Python,2318,2026-12-11,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,data-privacy-stack/presidio,https://github.com/data-privacy-stack/presidio,MIT,Python,12276,2026-12-07,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,meta-pytorch/captum,https://github.com/meta-pytorch/captum,BSD-3-Clause,Python,5733,2026-12-10,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,SeldonIO/alibi,https://github.com/SeldonIO/alibi,NOASSERTION,Python,2650,2025-10-17,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,interpretml/interpret,https://github.com/interpretml/interpret,MIT,C++,7005,2026-12-07,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,EthicalML/awesome-artificial-intelligence-regulation,https://github.com/EthicalML/awesome-artificial-intelligence-regulation,MIT,,1484,2026-12-04,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,mlcommons/ailuminate,https://github.com/mlcommons/ailuminate,Apache-2.0,,87,2025-06-11,false,2026-12-11
+ai-governance,"AI governance, ethics and compliance",strategy,S,24,dssg/aequitas,https://github.com/dssg/aequitas,MIT,Python,780,2026-05-12,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,NVIDIA-NeMo/Guardrails,https://github.com/NVIDIA-NeMo/Guardrails,NOASSERTION,Python,7677,2026-12-11,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,guardrails-ai/guardrails,https://github.com/guardrails-ai/guardrails,Apache-2.0,Python,7678,2026-12-08,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,NVIDIA/garak,https://github.com/NVIDIA/garak,Apache-2.0,Python,10402,2026-12-09,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,promptfoo/promptfoo,https://github.com/promptfoo/promptfoo,MIT,TypeScript,28264,2026-12-11,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,vibrantlabsai/ragas,https://github.com/vibrantlabsai/ragas,Apache-2.0,Python,16590,2026-11-14,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,confident-ai/deepeval,https://github.com/confident-ai/deepeval,Apache-2.0,Python,20186,2026-12-10,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,HumanSignal/label-studio,https://github.com/HumanSignal/label-studio,Apache-2.0,TypeScript,28854,2026-12-11,false,2026-12-11
+ai-security,"AI security, evaluation and human oversight",safety,S,32,argilla-io/argilla,https://github.com/argilla-io/argilla,Apache-2.0,Python,5226,2026-11-23,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,stanford-oval/WikiChat,https://github.com/stanford-oval/WikiChat,Apache-2.0,Python,1636,2026-01-31,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,google-deepmind/long-form-factuality,https://github.com/google-deepmind/long-form-factuality,NOASSERTION,Python,700,2026-06-18,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,vectara/hallucination-leaderboard,https://github.com/vectara/hallucination-leaderboard,Apache-2.0,Python,3335,2026-12-01,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,openai/evals,https://github.com/openai/evals,NOASSERTION,Python,19873,2026-04-14,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,EleutherAI/lm-evaluation-harness,https://github.com/EleutherAI/lm-evaluation-harness,MIT,Python,14649,2026-12-09,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,sylinrl/TruthfulQA,https://github.com/sylinrl/TruthfulQA,Apache-2.0,Jupyter Notebook,960,2025-01-16,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,DietrichGebert/ponytail,https://github.com/DietrichGebert/ponytail,MIT,JavaScript,208910,2026-12-11,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,UKGovernmentBEIS/inspect_ai,https://github.com/UKGovernmentBEIS/inspect_ai,MIT,Python,3503,2026-12-11,false,2026-12-11
+judgment,Critical thinking and judgment,strategy,F,16,rllm-org/rllm,https://github.com/rllm-org/rllm,Apache-2.0,Python,5943,2026-12-01,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,tt-a1i/archify,https://github.com/tt-a1i/archify,Apache-2.0,JavaScript,107739,2026-12-11,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,langbot-app/LangBot,https://github.com/langbot-app/LangBot,Apache-2.0,Python,22638,2026-12-11,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,mermaid-js/mermaid,https://github.com/mermaid-js/mermaid,MIT,TypeScript,91416,2026-12-11,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,excalidraw/excalidraw,https://github.com/excalidraw/excalidraw,MIT,TypeScript,137249,2026-12-11,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,slidevjs/slidev,https://github.com/slidevjs/slidev,MIT,TypeScript,49809,2026-11-29,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,marp-team/marp,https://github.com/marp-team/marp,MIT,TypeScript,12840,2026-11-07,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,toeverything/AFFiNE,https://github.com/toeverything/AFFiNE,NOASSERTION,TypeScript,82748,2026-12-10,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,AppFlowy-IO/AppFlowy,https://github.com/AppFlowy-IO/AppFlowy,AGPL-3.0,Dart,80260,2026-12-11,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,outline/outline,https://github.com/outline/outline,NOASSERTION,TypeScript,41521,2026-12-10,false,2026-12-11
+communication,Communication and collaboration,strategy,F,16,logseq/logseq,https://github.com/logseq/logseq,AGPL-3.0,Clojure,45855,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,weaviate/weaviate,https://github.com/weaviate/weaviate,NOASSERTION,Go,16994,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,pgvector/pgvector,https://github.com/pgvector/pgvector,NOASSERTION,C,24004,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,facebookresearch/faiss,https://github.com/facebookresearch/faiss,MIT,C++,42100,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,nmslib/hnswlib,https://github.com/nmslib/hnswlib,Apache-2.0,C++,5379,2026-09-15,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,vespa-engine/vespa,https://github.com/vespa-engine/vespa,Apache-2.0,Java,7218,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,typesense/typesense,https://github.com/typesense/typesense,GPL-3.0,C++,27223,2026-11-27,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,meilisearch/meilisearch,https://github.com/meilisearch/meilisearch,NOASSERTION,Rust,60191,2026-12-10,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,elastic/elasticsearch,https://github.com/elastic/elasticsearch,NOASSERTION,Java,79489,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,opensearch-project/OpenSearch,https://github.com/opensearch-project/OpenSearch,Apache-2.0,Java,14144,2026-12-11,false,2026-12-11
+vector-search,Vector search and embedding infrastructure,engineering,E,32,spotify/annoy,https://github.com/spotify/annoy,Apache-2.0,C++,14349,2025-10-29,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,pipecat-ai/pipecat,https://github.com/pipecat-ai/pipecat,BSD-2-Clause,Python,17731,2026-12-10,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,livekit/agents,https://github.com/livekit/agents,Apache-2.0,Python,15563,2026-12-11,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,espnet/espnet,https://github.com/espnet/espnet,Apache-2.0,Python,10037,2026-12-11,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,speechbrain/speechbrain,https://github.com/speechbrain/speechbrain,Apache-2.0,Python,11978,2026-11-25,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,k2-fsa/sherpa-onnx,https://github.com/k2-fsa/sherpa-onnx,Apache-2.0,C++,16578,2026-12-11,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,NVIDIA-NeMo/Speech,https://github.com/NVIDIA-NeMo/Speech,Apache-2.0,Python,18830,2026-12-11,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,m-bain/whisperX,https://github.com/m-bain/whisperX,BSD-2-Clause,Python,26677,2026-11-21,false,2026-12-11
+voice,Speech recognition and voice interfaces,engineering,E,40,pytorch/audio,https://github.com/pytorch/audio,BSD-2-Clause,Python,2973,2026-12-11,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,recommenders-team/recommenders,https://github.com/recommenders-team/recommenders,MIT,Python,22033,2026-12-09,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,NVIDIA-Merlin/Merlin,https://github.com/NVIDIA-Merlin/Merlin,Apache-2.0,Python,919,2026-07-22,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,tensorflow/recommenders,https://github.com/tensorflow/recommenders,Apache-2.0,Python,2040,2026-11-11,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,RUCAIBox/RecBole,https://github.com/RUCAIBox/RecBole,MIT,Python,4638,2026-11-23,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,benfred/implicit,https://github.com/benfred/implicit,MIT,Python,3849,2026-05-08,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,NicolasHug/Surprise,https://github.com/NicolasHug/Surprise,BSD-3-Clause,Python,6825,2026-05-30,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,gorse-io/gorse,https://github.com/gorse-io/gorse,Apache-2.0,Go,9954,2026-12-11,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,meta-pytorch/torchrec,https://github.com/meta-pytorch/torchrec,BSD-3-Clause,Python,2634,2026-12-11,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,shenweichen/DeepCTR,https://github.com/shenweichen/DeepCTR,Apache-2.0,Python,8051,2026-10-11,false,2026-12-11
+recommenders,Recommendation systems,engineering,E,48,lyst/lightfm,https://github.com/lyst/lightfm,Apache-2.0,Python,5119,2024-07-24,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,Nixtla/statsforecast,https://github.com/Nixtla/statsforecast,Apache-2.0,Python,5018,2026-12-09,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,Nixtla/neuralforecast,https://github.com/Nixtla/neuralforecast,Apache-2.0,Python,4340,2026-12-10,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,unit8co/darts,https://github.com/unit8co/darts,Apache-2.0,Python,9617,2026-12-04,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,awslabs/gluonts,https://github.com/awslabs/gluonts,Apache-2.0,Python,5269,2026-12-07,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,meta/prophet,https://github.com/meta/prophet,MIT,Python,20546,2026-12-07,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,sktime/sktime,https://github.com/sktime/sktime,BSD-3-Clause,Python,10119,2026-12-11,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,sktime/pytorch-forecasting,https://github.com/sktime/pytorch-forecasting,MIT,Python,5018,2026-12-11,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,autogluon/autogluon,https://github.com/autogluon/autogluon,Apache-2.0,Python,10866,2026-12-11,false,2026-12-11
+forecasting,Time-series forecasting,engineering,E,40,linkedin/greykite,https://github.com/linkedin/greykite,BSD-2-Clause,Python,1855,2025-02-20,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,py-why/dowhy,https://github.com/py-why/dowhy,MIT,Python,8435,2026-12-07,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,py-why/EconML,https://github.com/py-why/EconML,NOASSERTION,Jupyter Notebook,4871,2026-11-23,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,uber/causalml,https://github.com/uber/causalml,NOASSERTION,Python,6060,2026-12-08,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,py-why/causal-learn,https://github.com/py-why/causal-learn,MIT,Python,1734,2026-11-27,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,growthbook/growthbook,https://github.com/growthbook/growthbook,NOASSERTION,TypeScript,8711,2026-12-11,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,PostHog/posthog,https://github.com/PostHog/posthog,NOASSERTION,Python,41492,2026-12-10,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,statsmodels/statsmodels,https://github.com/statsmodels/statsmodels,BSD-3-Clause,Python,11801,2026-12-11,false,2026-12-11
+causal,Causal inference and experimentation,engineering,E,40,google/CausalImpact,https://github.com/google/CausalImpact,Apache-2.0,R,1869,2026-03-31,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,ray-project/ray,https://github.com/ray-project/ray,Apache-2.0,Python,44505,2026-12-11,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,Farama-Foundation/Gymnasium,https://github.com/Farama-Foundation/Gymnasium,MIT,Python,12907,2026-12-08,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,DLR-RM/stable-baselines3,https://github.com/DLR-RM/stable-baselines3,MIT,Python,14118,2026-11-28,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,Farama-Foundation/PettingZoo,https://github.com/Farama-Foundation/PettingZoo,MIT,Python,3566,2026-12-08,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,Unity-Technologies/ml-agents,https://github.com/Unity-Technologies/ml-agents,NOASSERTION,C#,19949,2026-12-09,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,thu-ml/tianshou,https://github.com/thu-ml/tianshou,MIT,Python,11080,2026-12-11,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,vwxyzjn/cleanrl,https://github.com/vwxyzjn/cleanrl,NOASSERTION,Python,10785,2026-04-20,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,google-deepmind/mujoco,https://github.com/google-deepmind/mujoco,Apache-2.0,C++,18914,2026-12-11,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,openai/spinningup,https://github.com/openai/spinningup,MIT,Python,12067,2024-08-05,false,2026-12-11
+reinforcement-learning,Reinforcement learning,engineering,E,60,tensorlayer/TensorLayer,https://github.com/tensorlayer/TensorLayer,NOASSERTION,Python,7384,2023-02-18,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,pyg-team/pytorch_geometric,https://github.com/pyg-team/pytorch_geometric,MIT,Python,24179,2026-11-06,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,dmlc/dgl,https://github.com/dmlc/dgl,Apache-2.0,Python,14305,2025-07-31,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,networkx/networkx,https://github.com/networkx/networkx,NOASSERTION,Python,17453,2026-12-11,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,neo4j/neo4j,https://github.com/neo4j/neo4j,GPL-3.0,Java,17545,2026-12-10,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,memgraph/memgraph,https://github.com/memgraph/memgraph,NOASSERTION,C++,4698,2026-12-11,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,oxigraph/oxigraph,https://github.com/oxigraph/oxigraph,Apache-2.0,Rust,2098,2026-12-10,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,RDFLib/rdflib,https://github.com/RDFLib/rdflib,BSD-3-Clause,Python,2576,2026-12-11,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,apache/age,https://github.com/apache/age,Apache-2.0,C,4969,2026-11-23,false,2026-12-11
+graph-ml,Graph machine learning and knowledge graphs,engineering,E,40,getzep/graphiti,https://github.com/getzep/graphiti,Apache-2.0,Python,33474,2026-12-10,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,fivetran/great_expectations,https://github.com/fivetran/great_expectations,Apache-2.0,Python,11981,2026-12-09,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,evidentlyai/evidently,https://github.com/evidentlyai/evidently,Apache-2.0,Jupyter Notebook,8129,2026-09-29,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,treeverse/dvc,https://github.com/treeverse/dvc,Apache-2.0,Python,16041,2026-12-01,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,cleanlab/cleanlab,https://github.com/cleanlab/cleanlab,Apache-2.0,Python,11777,2026-01-13,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,snorkel-team/snorkel,https://github.com/snorkel-team/snorkel,Apache-2.0,Python,6034,2026-10-13,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,huggingface/datasets,https://github.com/huggingface/datasets,Apache-2.0,Python,22236,2026-12-10,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,treeverse/lakeFS,https://github.com/treeverse/lakeFS,NOASSERTION,Go,5607,2026-12-07,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,delta-io/delta,https://github.com/delta-io/delta,Apache-2.0,Scala,9103,2026-12-11,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,apache/iceberg,https://github.com/apache/iceberg,Apache-2.0,Java,9489,2026-12-11,false,2026-12-11
+data-quality,"Data quality, versioning and training data",engineering,E,32,activeloopai/deeplake,https://github.com/activeloopai/deeplake,Apache-2.0,C++,9278,2026-05-21,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,microsoft/onnxruntime,https://github.com/microsoft/onnxruntime,MIT,C++,112,2026-12-11,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,openvinotoolkit/openvino,https://github.com/openvinotoolkit/openvino,Apache-2.0,C++,13844,2026-12-11,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,google-ai-edge/mediapipe,https://github.com/google-ai-edge/mediapipe,Apache-2.0,C++,38113,2026-12-11,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,pytorch/executorch,https://github.com/pytorch/executorch,NOASSERTION,Python,5221,2026-12-11,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,mlc-ai/mlc-llm,https://github.com/mlc-ai/mlc-llm,Apache-2.0,Python,23438,2026-11-21,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,ggml-org/ggml,https://github.com/ggml-org/ggml,MIT,C++,16445,2026-12-04,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,huggingface/optimum,https://github.com/huggingface/optimum,Apache-2.0,Python,3546,2026-12-07,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,intel/neural-compressor,https://github.com/intel/neural-compressor,Apache-2.0,Python,2737,2026-12-11,false,2026-12-11
+edge-ai,On-device inference and model compression,engineering,E,40,pytorch/ao,https://github.com/pytorch/ao,NOASSERTION,Python,3044,2026-12-10,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,sdv-dev/SDV,https://github.com/sdv-dev/SDV,NOASSERTION,Python,3619,2026-12-08,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,opendp/opendp,https://github.com/opendp/opendp,MIT,Rust,454,2026-12-10,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,OpenMined/PySyft,https://github.com/OpenMined/PySyft,Apache-2.0,Python,10071,2026-12-11,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,google/differential-privacy,https://github.com/google/differential-privacy,Apache-2.0,Go,3384,2026-12-11,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,meta-pytorch/opacus,https://github.com/meta-pytorch/opacus,Apache-2.0,Python,1977,2026-09-24,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,sdv-dev/CTGAN,https://github.com/sdv-dev/CTGAN,NOASSERTION,Python,1582,2026-11-16,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,tensorflow/privacy,https://github.com/tensorflow/privacy,Apache-2.0,Python,2041,2026-12-10,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,data-privacy-stack/presidio,https://github.com/data-privacy-stack/presidio,MIT,Python,12276,2026-12-07,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,OpenMined/syft,https://github.com/OpenMined/syft,Apache-2.0,Python,22,2026-12-11,false,2026-12-11
+synthetic-data,Synthetic data and privacy-preserving ML,safety,S,32,NVIDIA/NVFlare,https://github.com/NVIDIA/NVFlare,Apache-2.0,Python,1024,2026-12-11,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,chatwoot/chatwoot,https://github.com/chatwoot/chatwoot,NOASSERTION,Ruby,41287,2026-12-11,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,botpress/botpress,https://github.com/botpress/botpress,MIT,TypeScript,15023,2026-12-10,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,RasaHQ/rasa,https://github.com/RasaHQ/rasa,Apache-2.0,Python,21414,2026-07-24,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,zammad/zammad,https://github.com/zammad/zammad,AGPL-3.0,Ruby,6197,2026-12-11,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,papercups-io/papercups,https://github.com/papercups-io/papercups,MIT,Elixir,6123,2024-02-15,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,calcom/cal.diy,https://github.com/calcom/cal.diy,MIT,TypeScript,50746,2026-11-13,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,twentyhq/twenty,https://github.com/twentyhq/twenty,NOASSERTION,TypeScript,62146,2026-12-11,false,2026-12-11
+support-automation,Customer support automation,domain,A,24,erxes/erxes,https://github.com/erxes/erxes,NOASSERTION,TypeScript,4118,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,twentyhq/twenty,https://github.com/twentyhq/twenty,NOASSERTION,TypeScript,62146,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,espocrm/espocrm,https://github.com/espocrm/espocrm,AGPL-3.0,PHP,3717,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,erxes/erxes,https://github.com/erxes/erxes,NOASSERTION,TypeScript,4118,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,mautic/mautic,https://github.com/mautic/mautic,NOASSERTION,PHP,11210,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,SuiteCRM/SuiteCRM,https://github.com/SuiteCRM/SuiteCRM,AGPL-3.0,PHP,5910,2026-12-01,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,civicrm/civicrm-core,https://github.com/civicrm/civicrm-core,AGPL-3.0,PHP,801,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,frappe/crm,https://github.com/frappe/crm,AGPL-3.0,Vue,4117,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,krayin/laravel-crm,https://github.com/krayin/laravel-crm,MIT,PHP,24330,2026-12-11,false,2026-12-11
+crm-automation,CRM and sales operations,domain,A,24,monicahq/monica,https://github.com/monicahq/monica,AGPL-3.0,PHP,26001,2026-12-11,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,plausible/analytics,https://github.com/plausible/analytics,AGPL-3.0,Elixir,30072,2026-12-11,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,umami-software/umami,https://github.com/umami-software/umami,MIT,TypeScript,40733,2026-12-10,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,matomo-org/matomo,https://github.com/matomo-org/matomo,GPL-3.0,PHP,22097,2026-12-11,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,PostHog/posthog,https://github.com/PostHog/posthog,NOASSERTION,Python,41492,2026-12-10,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,growthbook/growthbook,https://github.com/growthbook/growthbook,NOASSERTION,TypeScript,8711,2026-12-11,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,snowplow/snowplow,https://github.com/snowplow/snowplow,Apache-2.0,Scala,7053,2026-12-11,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,dubinc/dub.link,https://github.com/dubinc/dub.link,NOASSERTION,TypeScript,25277,2026-12-06,false,2026-12-11
+marketing-analytics,Marketing analytics and attribution,domain,A,24,Openpanel-dev/openpanel,https://github.com/Openpanel-dev/openpanel,AGPL-3.0,TypeScript,7373,2026-12-09,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,firefly-iii/firefly-iii,https://github.com/firefly-iii/firefly-iii,AGPL-3.0,PHP,25462,2026-12-11,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,actualbudget/actual,https://github.com/actualbudget/actual,MIT,TypeScript,30815,2026-12-11,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,akaunting/akaunting,https://github.com/akaunting/akaunting,NOASSERTION,PHP,10376,2026-12-10,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,InvoicePlane/InvoicePlane,https://github.com/InvoicePlane/InvoicePlane,NOASSERTION,PHP,3312,2026-12-11,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,beancount/beancount,https://github.com/beancount/beancount,GPL-2.0,Python,6302,2026-12-04,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,ledger/ledger,https://github.com/ledger/ledger,NOASSERTION,C++,6083,2026-12-02,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,kimai/kimai,https://github.com/kimai/kimai,AGPL-3.0,PHP,5211,2026-12-10,false,2026-12-11
+finance-ops,Finance and accounting automation,domain,A,24,invoiceninja/invoiceninja,https://github.com/invoiceninja/invoiceninja,NOASSERTION,PHP,10667,2026-12-11,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,paperless-ngx/paperless-ngx,https://github.com/paperless-ngx/paperless-ngx,GPL-3.0,Python,49166,2026-12-11,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,tesseract-ocr/tesseract,https://github.com/tesseract-ocr/tesseract,Apache-2.0,C++,77884,2026-12-10,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,ocrmypdf/OCRmyPDF,https://github.com/ocrmypdf/OCRmyPDF,MPL-2.0,Python,35544,2026-12-06,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,mayan-edms/Mayan-EDMS,https://github.com/mayan-edms/Mayan-EDMS,NOASSERTION,Python,852,2026-05-23,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,docmost/docmost,https://github.com/docmost/docmost,AGPL-3.0,TypeScript,22638,2026-12-10,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,Unstructured-IO/unstructured,https://github.com/Unstructured-IO/unstructured,Apache-2.0,HTML,15846,2026-12-11,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,docling-project/docling,https://github.com/docling-project/docling,MIT,Python,71832,2026-12-11,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,microsoft/markitdown,https://github.com/microsoft/markitdown,MIT,Python,200913,2026-12-03,false,2026-12-11
+document-ops,Document management and OCR workflows,domain,A,24,jsvine/pdfplumber,https://github.com/jsvine/pdfplumber,MIT,Python,10959,2026-11-21,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,keycloak/keycloak,https://github.com/keycloak/keycloak,Apache-2.0,Java,38333,2026-12-11,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,goauthentik/authentik,https://github.com/goauthentik/authentik,NOASSERTION,Python,26641,2026-12-11,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,ory/kratos,https://github.com/ory/kratos,Apache-2.0,Go,14041,2026-07-29,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,zitadel/zitadel,https://github.com/zitadel/zitadel,AGPL-3.0,Go,15781,2026-12-11,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,logto-io/logto,https://github.com/logto-io/logto,MPL-2.0,TypeScript,15060,2026-12-11,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,casdoor/casdoor,https://github.com/casdoor/casdoor,Apache-2.0,Go,15075,2026-12-11,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,authelia/authelia,https://github.com/authelia/authelia,Apache-2.0,Go,29913,2026-12-10,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,openfga/openfga,https://github.com/openfga/openfga,Apache-2.0,Go,6270,2026-12-10,false,2026-12-11
+identity,Identity and access for AI applications,engineering,E,32,supertokens/supertokens-core,https://github.com/supertokens/supertokens-core,NOASSERTION,Java,15354,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,juspay/hyperswitch,https://github.com/juspay/hyperswitch,Apache-2.0,Rust,46519,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,getlago/lago,https://github.com/getlago/lago,AGPL-3.0,Go,10987,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,killbill/killbill,https://github.com/killbill/killbill,Apache-2.0,Java,5888,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,medusajs/medusa,https://github.com/medusajs/medusa,NOASSERTION,TypeScript,37745,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,saleor/saleor,https://github.com/saleor/saleor,BSD-3-Clause,Python,23652,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,btcpayserver/btcpayserver,https://github.com/btcpayserver/btcpayserver,MIT,C#,7965,2026-12-10,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,stripe/stripe-python,https://github.com/stripe/stripe-python,MIT,Python,2062,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,openmeterio/openmeter,https://github.com/openmeterio/openmeter,Apache-2.0,Go,2491,2026-12-11,false,2026-12-11
+payments,Payments and billing infrastructure,domain,A,32,formancehq/ledger,https://github.com/formancehq/ledger,MIT,Go,1509,2026-12-11,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,LibreTranslate/LibreTranslate,https://github.com/LibreTranslate/LibreTranslate,AGPL-3.0,Python,17965,2026-12-11,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,argosopentech/argos-translate,https://github.com/argosopentech/argos-translate,MIT,Python,6727,2026-11-28,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,weblate/weblate,https://github.com/weblate/weblate,GPL-2.0,,2,2026-12-03,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,translate/translate,https://github.com/translate/translate,GPL-3.0,Python,990,2026-12-11,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,projectfluent/fluent,https://github.com/projectfluent/fluent,Apache-2.0,JavaScript,1701,2026-03-21,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,i18next/i18next,https://github.com/i18next/i18next,MIT,JavaScript,8676,2026-12-11,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,unicode-org/icu,https://github.com/unicode-org/icu,NOASSERTION,C++,3657,2026-12-10,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,mozilla/pontoon,https://github.com/mozilla/pontoon,BSD-3-Clause,Python,1683,2026-12-10,false,2026-12-11
+localization,Localisation and machine translation,domain,A,24,huggingface/transformers,https://github.com/huggingface/transformers,Apache-2.0,Python,169788,2026-12-11,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,dequelabs/axe-core,https://github.com/dequelabs/axe-core,MPL-2.0,HTML,8006,2026-12-11,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,pa11y/pa11y,https://github.com/pa11y/pa11y,LGPL-3.0,JavaScript,4612,2026-12-10,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,GoogleChrome/lighthouse,https://github.com/GoogleChrome/lighthouse,Apache-2.0,JavaScript,31358,2026-12-11,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,IBMa/equal-access,https://github.com/IBMa/equal-access,Apache-2.0,JavaScript,789,2026-12-11,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,microsoft/accessibility-insights-web,https://github.com/microsoft/accessibility-insights-web,MIT,TypeScript,965,2026-12-10,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,nvaccess/nvda,https://github.com/nvaccess/nvda,NOASSERTION,Python,2704,2026-12-11,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,guidepup/guidepup,https://github.com/guidepup/guidepup,MIT,TypeScript,611,2026-12-04,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,w3c/wcag,https://github.com/w3c/wcag,NOASSERTION,HTML,1543,2026-12-10,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,a11yproject/a11yproject.com,https://github.com/a11yproject/a11yproject.com,Apache-2.0,Nunjucks,3915,2026-11-09,false,2026-12-11
+accessibility,Accessibility automation and auditing,domain,A,20,reactjs/react-a11y,https://github.com/reactjs/react-a11y,MIT,JavaScript,2358,2026-01-24,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,wazuh/wazuh,https://github.com/wazuh/wazuh,NOASSERTION,C++,18180,2026-12-11,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,SigmaHQ/sigma,https://github.com/SigmaHQ/sigma,NOASSERTION,Python,11690,2026-12-10,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,osquery/osquery,https://github.com/osquery/osquery,NOASSERTION,C++,23868,2026-12-09,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,zeek/zeek,https://github.com/zeek/zeek,NOASSERTION,C++,8355,2026-12-11,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,OISF/suricata,https://github.com/OISF/suricata,GPL-2.0,C,7016,2026-12-11,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,VirusTotal/yara,https://github.com/VirusTotal/yara,BSD-3-Clause,C,10107,2026-12-05,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,elastic/detection-rules,https://github.com/elastic/detection-rules,NOASSERTION,Python,3039,2026-12-11,false,2026-12-11
+security-ops,Security operations and detection engineering,safety,S,40,certtools/intelmq,https://github.com/certtools/intelmq,AGPL-3.0,Python,1145,2026-04-28,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,temporalio/temporal,https://github.com/temporalio/temporal,MIT,Go,25016,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,camunda/camunda,https://github.com/camunda/camunda,NOASSERTION,Java,4379,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,flowable/flowable-engine,https://github.com/flowable/flowable-engine,Apache-2.0,Java,9707,2026-12-10,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,Activiti/Activiti,https://github.com/Activiti/Activiti,Apache-2.0,Java,10559,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,kestra-io/kestra,https://github.com/kestra-io/kestra,Apache-2.0,Java,30505,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,PrefectHQ/prefect,https://github.com/PrefectHQ/prefect,Apache-2.0,Python,24315,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,argoproj/argo-workflows,https://github.com/argoproj/argo-workflows,Apache-2.0,Go,17152,2026-12-11,false,2026-12-11
+workflow-engines,Business workflow and process orchestration,ops,A,32,open-workflow-specification/specification,https://github.com/open-workflow-specification/specification,Apache-2.0,Gherkin,967,2026-12-03,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,OSGeo/gdal,https://github.com/OSGeo/gdal,NOASSERTION,C++,6200,2026-12-11,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,qgis/QGIS,https://github.com/qgis/QGIS,GPL-2.0,C++,14982,2026-12-11,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,maplibre/maplibre-gl-js,https://github.com/maplibre/maplibre-gl-js,NOASSERTION,TypeScript,12292,2026-12-11,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,openlayers/openlayers,https://github.com/openlayers/openlayers,BSD-2-Clause,JavaScript,12702,2026-12-08,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,Leaflet/Leaflet,https://github.com/Leaflet/Leaflet,BSD-2-Clause,JavaScript,46053,2026-12-11,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,developmentseed/titiler,https://github.com/developmentseed/titiler,MIT,Python,1217,2026-12-10,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,rasterio/rasterio,https://github.com/rasterio/rasterio,NOASSERTION,Python,2601,2026-12-09,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,geopandas/geopandas,https://github.com/geopandas/geopandas,BSD-3-Clause,Python,5329,2026-12-10,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,mapbox/tippecanoe,https://github.com/mapbox/tippecanoe,BSD-2-Clause,C++,3157,2026-06-29,false,2026-12-11
+geospatial,Geospatial data and mapping AI,domain,A,32,protomaps/PMTiles,https://github.com/protomaps/PMTiles,NOASSERTION,TypeScript,3312,2026-12-01,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,thingsboard/thingsboard,https://github.com/thingsboard/thingsboard,NOASSERTION,Java,22776,2026-12-10,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,openremote/core,https://github.com/openremote/core,NOASSERTION,Java,2228,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,node-red/node-red,https://github.com/node-red/node-red,Apache-2.0,JavaScript,23971,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,influxdata/influxdb,https://github.com/influxdata/influxdb,Apache-2.0,Rust,31856,2026-12-10,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,grafana/grafana,https://github.com/grafana/grafana,AGPL-3.0,Go,78598,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,edgexfoundry/edgex-go,https://github.com/edgexfoundry/edgex-go,Apache-2.0,Go,1561,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,eclipse-ditto/ditto,https://github.com/eclipse-ditto/ditto,EPL-2.0,Java,964,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,apache/plc4x,https://github.com/apache/plc4x,Apache-2.0,Java,1810,2026-12-11,false,2026-12-11
+iot,"IoT, telemetry and predictive maintenance",domain,A,32,balena-io/etcher,https://github.com/balena-io/etcher,Apache-2.0,TypeScript,34859,2026-12-07,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,ros2/ros2,https://github.com/ros2/ros2,NOASSERTION,,6471,2026-12-11,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,ros-navigation/navigation2,https://github.com/ros-navigation/navigation2,NOASSERTION,C++,5195,2026-12-10,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,moveit/moveit2,https://github.com/moveit/moveit2,BSD-3-Clause,C++,2145,2026-12-02,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,gazebosim/gz-sim,https://github.com/gazebosim/gz-sim,Apache-2.0,C++,1614,2026-12-11,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,bulletphysics/bullet3,https://github.com/bulletphysics/bullet3,NOASSERTION,C++,14960,2026-10-09,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,google-deepmind/mujoco,https://github.com/google-deepmind/mujoco,Apache-2.0,C++,18914,2026-12-11,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,huggingface/lerobot,https://github.com/huggingface/lerobot,Apache-2.0,Python,29393,2026-12-11,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,ros-controls/ros2_control,https://github.com/ros-controls/ros2_control,Apache-2.0,C++,1082,2026-12-11,false,2026-12-11
+robotics,Robotics and embodied AI,domain,A,48,cyberbotics/webots,https://github.com/cyberbotics/webots,Apache-2.0,C++,4802,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,biopython/biopython,https://github.com/biopython/biopython,NOASSERTION,Python,5293,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,rdkit/rdkit,https://github.com/rdkit/rdkit,BSD-3-Clause,HTML,3736,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,deepchem/deepchem,https://github.com/deepchem/deepchem,MIT,Python,7193,2026-08-20,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,openmm/openmm,https://github.com/openmm/openmm,NOASSERTION,C++,2066,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,scverse/scanpy,https://github.com/scverse/scanpy,BSD-3-Clause,Python,2637,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,broadinstitute/gatk,https://github.com/broadinstitute/gatk,NOASSERTION,Java,2016,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,google-deepmind/alphafold3,https://github.com/google-deepmind/alphafold3,Apache-2.0,Python,8868,2026-12-10,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,pymc-devs/pymc,https://github.com/pymc-devs/pymc,NOASSERTION,Python,9880,2026-12-06,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,scipy/scipy,https://github.com/scipy/scipy,BSD-3-Clause,Python,15294,2026-12-11,false,2026-12-11
+science,Scientific computing and bioinformatics,domain,A,40,nilearn/nilearn,https://github.com/nilearn/nilearn,BSD-3-Clause,Python,1465,2026-12-11,false,2026-12-11
+climate,Climate and energy data,domain,A,32,open-meteo/open-meteo,https://github.com/open-meteo/open-meteo,AGPL-3.0,Swift,6801,2026-12-10,false,2026-12-11
+climate,Climate and energy data,domain,A,32,PyPSA/PyPSA,https://github.com/PyPSA/PyPSA,MIT,Python,2280,2026-12-11,false,2026-12-11
+climate,Climate and energy data,domain,A,32,pvlib/pvlib-python,https://github.com/pvlib/pvlib-python,BSD-3-Clause,Python,1753,2026-12-10,false,2026-12-11
+climate,Climate and energy data,domain,A,32,NatLabRockies/EnergyPlus,https://github.com/NatLabRockies/EnergyPlus,NOASSERTION,C++,1642,2026-12-10,false,2026-12-11
+climate,Climate and energy data,domain,A,32,NatLabRockies/floris,https://github.com/NatLabRockies/floris,BSD-3-Clause,Python,306,2026-12-10,false,2026-12-11
+climate,Climate and energy data,domain,A,32,opendsm/opendsm,https://github.com/opendsm/opendsm,Apache-2.0,Python,245,2026-12-07,false,2026-12-11
+climate,Climate and energy data,domain,A,32,electricitymaps/electricitymaps-contrib,https://github.com/electricitymaps/electricitymaps-contrib,AGPL-3.0,Python,4059,2026-12-11,false,2026-12-11
+climate,Climate and energy data,domain,A,32,OpenEMS/openems,https://github.com/OpenEMS/openems,AGPL-3.0,Java,1662,2026-12-10,false,2026-12-11
+climate,Climate and energy data,domain,A,32,calliope-project/calliope,https://github.com/calliope-project/calliope,Apache-2.0,Python,382,2026-12-09,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,moodle/moodle,https://github.com/moodle/moodle,GPL-3.0,PHP,7708,2026-12-08,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,openedx/openedx-platform,https://github.com/openedx/openedx-platform,AGPL-3.0,Python,8268,2026-12-11,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,instructure/canvas-lms,https://github.com/instructure/canvas-lms,AGPL-3.0,Ruby,6948,2026-11-10,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,oppia/oppia,https://github.com/oppia/oppia,Apache-2.0,Python,7036,2026-12-11,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,ankitects/anki,https://github.com/ankitects/anki,NOASSERTION,Rust,33428,2026-12-11,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,jupyterhub/jupyterhub,https://github.com/jupyterhub/jupyterhub,BSD-3-Clause,Python,8372,2026-12-09,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,frappe/lms,https://github.com/frappe/lms,AGPL-3.0,Python,3481,2026-12-11,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,exercism/exercism,https://github.com/exercism/exercism,NOASSERTION,,7613,2026-09-22,false,2026-12-11
+education,Education platforms and tutoring systems,domain,A,32,freeCodeCamp/freeCodeCamp,https://github.com/freeCodeCamp/freeCodeCamp,BSD-3-Clause,TypeScript,460181,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,RocketChat/Rocket.Chat,https://github.com/RocketChat/Rocket.Chat,NOASSERTION,TypeScript,46562,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,mattermost/mattermost,https://github.com/mattermost/mattermost,NOASSERTION,TypeScript,39839,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,zulip/zulip,https://github.com/zulip/zulip,Apache-2.0,Python,26430,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,WhiskeySockets/Baileys,https://github.com/WhiskeySockets/Baileys,NOASSERTION,TypeScript,11938,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,wwebjs/whatsapp-web.js,https://github.com/wwebjs/whatsapp-web.js,Apache-2.0,JavaScript,23049,2026-12-09,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,BotTender/BotTender,https://github.com/BotTender/BotTender,MIT,Python,2,2016-06-25,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,langbot-app/LangBot,https://github.com/langbot-app/LangBot,Apache-2.0,Python,22638,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,element-hq/element-web,https://github.com/element-hq/element-web,AGPL-3.0,TypeScript,13703,2026-12-11,false,2026-12-11
+messaging,Chat platform bots and messaging automation,ops,A,24,telegramdesktop/tdesktop,https://github.com/telegramdesktop/tdesktop,GPL-3.0,C++,33858,2026-12-11,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,outline/outline,https://github.com/outline/outline,NOASSERTION,TypeScript,41521,2026-12-10,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,docmost/docmost,https://github.com/docmost/docmost,AGPL-3.0,TypeScript,22638,2026-12-10,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,siyuan-note/siyuan,https://github.com/siyuan-note/siyuan,AGPL-3.0,TypeScript,47650,2026-12-11,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,logseq/logseq,https://github.com/logseq/logseq,AGPL-3.0,Clojure,45855,2026-12-11,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,AppFlowy-IO/AppFlowy,https://github.com/AppFlowy-IO/AppFlowy,AGPL-3.0,Dart,80260,2026-12-11,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,toeverything/AFFiNE,https://github.com/toeverything/AFFiNE,NOASSERTION,TypeScript,82748,2026-12-10,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,meilisearch/meilisearch,https://github.com/meilisearch/meilisearch,NOASSERTION,Rust,60191,2026-12-10,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,typesense/typesense,https://github.com/typesense/typesense,GPL-3.0,C++,27223,2026-11-27,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,BookStackApp/BookStack,https://github.com/BookStackApp/BookStack,MIT,PHP,19168,2026-12-11,false,2026-12-11
+knowledge-mgmt,Knowledge management and enterprise search,ops,A,28,requarks/wiki,https://github.com/requarks/wiki,AGPL-3.0,TypeScript,29482,2026-12-10,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,Trusted-AI/AIF360,https://github.com/Trusted-AI/AIF360,Apache-2.0,Python,2891,2026-06-15,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,fairlearn/fairlearn,https://github.com/fairlearn/fairlearn,MIT,Python,2318,2026-12-11,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,mlcommons/ailuminate,https://github.com/mlcommons/ailuminate,Apache-2.0,,87,2025-06-11,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,EthicalML/awesome-artificial-intelligence-regulation,https://github.com/EthicalML/awesome-artificial-intelligence-regulation,MIT,,1484,2026-12-04,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,dssg/aequitas,https://github.com/dssg/aequitas,MIT,Python,780,2026-05-12,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,microsoft/responsible-ai-toolbox,https://github.com/microsoft/responsible-ai-toolbox,MIT,TypeScript,1867,2026-12-10,false,2026-12-11
+model-governance,Model documentation and governance tooling,safety,S,24,openai/evals,https://github.com/openai/evals,NOASSERTION,Python,19873,2026-04-14,false,2026-12-11

@@ -1,0 +1,12 @@
+{
+  "appId": "com.cyberelias.skills",
+  "appName": "Skills Directory",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0e1116"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

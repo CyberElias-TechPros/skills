@@ -1,0 +1,23 @@
+{
+  "name": "Skills Directory",
+  "short_name": "Skills",
+  "description": "267 dated, licence-checked repositories, 53 roles and a 72-area planning system — offline.",
+  "id": "/",
+  "start_url": "./index.html#/search",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0d12",
+  "theme_color": "#0a0d12",
+  "categories": ["developer", "productivity", "education"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Search", "url": "./index.html#/search", "description": "Ask which repository to open" },
+    { "name": "Plan", "url": "./index.html#/plan", "description": "The 72-area planning checklist" },
+    { "name": "Capability audit", "url": "./index.html#/audit", "description": "Coverage for your roles" }
+  ]
+}

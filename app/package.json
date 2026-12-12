@@ -1,0 +1,22 @@
+{
+  "name": "skills-directory-app",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first Android app and PWA over the skills directory",
+  "scripts": {
+    "serve": "python3 -m http.server 8080",
+    "test": "node tests/parity.test.mjs && node tests/ui.test.mjs && node tests/planner-ui.test.mjs && node tests/planner-product-ui.test.mjs",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:build": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "jsdom": "^25.0.1"
+  }
+}
