@@ -45,6 +45,7 @@ say so — see each README's "What it will not do" section.
   skill path, an expiring share link, a sign-off, the digest, the export as a download, deletion, and
   the dead link afterwards. Thirteen steps; it fails at the first disagreement.
 - **Every user story, its route and its test:** [`USER-STORIES.md`](USER-STORIES.md) — 26 stories,
+- **The interface in French and Spanish, and where the boundary is:** [`I18N.md`](I18N.md) — keys are the English strings, content stays as authored, and how to add a language.
   each with the flow that serves it and the check that would fail if it broke, plus the four
   deliberate limits.
 - **What is deployable, and what is not:** [`DEPLOY.md`](DEPLOY.md) — the app is a static site

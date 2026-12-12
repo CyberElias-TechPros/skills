@@ -122,6 +122,9 @@ there is nothing to 404 and nothing to load. The identity is computed:
 - **Storage that can migrate**: schema 2, `sd.v1` upgraded on read, unknown values dropped, refused
   writes surfaced rather than swallowed.
 - **A CSP** as a `<meta>` (any host) and a header (Vercel), and scheme-checked row URLs.
+- **Three interface languages.** English, French and Spanish under More → Language, remembered, with
+  "Automatic" following the browser. Keys are the English strings, so a missing translation falls
+  back to readable English; catalogue text stays as authored. `docs/I18N.md` states the boundary.
 
 The story-by-story map — route, code, test and the deliberate limits — is
 [`docs/USER-STORIES.md`](../docs/USER-STORIES.md).

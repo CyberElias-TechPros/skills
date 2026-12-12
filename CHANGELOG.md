@@ -4,6 +4,22 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the interface in three languages
+
+The app was English-only. Every label, button, status and message now has a French and a Spanish
+translation, chosen under More → Language and remembered with the rest of the settings.
+
+### Added
+
+- **English, French, Spanish and "Automatic"** (which follows the browser). `<html lang>` follows the
+  choice, so a screen reader pronounces the interface correctly.
+- **A coverage test, not a promise.** `t()` records every key the interface asks for; the test suite
+  walks all thirteen routes and fails with a list of any key either dictionary is missing — 144 keys
+  today.
+- **`docs/I18N.md`** states the boundary: interface text translates, catalogue content does not,
+  because it is data with a source and a verified date, and dates stay ISO so they are never
+  ambiguous.
+
 ## Unreleased — the account page worth showing
 
 The product pages (`planner/product/web/`) carried the plan a reviewer sees after a scan; the

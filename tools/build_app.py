@@ -28,7 +28,7 @@ from router.search import ALIASES, STOPWORDS  # noqa: E402
 
 APP = os.path.join(ROOT, "app")
 WWW = os.path.join(APP, "www")
-SHELL = ["index.html", "styles.css", "app.js", "core.js", "lang.js",
+SHELL = ["index.html", "styles.css", "app.js", "core.js", "i18n.js", "lang.js",
          "manifest.webmanifest", "sw.js"]
 MASTER = os.path.join(ROOT, "app-planning", "MASTER.md")
 

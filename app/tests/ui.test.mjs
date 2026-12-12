@@ -284,9 +284,73 @@ const migrated = JSON.parse(window.localStorage.getItem('sd.v2') || '{}');
 check('an old store is migrated, not lost', migrated.schema === 2 && migrated.favourites?.length === 1, JSON.stringify({ schema: migrated.schema, favs: migrated.favourites?.length }));
 check('migration keeps what it understands and drops what it does not', migrated.plan?.A1 === 'done' && migrated.plan?.B2 === undefined, JSON.stringify(migrated.plan));
 
+
+// ---------------------------------------------------------------- i18n
+
+const i18n = await import('../i18n.js');
+
+check('the interface starts in English', window.document.documentElement.getAttribute('lang') === 'en',
+  window.document.documentElement.getAttribute('lang'));
+check('the skip link is translated through data-i18n', text('.skip-link') === 'Skip to content', text('.skip-link'));
+check('an unknown key falls back to the English it was written in',
+  i18n.t('Nothing here is a key') === 'Nothing here is a key');
+i18n.requested.delete('Nothing here is a key');   // a deliberate miss is not a string the UI owes a translation
+check('interpolation fills named slots',
+  i18n.t('{n} repos · verified {date}', { n: 267, date: '2026-12-10' }) === '267 repos · verified 2026-12-10',
+  i18n.t('{n} repos · verified {date}', { n: 267, date: '2026-12-10' }));
+
+go('#/more');
+const french = $('[data-action="lang"][data-lang="fr"]');
+check('More offers a language picker', !!french);
+click(french);
+
+check('French sets the document language', window.document.documentElement.getAttribute('lang') === 'fr',
+  window.document.documentElement.getAttribute('lang'));
+check('the tab bar speaks French', [...window.document.querySelectorAll('.tabbar span')].map((n) => n.textContent).includes('Rechercher'),
+  [...window.document.querySelectorAll('.tabbar span')].map((n) => n.textContent).join(','));
+check('the skip link follows the language', text('.skip-link') === 'Aller au contenu', text('.skip-link'));
+check('the choice is written to storage', JSON.parse(window.localStorage.getItem('sd.v2')).lang === 'fr');
+check('the stat labels translate', (go('#/search'), true) && text('.stats').includes('dépôts'), text('.stats'));
+check('the hero heading translates and keeps its emphasis', text('.hero h2').includes('dépôt'), text('.hero h2'));
+check('the placeholder translates', $('#q').getAttribute('placeholder').startsWith('ex.'), $('#q').getAttribute('placeholder'));
+
+go('#/plan');
+check('plan statuses are words a reader knows', text('.status-btn').includes('Ouvert'), text('.status-btn'));
+check('the plan buttons translate', text('#view .btn[data-action="export"]') === 'Exporter le plan');
+
+go('#/repo/gatling/gatling');
+check('row facts are labelled in the language', text('#view .kv').includes('Licence') && text('#view .kv').includes('État'),
+  text('#view .kv').slice(0, 80));
+
+// Spanish, then back to English, so the picker is not a one-way door.
+go('#/more');
+click($('[data-action="lang"][data-lang="es"]'));
+check('Spanish is available too', window.document.documentElement.getAttribute('lang') === 'es',
+  window.document.documentElement.getAttribute('lang'));
+go('#/more');
+click($('[data-action="lang"][data-lang="en"]'));
+check('English can be chosen back', window.document.documentElement.getAttribute('lang') === 'en');
+check('the automatic option is offered as well', !!$('[data-action="lang"][data-lang="auto"]'));
+
+go('#/search');
+check('the search screen returns to English', text('.hero h2').includes('repository'), text('.hero h2'));
+
+// Every key the interface asked for while walking every route must exist in both dictionaries.
+i18n.setLang('fr');
+for (const route of ['#/search', '#/packs', '#/pack/PLT', '#/roles', '#/role/BE', '#/plan', '#/area/A1',
+  '#/more', '#/audit', '#/compare', '#/saved', '#/about', '#/repo/gatling/gatling']) go(route);
+const { requested, DICTS } = i18n;
+const untranslated = [...requested].filter((key) => !(key in DICTS.fr) || !(key in DICTS.es));
+check(`every interface string has a French and a Spanish translation (${requested.size} keys)`,
+  untranslated.length === 0, untranslated.join(' | '));
+i18n.setLang('en');
+go('#/search');
+
+
 // ---------------------------------------------------------------- report
 for (const item of checks) {
   console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);
 }
+
 console.log(`\n${checks.length - failures}/${checks.length} UI checks passed`);
 if (failures) process.exit(1);

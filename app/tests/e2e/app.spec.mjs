@@ -96,6 +96,28 @@ test.describe('the app in a browser', () => {
     await expect(page.locator('#view h2')).toContainText(/roles/i);
   });
 
+
+  test('the language can be changed and is remembered', async ({ page }) => {
+    await page.goto('/#/more');
+    await page.locator('[data-action="lang"][data-lang="fr"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('.tabbar')).toContainText('Rechercher');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('.tabbar')).toContainText('Rechercher');
+  });
+
+  test('no serious accessibility violations in French either', async ({ page }) => {
+    await page.goto('/#/more');
+    await page.locator('[data-action="lang"][data-lang="fr"]').click();
+    await page.goto('/#/search');
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    const serious = results.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact));
+    expect(serious, JSON.stringify(serious.map((v) => v.id))).toEqual([]);
+  });
+
   for (const route of ROUTES) {
     test(`no serious accessibility violations on ${route}`, async ({ page }) => {
       await page.goto(`/${route}`);
