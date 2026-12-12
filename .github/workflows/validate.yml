@@ -196,6 +196,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: App bundle is regenerated
         run: python3 tools/build_app.py --check
+      - name: Build the bundle the bundle tests read
+        run: python3 tools/build_app.py
       - name: Atlas page is regenerated
         run: python3 tools/build_site.py --check
       - name: Bundle matches the catalogue

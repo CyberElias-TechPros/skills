@@ -83,6 +83,8 @@ class Page(HTMLParser):
 class PrerenderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not os.path.isdir(WWW) or not os.path.isfile(os.path.join(WWW, "index.html")):
+            raise unittest.SkipTest("app/www has not been built: run python3 tools/build_app.py")
         cls.pages = pages()
         cls.parsed = {name: Page() for name in cls.pages}
         for name, parsed in cls.parsed.items():

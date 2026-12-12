@@ -215,7 +215,8 @@ function routePath(route = state.route) {
     case 'pack': return slugPath('pack', route.arg);
     case 'role': return slugPath('role', route.arg);
     case 'area': return slugPath('area', route.arg);
-    case 'search': return `/${searchQuery()}`;
+    // A legacy hash carries its own query string; the path it becomes must carry it too.
+    case 'search': return `/${searchQuery(route.params)}`;
     default: return VIEW_PATHS.includes(route.name) ? `/${route.name}/` : '/';
   }
 }
@@ -243,14 +244,16 @@ function applyRoute(route) {
 }
 
 // A search is a URL someone can send: query and filters in the query string, on `/search`.
-function searchQuery() {
+function searchQuery(from = null) {
   const params = new URLSearchParams();
-  if (state.query.trim()) params.set('q', state.query.trim());
-  if (state.licence !== 'any') params.set('licence', state.licence);
-  if (state.agentOnly) params.set('agent', '1');
-  if (state.activeOnly) params.set('active', '1');
-  const query = params.toString();
-  return query ? `search?${query}` : '';
+  const query = from ? String(from.get('q') || '').trim() : state.query.trim();
+  const licence = from ? from.get('licence') : state.licence;
+  if (query) params.set('q', query);
+  if (licence && licence !== 'any') params.set('licence', licence);
+  if (from ? from.get('agent') === '1' : state.agentOnly) params.set('agent', '1');
+  if (from ? from.get('active') === '1' : state.activeOnly) params.set('active', '1');
+  const built = params.toString();
+  return built ? `search?${built}` : '';
 }
 
 function syncUrl() {

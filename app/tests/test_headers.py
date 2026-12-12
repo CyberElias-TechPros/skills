@@ -29,6 +29,8 @@ def read(path: str) -> str:
 class HeadersTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if not os.path.isfile(os.path.join(WWW, "_headers")):
+            raise unittest.SkipTest("app/www has not been built: run python3 tools/build_app.py")
         cls.html = read(os.path.join(WWW, "index.html"))
         cls.sw = read(os.path.join(WWW, "sw.js"))
         cls.headers = read(os.path.join(WWW, "_headers"))

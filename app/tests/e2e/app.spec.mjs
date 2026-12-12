@@ -33,6 +33,7 @@ test.describe('the app in a browser', () => {
 
   test('a pasted search link restores the words and the filter', async ({ page }) => {
     await page.goto('/#/search?q=accessibility&licence=permissive');
+    await expect(page).toHaveURL(/q=accessibility/);
     await expect(page.locator('#q')).toHaveValue('accessibility');
     await expect(page.locator('[data-action="filter"][data-key="licence"][data-value="permissive"]'))
       .toHaveAttribute('aria-pressed', 'true');
@@ -60,7 +61,7 @@ test.describe('the app in a browser', () => {
     await page.goto('/#/plan');
     await page.keyboard.press('/');
     await expect(page.locator('#q')).toBeFocused();
-    await expect(page).toHaveURL(/#\/search/);
+    await expect(page).toHaveURL(/(\/|\/search)$/);
   });
 
   test('a plan area keeps its status across a reload', async ({ page }) => {
