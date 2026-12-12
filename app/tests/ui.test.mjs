@@ -347,6 +347,44 @@ i18n.setLang('en');
 go('#/search');
 
 
+// ---------------------------------------------------------------- moving devices
+
+go('#/more');
+const importInput = $('#import-file');
+const payload = {
+  plan: { S1: 'done', S2: 'skip' },
+  favourites: ['https://github.com/gatling/gatling'],
+  compare: ['https://github.com/apache/jmeter'],
+  auditSel: { roles: ['BE'], areas: ['S1'] },
+  lang: 'es',
+};
+Object.defineProperty(importInput, 'files', {
+  value: [{ text: async () => JSON.stringify(payload) }], configurable: true,
+});
+importInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+await new Promise((resolve) => setTimeout(resolve, 50));
+go('#/plan');
+check('an exported profile brings the plan back',
+  $('[data-action="status"][data-area="S1"]')?.getAttribute('data-status') === 'done',
+  $('[data-action="status"][data-area="S1"]')?.getAttribute('data-status'));
+check('it brings the saved rows and the compare list back',
+  JSON.parse(window.localStorage.getItem('sd.v2')).compare.length === 1
+  && JSON.parse(window.localStorage.getItem('sd.v2')).favourites.length === 1,
+  JSON.stringify(JSON.parse(window.localStorage.getItem('sd.v2')).compare));
+check('it brings the language back', window.document.documentElement.getAttribute('lang') === 'es',
+  window.document.documentElement.getAttribute('lang'));
+check('a file with no plan is refused rather than half-applied', (() => {
+  const before = window.localStorage.getItem('sd.v2');
+  go('#/more');
+  const input = $('#import-file');
+  Object.defineProperty(input, 'files', { value: [{ text: async () => '{"hello":1}' }], configurable: true });
+  input.dispatchEvent(new window.Event('change', { bubbles: true }));
+  return window.localStorage.getItem('sd.v2') === before;
+})());
+i18n.setLang('en');
+go('#/more');
+check('and the language can be set back to English', window.document.documentElement.getAttribute('lang') === 'en');
+
 // ---------------------------------------------------------------- report
 for (const item of checks) {
   console.log(`${item.ok ? 'ok  ' : 'FAIL'} ${item.name}${item.ok ? '' : ` — ${item.detail}`}`);

@@ -4,6 +4,37 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — a release you could actually ship
+
+Three gaps were left in the production pass, each with a reason. Two are now closed and the third is
+written down instead of pretended away.
+
+### Added
+
+- **Signed Android releases.** `app/android/app/build.gradle` reads a keystore from
+  `app/android/keystore.properties` (gitignored) or from `SKILLS_KEYSTORE*` environment variables,
+  warns loudly when neither is present, and never produces a release build that pretends to be
+  signed. `sh tools/build_apk.sh release` builds and prints the APK and AAB paths;
+  `docs/APK-RELEASE.md` has the keytool command, the four CI secrets, and the pre-upload checklist —
+  including that losing the key means nobody can ever update the app.
+- **A signed CI job.** `.github/workflows/android.yml` gains `signed`, gated on the secrets, which
+  decodes the keystore, builds, and then runs `apksigner verify --print-certs` — a build that is not
+  actually signed fails there rather than at the upload.
+- **The store listing, prepared.** `store/listing/en-US/` holds title, short and full description and
+  "what's new" within Play's limits, and `store/listing/README.md` lists the five screenshots to take
+  and why each one: mock-ups would misrepresent the product, so they are the one part left to a
+  device.
+- **A privacy policy to publish.** `docs/PRIVACY.md` — nothing collected, nothing sent, what is in
+  `localStorage`, what the refresh workflow calls, and how to delete it.
+
+### Changed
+
+- **Export/import now moves the whole profile**, not just the plan: plan statuses, saved rows, the
+  compare list, the audit selection and the interface language. The file is named
+  `skills-directory-profile-<date>.json`, and import is still all-or-nothing — a file with no plan is
+  refused rather than half-applied. `docs/SYNC.md` states what that means and what a real backend
+  would take.
+
 ## Unreleased — the interface in three languages
 
 The app was English-only. Every label, button, status and message now has a French and a Spanish

@@ -46,6 +46,9 @@ say so — see each README's "What it will not do" section.
   the dead link afterwards. Thirteen steps; it fails at the first disagreement.
 - **Every user story, its route and its test:** [`USER-STORIES.md`](USER-STORIES.md) — 26 stories,
 - **The interface in French and Spanish, and where the boundary is:** [`I18N.md`](I18N.md) — keys are the English strings, content stays as authored, and how to add a language.
+- **Releasing the Android app:** [`APK-RELEASE.md`](APK-RELEASE.md) — the keystore, the signed build, the CI secrets, and what is not automated.
+- **Moving your work between devices:** [`SYNC.md`](SYNC.md) — the exported file is the sync story; what a real backend would need, written down.
+- **Privacy:** [`PRIVACY.md`](PRIVACY.md) — nothing collected, nothing sent; the text to publish with a store listing.
   each with the flow that serves it and the check that would fail if it broke, plus the four
   deliberate limits.
 - **What is deployable, and what is not:** [`DEPLOY.md`](DEPLOY.md) — the app is a static site

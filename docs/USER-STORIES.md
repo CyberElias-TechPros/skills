@@ -38,9 +38,14 @@ The app is a static bundle: no account, no server, no network at runtime. "Local
 
 ## Deliberate limits, and the story they close
 
-- **No account, no sync.** Story 8 and 12 are local by design; export/import (13) is the sync story.
-  A server would need a backend, a policy and a data-protection note — the product in `planner/` is
-  where that lives, not the catalogue app.
+- **No account, no sync.** Story 8 and 12 are local by design; export/import (13) is the sync story,
+  and since this page was written it carries the whole profile — plan, saved rows, compare list,
+  audit selection and language. `docs/SYNC.md` states the boundary and, in five steps, what a real
+  backend with per-area merging would take. A server would need a backend, a policy and a
+  data-protection note — the product in `planner/` is where that lives, not the catalogue app.
+- **No machine-translated content.** The interface ships in English, French and Spanish (20 checks in
+  `ui.test.mjs` prove coverage); repository descriptions stay as authored. `docs/I18N.md` says why and
+  how to add a language.
 - **No telemetry.** Nothing is sent anywhere, which is why 25 is the one failure path the suite cannot
   assert: there is no crash reporter to assert against. The button exists; a human has to press it.
 - **No fuzzy typo tolerance beyond aliases.** Ranking is deterministic and explainable; a miss is

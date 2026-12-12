@@ -1,0 +1,5 @@
+- The interface now speaks English, French and Spanish; choose it under More.
+- Every row has its own page: licence class, state, quality, verification date and what it can serve.
+- Shareable searches: the query and filters live in the address bar.
+- Export and import now move your whole profile: plan, saved rows, comparison, audit selection and language.
+- A new version can be reloaded from inside the app instead of waiting for the store.

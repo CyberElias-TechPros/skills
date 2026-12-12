@@ -38,7 +38,9 @@ Release signing is deliberately not automated here — add a keystore via GitHub
 `release` build type if you want a Play Store upload. Debug builds are signed with the standard
 debug key, which is why Android warns about unknown sources when you install one.
 
-**Releasing.** Pushing a tag that starts with `v` builds the APK and uploads it to the matching
+**Releasing.** `sh tools/build_apk.sh release` produces a signed APK and AAB when a keystore is
+configured — [`docs/APK-RELEASE.md`](../docs/APK-RELEASE.md) has the keytool command, the CI secrets
+and the pre-upload checklist; `store/listing/` has the texts. Pushing a tag that starts with `v` builds the APK and uploads it to the matching
 GitHub release, creating the release first if the tag arrives before it. If the tag was made in
 the web UI and no workflow ran, dispatch it directly:
 
@@ -131,7 +133,8 @@ The story-by-story map — route, code, test and the deliberate limits — is
 
 `app/tests/ui.test.mjs` drives all of it in jsdom — 86 checks today, including the theme cycle, the
 keyboard shortcut, the live region, the tiles, the sigils, the row page and its report link, pasted
-search links, copy-link, focus on route change, the storage migration, and that the spotlight is the
+search links, copy-link, focus on route change, the storage migration, the three languages and their
+coverage test, and a profile exported on one device arriving on another, and that the spotlight is the
 data's pick and not a favourite — so a redesign that breaks a promise fails CI.
 
 ## How it is built
@@ -159,7 +162,7 @@ resource. `python3 tools/build_app.py --check` fails CI if any tracked output is
 
 ```console
 python3 -m unittest discover -s app/tests -t .   # 8 bundle checks against the CSVs
-cd app && npm test                               # 14 parity cases + 86 jsdom UI checks
+cd app && npm test                               # 14 parity cases + 111 jsdom UI checks
 cd app && npm run test:e2e                       # real Chromium: flows, keyboard, offline, axe
 ```
 

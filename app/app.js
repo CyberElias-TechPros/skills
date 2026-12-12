@@ -906,8 +906,12 @@ const actions = {
     const payload = {
       exported: new Date().toISOString().slice(0, 10),
       catalogue: state.data.generated,
+      // Everything a person would miss on a new device: it is the whole "sync" this app offers.
       plan: state.plan,
       favourites: [...state.favourites],
+      compare: state.compare,
+      auditSel: state.auditSel,
+      lang: state.lang,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1003,8 +1007,20 @@ document.addEventListener('change', async (event) => {
     if (payload.plan && typeof payload.plan === 'object') {
       state.plan = payload.plan;
       if (Array.isArray(payload.favourites)) state.favourites = new Set(payload.favourites);
+      if (Array.isArray(payload.compare)) {
+        state.compare = payload.compare.filter((url) => typeof url === 'string').slice(0, 4);
+      }
+      if (payload.auditSel && typeof payload.auditSel === 'object') {
+        const list = (value) => (Array.isArray(value) ? value.filter((id) => typeof id === 'string') : []);
+        state.auditSel = { roles: list(payload.auditSel.roles), areas: list(payload.auditSel.areas) };
+      }
+      if (['auto', 'en', 'fr', 'es'].includes(payload.lang)) {
+        state.lang = payload.lang;
+        setLang(state.lang);
+      }
       saveStored();
       render();
+      applyStaticStrings();
       toast(t('Plan imported'));
     } else {
       toast(t('That file has no plan in it'));
