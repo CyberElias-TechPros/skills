@@ -35,7 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -44,8 +44,18 @@ jobs:
       # lags by a release, so install the platform the build actually asks for.
       - name: Install the Android 16 platform
         run: |
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
-          sdkmanager --list_installed | grep -E "platforms;android-36|build-tools;36" || true
+          set +e
+          SDKMANAGER="$(command -v sdkmanager)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::warning::sdkmanager not found; letting Gradle resolve API 36 itself"
+            exit 0
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
       - uses: actions/setup-python@v5
         with:
@@ -119,7 +129,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -128,8 +138,18 @@ jobs:
       # lags by a release, so install the platform the build actually asks for.
       - name: Install the Android 16 platform
         run: |
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
-          sdkmanager --list_installed | grep -E "platforms;android-36|build-tools;36" || true
+          set +e
+          SDKMANAGER="$(command -v sdkmanager)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::warning::sdkmanager not found; letting Gradle resolve API 36 itself"
+            exit 0
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
       - uses: actions/setup-python@v5
         with:
