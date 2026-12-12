@@ -214,3 +214,213 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
 /* The skills view uses the composer grid; number inputs should match the selects. */
 #skill-hours { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line);
   border-radius: 8px; background: #fff; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Refinement: depth, motion, a dark room, and a plan that reads like a document.
+   Additive only — every selector above still applies, and nothing here changes
+   a class name or the markup the tests drive.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --shadow-sm: 0 1px 2px rgb(20 19 15 / .05);
+  --shadow-md: 0 10px 24px -18px rgb(20 19 15 / .45), 0 1px 0 rgb(255 255 255 / .6) inset;
+  --shadow-lg: 0 30px 60px -34px rgb(20 19 15 / .5);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --radius-lg: 16px;
+  --rail: 268px;
+  color-scheme: light;
+}
+
+body {
+  background-image:
+    radial-gradient(60rem 30rem at 8% -8%, rgb(180 64 42 / .06), transparent 60%),
+    radial-gradient(50rem 26rem at 100% 0%, rgb(31 107 69 / .05), transparent 55%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: rgb(180 64 42 / .18); }
+
+a { text-underline-offset: 2px; transition: color 120ms var(--ease); }
+a:hover { color: #8e2f1f; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+button, input, textarea, select {
+  transition: border-color 140ms var(--ease), background 140ms var(--ease),
+    box-shadow 180ms var(--ease), transform 140ms var(--ease);
+}
+
+button:hover:not(:disabled) { box-shadow: var(--shadow-sm); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button.primary { box-shadow: var(--shadow-md); }
+button.primary:hover:not(:disabled) { box-shadow: var(--shadow-lg); }
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(180 64 42 / .12);
+}
+
+/* chrome: the hairline that holds the page together */
+.top {
+  background: rgb(247 245 239 / .82);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 1px 0 rgb(20 19 15 / .04);
+}
+
+/* landing: the one place that is allowed to be loud */
+.hero { position: relative; }
+.hero h1 { letter-spacing: -0.035em; text-wrap: balance; }
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(100deg, var(--accent), var(--amber));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; }
+.eyebrow::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgb(180 64 42 / .12);
+}
+.card {
+  box-shadow: var(--shadow-md);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
+}
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.grid3 .card .step { letter-spacing: .12em; }
+.sample { box-shadow: var(--shadow-md); }
+.price-card { box-shadow: var(--shadow-md); }
+.price-card.feature {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-lg);
+}
+.price-card .amount { letter-spacing: -0.03em; }
+.price-card li::before { content: '✓'; left: 2px; font-size: 11px; }
+
+/* the workspace: sidebar, document, and the plan read as a document */
+.side { box-shadow: 1px 0 0 rgb(20 19 15 / .02) inset; }
+.project { transition: background 140ms var(--ease), border-color 140ms var(--ease); }
+.project[aria-current="true"] { box-shadow: var(--shadow-sm); }
+
+.main h1 { text-wrap: balance; }
+.section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: -0.025em;
+}
+.section h3 { letter-spacing: -0.01em; }
+.section p { line-height: 1.65; }
+.section > p:first-of-type { font-size: 15.5px; }
+
+.snav {
+  position: sticky;
+  top: 49px;
+  z-index: 20;
+  background: rgb(247 245 239 / .92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding-top: 8px;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.snav button { transition: background 140ms var(--ease), color 140ms var(--ease); }
+.snav button:hover { background: rgb(20 19 15 / .05); }
+
+table { font-variant-numeric: tabular-nums; }
+th { background: var(--card); position: sticky; top: 0; z-index: 1; }
+tbody tr { transition: background 120ms var(--ease); }
+.scroll { box-shadow: var(--shadow-sm); border-radius: 10px; }
+
+.area-tag, .area-chip { transition: all 120ms var(--ease); }
+.banner { border-left-width: 3px; border-radius: 10px; }
+.banner.bad { border-left-color: var(--accent); }
+
+.progress { box-shadow: var(--shadow-md); }
+.bar span { background: linear-gradient(90deg, var(--accent), var(--amber)); }
+
+.modal-backdrop { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade-in 160ms var(--ease) both; }
+.modal { box-shadow: var(--shadow-lg); animation: rise-in 220ms var(--ease-out) both; }
+.toast { animation: toast-in 220ms var(--ease-out) both; box-shadow: var(--shadow-lg); }
+
+.clarify { box-shadow: var(--shadow-md); }
+.comment { border-left-width: 2px; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px) scale(.99); } }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* ── a dark room, for people who work at night ─────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #f3efe4;
+    --ink-soft: #c8c2b3;
+    --ink-faint: #948d7d;
+    --paper: #131210;
+    --card: #1b1a16;
+    --line: #2f2c25;
+    --line-soft: #26231d;
+    --accent: #e5714f;
+    --accent-soft: #2a1b16;
+    --green: #6fd39c;
+    --green-soft: #16241c;
+    --amber: #e0b168;
+    --amber-soft: #26200f;
+    --blue: #8fb6d6;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / .5);
+    --shadow-md: 0 10px 24px -16px rgb(0 0 0 / .8), 0 1px 0 rgb(255 255 255 / .04) inset;
+    --shadow-lg: 0 30px 60px -30px rgb(0 0 0 / .85);
+  }
+
+  body {
+    background-image:
+      radial-gradient(60rem 30rem at 8% -8%, rgb(229 113 79 / .10), transparent 60%),
+      radial-gradient(50rem 26rem at 100% 0%, rgb(111 211 156 / .06), transparent 55%);
+  }
+
+  ::selection { background: rgb(229 113 79 / .28); }
+  a:hover { color: #ff8d6b; }
+  code { background: rgb(255 255 255 / .06); }
+  .top { background: rgb(19 18 16 / .82); }
+  .side { background: #16150f; }
+  .snav { background: rgb(19 18 16 / .92); }
+  .snav button:hover { background: rgb(255 255 255 / .06); }
+  .sample, .clarify, .delta, #skill-hours, .clarify .ask select, .clarify .ask textarea { background: var(--card); color: var(--ink); }
+  .banner.info { border-color: #26384a; background: #14202b; }
+  .modal-backdrop { background: rgb(0 0 0 / .6); }
+  .price-card.feature { box-shadow: 0 0 0 1px var(--accent), var(--shadow-lg); }
+}
+
+/* ── printing a plan is a real thing people do ─────────────────────────── */
+
+@media print {
+  body { background: #fff; color: #000; }
+  .top, .side, .snav, .versions, .section-bar, .toast, .modal-backdrop, .skip-link, .clarify, .actions-row { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; }
+  .section { break-inside: avoid; }
+  .card, .sample, .progress { box-shadow: none; border-color: #ccc; }
+  a { color: #000; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

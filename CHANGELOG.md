@@ -4,6 +4,28 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — the account page worth showing
+
+The product pages (`planner/product/web/`) carried the plan a reviewer sees after a scan; the
+styling had not kept up with the rest of the repository's screens. This is presentation only — no
+selector the tests assert on was renamed and no behaviour changed.
+
+### Changed
+
+- **Tokens, not one-offs.** `--shadow-sm/md/lg`, `--ease`, `--ease-out`, `--radius-lg` and `--rail`
+  join the palette, so elevation and motion are decisions, not per-rule numbers.
+- **A surface with depth.** A radial wash behind the page, `optimizeLegibility`, an accent
+  `::selection`, animated `:focus-visible` rings, and hover/focus transitions on buttons and fields.
+- **A header that stays.** `.top` is sticky with blur and saturation, the section nav (`.snav`)
+  sticks under it with a mask fade, and table headers stick while the numbers scroll.
+- **Cards that respond.** `.card` lifts on hover; `.price-card.feature` gets an accent ring and `✓`
+  bullets; bars are gradients; figures use tabular numerals so columns line up.
+- **Motion that means something.** Modals fade in, sheets rise, toasts slide — each 120–240 ms and
+  all of it cancelled under `prefers-reduced-motion`.
+- **Two more media.** A full dark palette under `prefers-color-scheme: dark`, and a print sheet that
+  drops the chrome and keeps rows from breaking across pages. `index.html` declares
+  `color-scheme: light dark` and both `theme-color` values so mobile browsers tint the bar correctly.
+
 ## Unreleased — production paths, not just features
 
 The app worked; it did not yet behave like something you would ship. This closes the gaps a release
