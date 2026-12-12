@@ -9,7 +9,7 @@ name: refresh
 
 on:
   schedule:
-    - cron: "0 6 1 1,4,7,10 *"   # quarterly, 06:00 UTC on the 1st
+    - cron: "0 6 1 * *"          # monthly, 06:00 UTC on the 1st: the claim is 45 days old at most
   workflow_dispatch:
 
 permissions:

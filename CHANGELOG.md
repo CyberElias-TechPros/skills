@@ -4,6 +4,43 @@ Dated, because the catalogue's value is that its claims carry a date. Versions f
 [semantic versioning](https://semver.org/) for the tooling; the catalogue itself is re-verified
 rather than versioned.
 
+## Unreleased — a launch you can answer for
+
+The catalogue could be crawled; it could not yet be *launched*. There was no privacy page at a URL, no
+way back into a forgotten account, no security headers on the product, no backup procedure that had
+been restored, and the Android target was two API levels behind what Play accepts.
+
+### Added
+
+- **Five generated trust pages** in `app/www` — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
+  `/licences/` — written as Markdown in `docs/legal/` and rendered by `tools/legal.py`, so the
+  published page and the source cannot drift. They carry canonicals, breadcrumbs and the site
+  navigation, and the footer now links them from every catalogue page.
+- **`/.well-known/security.txt`**, generated when `site.config.json` has a `baseUrl` (a `Contact` needs
+  a real domain).
+- **Password reset and email verification** in the planner product: a hashed, single-use, 30-minute
+  reset token; a seven-day verification token; a reset link that opens a plain HTML form with no
+  JavaScript; a resend endpoint; and every other session ended when a password changes. 13 tests cover
+  the path, including that `/api/auth/forgot` answers identically for an address with and without an
+  account.
+- **Security headers on every product response**: CSP with no inline script, `frame-ancestors 'none'`,
+  `nosniff`, `Referrer-Policy`, `Permissions-Policy`, and HSTS when the proxy says HTTPS.
+- **`deploy/`**: a systemd unit with a hardened sandbox, a Caddy config, a nightly backup script with
+  `integrity_check` and an offsite copy, and a restore drill that boots the product against the copy.
+- **`docs/OPERATIONS.md`**: the register of accounts and fingerprints, six runbooks, the monitoring
+  matrix, the cadence, and the deadlines that bite.
+- **`.github/dependabot.yml`** for pip, npm and Actions.
+
+### Changed
+
+- **Android targets API 36.** `compileSdkVersion`/`targetSdkVersion` are 36, AGP is 8.9.2 and Gradle
+  8.11.1, and CI installs the platform. Play has required API 36 for new apps and updates since
+  2026-08-31; `targetSdk 34` could not be uploaded at all.
+- **The catalogue re-verifies monthly**, not quarterly: the claim is dated, and 45 days is the window
+  in which it is still true. `build_app.py` now warns when the date is older than that.
+- **`vercel.json`** sends `no-cache` for the five legal pages too, and `app/www/_headers` follows.
+- Test counts: app unittests 31 → 37, planner 237 → 257.
+
 ## Unreleased — a URL for every row
 
 The app was one indexable page: it rendered from JSON in the browser, all of its views lived behind

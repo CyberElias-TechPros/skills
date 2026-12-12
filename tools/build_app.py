@@ -9,6 +9,7 @@ cannot drift from the catalogue without `--check` failing in CI.
 from __future__ import annotations
 
 import argparse
+import datetime
 import glob
 import hashlib
 import json
@@ -23,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from router.data import load  # noqa: E402
-from tools import prerender  # noqa: E402
+from tools import legal, prerender  # noqa: E402
 from router import search as search_mod  # noqa: E402
 from router.search import ALIASES, STOPWORDS  # noqa: E402
 
@@ -465,19 +466,44 @@ def outputs() -> dict[str, bytes]:
     shell = files[os.path.join(WWW, "index.html")].decode("utf-8")
     for rel, content in prerender.pages(data, shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
+    # The pages a launch is judged on: generated from docs/legal/, so the published text and the
+    # source cannot disagree.
+    for rel, content in legal.pages(shell, base).items():
+        files[os.path.join(WWW, *rel.split("/"))] = content
     files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
-    sitemap = prerender.sitemap(data, base)
+    sitemap = prerender.sitemap(data, base, legal.PATHS)
     if sitemap is not None:
         files[os.path.join(WWW, "sitemap.xml")] = sitemap
+    security = legal.security_txt(base)
+    if security is not None:
+        files[os.path.join(WWW, ".well-known", "security.txt")] = security
 
     files[os.path.join(WWW, "_headers")] = headers_file()
     android_outputs(files)
     return files
 
 
+def freshness_warning(days: int = 45) -> Optional[str]:
+    """The catalogue's claim is dated. Say so when the date is old enough to mislead."""
+    try:
+        with open(os.path.join(APP, "data", "catalogue.json"), encoding="utf-8") as handle:
+            generated = json.load(handle).get("generated") or ""
+        stamp = datetime.date.fromisoformat(generated)
+    except (OSError, ValueError, TypeError):
+        return None
+    age = (datetime.date.today() - stamp).days
+    if age <= days:
+        return None
+    return (f"catalogue verified {generated} is {age} days old; the 45-day freshness rule needs "
+            f"'python3 directory/verify.py' and a rebuild before this is published")
+
+
 def main(check: bool = False) -> int:
     files = outputs()
     changed = []
+    warning = freshness_warning()
+    if warning:
+        print("warning: " + warning, file=sys.stderr)
     # Views that no longer exist must not linger in the bundle as browsable pages.
     if os.path.isdir(WWW):
         for root, _dirs, names in os.walk(WWW):

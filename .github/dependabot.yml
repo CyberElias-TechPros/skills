@@ -1,0 +1,31 @@
+version: 2
+# Updates arrive as pull requests that must pass the same suites as any other change. A version bump
+# that breaks a test is information, not an emergency: read it, fix it, then merge.
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      python-patch:
+        applies-to: version-updates
+        update-types: ["patch"]
+
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      app-patch:
+        applies-to: version-updates
+        update-types: ["patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 2

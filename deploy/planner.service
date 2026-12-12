@@ -1,0 +1,34 @@
+[Unit]
+Description=planner product (one process, one SQLite file)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=planner
+Group=planner
+WorkingDirectory=/srv/planner
+EnvironmentFile=/etc/planner.env
+ExecStart=/srv/planner/.venv/bin/python -m planner serve --port 8080 --db /var/lib/planner/planner.db
+Restart=always
+RestartSec=2
+# A crash loop should stop, not spin: 5 starts in 60 seconds is a bug, not a blip.
+StartLimitBurst=5
+StartLimitIntervalSec=60
+TimeoutStopSec=20
+
+# The product needs its data directory and nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/var/lib/planner
+
+[Install]
+WantedBy=multi-user.target

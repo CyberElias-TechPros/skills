@@ -35,10 +35,27 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
+
+      # Play requires API 36 for new apps and updates (since 2026-08-31). The SDK image on the runner
+      # lags by a release, so install the platform the build actually asks for.
+      - name: Install the Android 16 platform
+        run: |
+          set +e
+          SDKMANAGER="$(command -v sdkmanager)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::warning::sdkmanager not found; letting Gradle resolve API 36 itself"
+            exit 0
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
       - uses: actions/setup-python@v5
         with:
@@ -71,6 +88,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
+
+      # Play accepts nothing below API 36 (since 2026-08-31). Read it out of the artifact, because
+      # a successful compile does not prove what the manifest declares.
+      - name: The manifest targets the API Play requires
+        run: |
+          AAPT="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1)"
+          TARGET="$("$AAPT" dump badging app/android/app/build/outputs/apk/debug/app-debug.apk | grep -o "targetSdkVersion:'[0-9]*'")"
+          echo "$TARGET"
+          case "$TARGET" in
+            "targetSdkVersion:'36'"|"targetSdkVersion:'3"[7-9]) echo "ok, Play will accept this" ;;
+            *) echo "::error::targetSdk is below the playable floor ($TARGET)"; exit 1 ;;
+          esac
 
       - name: Report what was built
         run: |
@@ -112,10 +141,27 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
+
+      # Play requires API 36 for new apps and updates (since 2026-08-31). The SDK image on the runner
+      # lags by a release, so install the platform the build actually asks for.
+      - name: Install the Android 16 platform
+        run: |
+          set +e
+          SDKMANAGER="$(command -v sdkmanager)"
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER="$(ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::warning::sdkmanager not found; letting Gradle resolve API 36 itself"
+            exit 0
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
+          "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
       - uses: actions/setup-python@v5
         with:

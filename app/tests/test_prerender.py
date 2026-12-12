@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WWW = os.path.join(ROOT, "app", "www")
 sys.path.insert(0, ROOT)
 
-from tools import prerender  # noqa: E402
+from tools import legal, prerender  # noqa: E402
 
 with open(os.path.join(ROOT, "app", "data", "catalogue.json"), encoding="utf-8") as handle:
     CATALOGUE = json.load(handle)
@@ -105,7 +105,8 @@ class PrerenderTests(unittest.TestCase):
         self.assertEqual(len([n for n in self.pages if n.startswith("role/")]), len(CATALOGUE["roles"]))
         self.assertEqual(len([n for n in self.pages if n.startswith("area/")]), len(CATALOGUE["areas"]))
         self.assertEqual(len(self.pages), len(slugs) + len(CATALOGUE["packs"]) + len(CATALOGUE["roles"])
-                         + len(CATALOGUE["areas"]) + len(prerender.VIEWS) + 1)
+                         + len(CATALOGUE["areas"]) + len(prerender.VIEWS) + 1
+                         + len(legal.PAGES))
 
     def test_every_page_has_its_own_title_and_description(self):
         titles: dict[str, str] = {}
@@ -233,6 +234,42 @@ class PrerenderTests(unittest.TestCase):
         self.assertIn(f'<link rel="canonical" href="{base}/">', home)
         row = generated["repo/gatling/gatling/index.html"].decode()
         self.assertIn(f'<link rel="canonical" href="{base}/repo/gatling/gatling/">', row)
+
+    def test_every_legal_page_is_a_readable_document(self):
+        for slug, _nav, title, _description, source in legal.PAGES:
+            name = f"{slug}/index.html"
+            self.assertIn(name, self.pages, source)
+            html = self.pages[name]
+            self.assertNotIn("noindex", html, f"{name} must be indexable")
+            self.assertIn(f'<link rel="canonical" href="/{slug}/">', html)
+            self.assertIn("<article class=\"card prose\">", html)
+            self.assertGreaterEqual(html.count("<li>") + html.count("<p>"), 4, f"{name} is too thin")
+            self.assertIn(f"<h2>{title}</h2>", html, f"{name} has no heading of its own")
+
+    def test_the_privacy_page_describes_what_the_code_actually_does(self):
+        page = self.pages["privacy/index.html"].lower()
+        for claim in ("no analytics", "localstorage", "pbkdf2", "stripe", "session cookie", "ndpa"):
+            self.assertIn(claim, page, claim)
+        self.assertIn("delete the account", page)
+
+    def test_terms_name_the_refund_policy_and_the_contact(self):
+        page = self.pages["terms/index.html"]
+        self.assertIn('href="/refunds/"', page)
+        self.assertIn("mailto:support@your-domain.example", page)
+
+    def test_security_txt_is_only_claimed_when_there_is_an_origin(self):
+        self.assertIsNone(legal.security_txt(""))
+        text = legal.security_txt("https://example.test").decode()
+        self.assertIn("Contact: mailto:security@example.test", text)
+        self.assertIn("Canonical: https://example.test/.well-known/security.txt", text)
+        self.assertRegex(text, r"Expires: \d{4}-\d{2}-\d{2}T")
+
+    def test_the_sitemap_includes_the_legal_pages_it_publishes(self):
+        base = "https://example.test"
+        xml = prerender.sitemap(CATALOGUE, base, legal.PATHS).decode()
+        for path in legal.PATHS:
+            self.assertIn(f"<loc>{base}{path}</loc>", xml)
+        self.assertEqual(xml.count("<loc>"), 416)
 
     def test_the_home_page_lists_the_packs_so_the_crawl_has_a_root(self):
         home = self.pages["index.html"]

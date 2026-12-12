@@ -156,17 +156,17 @@ python3 tools/e2e.py --base http://127.0.0.1:8090       # one real run: account 
 ```console
 python3 -m unittest discover -s directory/tests    # 17 tests: counts, links, CSV safety
 python3 -m unittest discover -s router/tests       # 36 tests: determinism, MCP, plugin freshness
-python3 -m unittest discover -s planner/tests -t . # 237 tests: engine, review, exports, gates, API, share, teams, atlas, storage
-python3 -m unittest discover -s app/tests -t .     #   8 tests: the app bundle against the CSVs
-cd app && npm test                                 # 27 ranking-parity + 100 jsdom UI checks
+python3 -m unittest discover -s planner/tests -t . # 257 tests: engine, review, exports, gates, API, share, teams, recovery, atlas, storage
+python3 -m unittest discover -s app/tests -t .     #  37 tests: bundle, headers, pre-render, legal pages
+cd app && npm test                                 # ranking parity + the jsdom UI checks
 ```
 
 Lint and types run too — `./bin/lint` (`ruff check .` and `mypy`) is the same command CI uses.
 
 CI runs every suite, checks the generated artefacts are current, fails on a high-severity
 pattern in this repository's own code, and builds the Android APK: [`.github/workflows/validate.yml`](.github/workflows/validate.yml).
-A second workflow re-runs the whole verification **quarterly** and opens a pull request with the
-diff: [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml). The loop is scheduled rather
+A second workflow re-runs the whole verification **monthly** (the catalogue's claim is at most 45
+days old) and opens a pull request with the diff: [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml). The loop is scheduled rather
 than promised.
 
 ## Licence
