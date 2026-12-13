@@ -94,6 +94,16 @@ def reset_message(name: str, url: str) -> str:
     )
 
 
+def invite_message(owner: str, project: str, role: str, url: str) -> str:
+    return (
+        f"{owner} invited you to review a plan: {project}\n\n"
+        f"Open it here: {url}\n\n"
+        f"You can read the plan and leave comments as a {role}. Create an account with this address\n"
+        "if you do not have one — the invitation is matched to it. Nothing is installed and nothing\n"
+        "else is shared with you.\n"
+    )
+
+
 def verify_message(url: str) -> str:
     return (
         "Confirm the email address on your planner account by opening this link:\n\n"

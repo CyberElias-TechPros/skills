@@ -106,7 +106,7 @@ class PrerenderTests(unittest.TestCase):
         self.assertEqual(len([n for n in self.pages if n.startswith("area/")]), len(CATALOGUE["areas"]))
         self.assertEqual(len(self.pages), len(slugs) + len(CATALOGUE["packs"]) + len(CATALOGUE["roles"])
                          + len(CATALOGUE["areas"]) + len(prerender.VIEWS) + 1
-                         + len(legal.PAGES))
+                         + len(legal.PAGES) + 1)  # 404.html belongs to no view
 
     def test_every_page_has_its_own_title_and_description(self):
         titles: dict[str, str] = {}
@@ -135,7 +135,8 @@ class PrerenderTests(unittest.TestCase):
         for name, page in self.parsed.items():
             robots = [m for m in page.metas if m.get("name") == "robots"]
             personal = name.split("/")[0] in PERSONAL and name.count("/") == 1
-            if personal:
+            error_page = name == "404.html"   # an error page is deliberately not indexed
+            if personal or error_page:
                 self.assertTrue(robots and "noindex" in robots[0]["content"], name)
             else:
                 self.assertFalse(robots, f"{name} should be indexable")
@@ -143,6 +144,8 @@ class PrerenderTests(unittest.TestCase):
     def test_structured_data_parses_and_is_scoped(self):
         kinds = set()
         for name in self.pages:
+            if name == "404.html":
+                continue  # an error page carries no claims for a crawler to read
             blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.pages[name], re.S)
             self.assertTrue(blocks, name)
             for block in blocks:
@@ -235,6 +238,14 @@ class PrerenderTests(unittest.TestCase):
         row = generated["repo/gatling/gatling/index.html"].decode()
         self.assertIn(f'<link rel="canonical" href="{base}/repo/gatling/gatling/">', row)
 
+    def test_the_public_origin_is_baked_in_only_when_one_is_configured(self):
+        with open(os.path.join(ROOT, "app", "index.html"), encoding="utf-8") as handle:
+            shell = handle.read()
+        self.assertNotIn("site-origin", prerender.site_origin(shell, ""))
+        marked = prerender.site_origin(shell, "https://example.test/")
+        self.assertIn('<meta name="site-origin" content="https://example.test">', marked)
+        self.assertIn('<meta name="description"', marked, "the insertion must not eat the meta after it")
+
     def test_every_legal_page_is_a_readable_document(self):
         for slug, _nav, title, _description, source in legal.PAGES:
             name = f"{slug}/index.html"
@@ -270,6 +281,13 @@ class PrerenderTests(unittest.TestCase):
         for path in legal.PATHS:
             self.assertIn(f"<loc>{base}{path}</loc>", xml)
         self.assertEqual(xml.count("<loc>"), 416)
+
+    def test_the_host_has_a_404_that_belongs_to_the_app(self):
+        page = self.pages["404.html"]
+        self.assertIn("noindex", page)
+        self.assertIn("That page is not in the catalogue", page)
+        self.assertIn('href="/packs/"', page)
+        self.assertIn('href="/plan/"', page)
 
     def test_the_home_page_lists_the_packs_so_the_crawl_has_a_root(self):
         home = self.pages["index.html"]

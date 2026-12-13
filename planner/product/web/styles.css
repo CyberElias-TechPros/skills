@@ -424,3 +424,13 @@ tbody tr { transition: background 120ms var(--ease); }
     transition-duration: .001ms !important;
   }
 }
+
+/* The reset link and the verification link are server-rendered pages, not part of the SPA; they
+   share this stylesheet and nothing else. These four rules are what make them look deliberate. */
+.auth-page { padding: 0 20px; }
+.card.narrow { max-width: 440px; margin: 64px auto; padding: 24px; }
+.card.narrow h1 { font-size: 22px; margin: 0 0 10px; }
+.card.narrow form { margin-top: 16px; display: grid; gap: 12px; }
+.card.narrow button { margin-top: 4px; }
+.notice { border: 1px solid var(--line); background: var(--amber-soft); color: var(--ink);
+  border-radius: 9px; padding: 10px 12px; font-size: 13px; margin: 0 0 12px; }

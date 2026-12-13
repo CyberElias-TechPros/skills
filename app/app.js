@@ -899,6 +899,30 @@ function renderResultsOnly() {
   container.innerHTML = resultsHtml(hits);
 }
 
+/** A WebView-safe export: the same JSON, in a textarea with a copy button. */
+function showExportSheet(json) {
+  document.getElementById('export-sheet')?.remove();
+  const host = document.createElement('div');
+  host.id = 'export-sheet';
+  host.className = 'card';
+  host.setAttribute('role', 'dialog');
+  host.setAttribute('aria-modal', 'true');
+  host.setAttribute('aria-label', t('Your export'));
+  host.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-height:72vh;overflow:auto';
+  host.innerHTML = `<h3>${t('Your export')}</h3>
+    <p class="fine">${t('This screen cannot save files. Copy the text below — it is the same JSON the browser would download.')}</p>
+    <textarea id="export-text" readonly rows="10" style="width:100%;font-family:var(--mono);font-size:12px"></textarea>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn primary" type="button" data-action="copy-export">${t('Copy the export')}</button>
+      <button class="btn" type="button" data-action="close-export">${t('Close')}</button>
+    </div>`;
+  document.body.append(host);
+  const box = host.querySelector('#export-text');
+  box.value = json;
+  box.focus();
+  if (typeof box.select === 'function') box.select();
+}
+
 // ---------------------------------------------------------------- actions
 
 const actions = {
@@ -988,7 +1012,14 @@ const actions = {
       auditSel: state.auditSel,
       lang: state.lang,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const json = JSON.stringify(payload, null, 2);
+    // The Android WebView has no download listener by default: a link with `download` would do
+    // nothing at all. Offer the same bytes in a box the reader can copy instead.
+    if (globalThis.Capacitor?.isNativePlatform?.()) {
+      showExportSheet(json);
+      return;
+    }
+    const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -996,6 +1027,17 @@ const actions = {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(t('Plan exported'));
+  },
+  'copy-export'() {
+    const box = document.getElementById('export-text');
+    if (!box) return;
+    box.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    toast(t(copied ? 'Copied — paste it wherever you keep files' : 'Select the text above and copy it'));
+  },
+  'close-export'() {
+    document.getElementById('export-sheet')?.remove();
   },
   async install() {
     if (state.deferredPrompt) {
@@ -1008,7 +1050,16 @@ const actions = {
     toast(t('Use your browser menu → “Add to Home screen”'));
   },
   async 'copy-link'() {
-    const url = location.href;
+    // In the installed app the address bar says https://localhost, which is nobody's share link.
+    // The build bakes the public origin in when one has been configured; until then, say so.
+    const native = Boolean(globalThis.Capacitor?.isNativePlatform?.());
+    const origin = document.querySelector('meta[name="site-origin"]')?.getAttribute('content') || '';
+    if (native && !origin) {
+      toast(t('This build has no public address yet, so there is no link to share. The same row on the website has one.'));
+      return;
+    }
+    const route = location.hash.startsWith('#/') ? `/${location.hash}` : `${location.pathname}${location.search}`;
+    const url = native ? `${origin.replace(/\/+$/, '')}${route}` : location.href;
     try {
       await navigator.clipboard.writeText(url);
       toast(t('Link copied'));
@@ -1207,7 +1258,7 @@ async function loadVersion() {
     const stamp = (await response.text()).trim();
     if (!stamp) return;
     state.version = stamp;
-    if (['more', 'about'].includes(parseHash().name)) render();
+    if (['more', 'about'].includes(state.route?.name || parsePath().name)) render();
   } catch { /* the build stamp is a nicety, not a dependency */ }
 }
 

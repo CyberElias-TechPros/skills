@@ -6,6 +6,8 @@ const ASSETS = [
   './', './index.html', './styles.css', './app.js', './core.js', './i18n.js', './lang.js',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/maskable-512.png', './data/catalogue.json',
+  // The pages a reader may want offline too: a policy that vanishes without a network is not a policy.
+  './privacy/', './terms/', './refunds/', './accessibility/', './licences/',
 ];
 
 self.addEventListener('install', (event) => {

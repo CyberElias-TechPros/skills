@@ -463,13 +463,15 @@ def outputs() -> dict[str, bytes]:
 
     # One document per view: a hash is not a URL a crawler or a chat app can use.
     base = site_base()
-    shell = files[os.path.join(WWW, "index.html")].decode("utf-8")
+    shell = prerender.site_origin(files[os.path.join(WWW, "index.html")].decode("utf-8"), base)
+    files[os.path.join(WWW, "index.html")] = shell.encode("utf-8")
     for rel, content in prerender.pages(data, shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
     # The pages a launch is judged on: generated from docs/legal/, so the published text and the
     # source cannot disagree.
     for rel, content in legal.pages(shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
+    files[os.path.join(WWW, "404.html")] = prerender.not_found(shell, base)
     files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
     sitemap = prerender.sitemap(data, base, legal.PATHS)
     if sitemap is not None:

@@ -307,6 +307,12 @@ class Store:
             conn.execute("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?",
                          (now(), user_id))
 
+    def set_email(self, user_id: int, email: str) -> None:
+        """A new address is unverified until the link is opened, so the old proof does not carry over."""
+        with self._conn() as conn:
+            conn.execute("UPDATE users SET email = ?, email_verified_at = NULL WHERE id = ?",
+                         (email, user_id))
+
     def set_password(self, user_id: int, password_hash: str) -> None:
         """One place that changes a password, so no caller forgets to end the other sessions."""
         with self._conn() as conn:

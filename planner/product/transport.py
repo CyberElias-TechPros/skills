@@ -82,7 +82,8 @@ class Handler(BaseHTTPRequestHandler):
         for key, value in headers.items():
             self.send_header(key, value)
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":  # a HEAD response carries the headers, never the body
+            self.wfile.write(body)
 
     def _json(self, status: int, payload: Any, extra: Optional[Dict[str, str]] = None) -> None:
         self._send(status, json.dumps(payload, ensure_ascii=False).encode(), "application/json; charset=utf-8", extra)
@@ -250,6 +251,9 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, body, content_type)
 
     def do_GET(self) -> None:  # noqa: N802
+        self._dispatch("GET")
+
+    def do_HEAD(self) -> None:  # noqa: N802
         self._dispatch("GET")
 
     def do_POST(self) -> None:  # noqa: N802

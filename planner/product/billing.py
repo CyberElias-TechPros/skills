@@ -161,6 +161,21 @@ def apply_event(store, event: Dict[str, Any]) -> str:
                 store.set_subscription(user["id"], "pro", status or "active",
                                        subscription=str(data.get("id") or ""))
             store.event(user["id"], "billing", f"{kind}: {status}")
+    elif kind in ("charge.refunded", "charge.dispute.created", "charge.dispute.closed"):
+        # Money went back. Whatever the subscription table says, the tier must not stay paid.
+        customer = str(data.get("customer") or "")
+        user = store.user_by_customer(customer)
+        if user and (kind != "charge.dispute.closed" or status == "lost"):
+            store.set_subscription(user["id"], "free", "refunded" if kind == "charge.refunded" else "disputed")
+            store.event(user["id"], "billing", f"{kind}: {status or 'refunded'}")
+    elif kind == "invoice.payment_succeeded":
+        # A retried card that finally works puts a past-due account back without a support ticket.
+        customer = str(data.get("customer") or "")
+        user = store.user_by_customer(customer)
+        subscription = data.get("subscription") or (data.get("parent") or {}).get("subscription_details", {}).get("subscription")
+        if user and subscription and user.get("subscription_status") == "past_due":
+            store.set_subscription(user["id"], "pro", "active", subscription=str(subscription))
+            store.event(user["id"], "billing", "payment succeeded: reinstated")
     elif kind == "invoice.payment_failed":
         customer = str(data.get("customer") or "")
         user = store.user_by_customer(customer)

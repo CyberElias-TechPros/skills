@@ -419,6 +419,8 @@ await tick(150);
 check("the account page names the email", window.document.body.textContent.includes("runner@example.com"));
 check("it offers the export", Boolean(window.document.querySelector('[data-action="export-account"]')));
 check("it says what deleting removes", window.document.body.textContent.includes("share links and the decisions"));
+check("it offers a way to change the email", Boolean(window.document.querySelector('[data-action="change-email"]')));
+check("it offers a way to change the password", Boolean(window.document.querySelector('[data-action="change-password"]')));
 check("it shows what this account has used", window.document.body.textContent.includes("2 plan"), 
   window.document.querySelector("#account-usage")?.textContent);
 const deleteButton = window.document.querySelector('[data-action="delete-account"]');
@@ -490,6 +492,56 @@ const composer = guest.document.querySelector("#idea");
 check("after signing up the idea is already in the composer", composer?.value === idea,
   composer ? composer.value : "no composer");
 check("the idea is not left lying in storage", guest.sessionStorage.getItem("planner.idea") === null);
+
+// ── an invitation link: the sign-in wall must not lose the destination ──
+const inviteLink = new JSDOM(readFileSync(resolve(web, "index.html"), "utf-8"), {
+  url: "http://localhost:8090/", runScripts: "outside-only", pretendToBeVisual: true,
+});
+const invited = inviteLink.window;
+invited.matchMedia = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} });
+invited.confirm = () => true;
+let invitedIn = false;
+const invitedUser = { id: 3, email: "guest@example.com", tier: "free",
+  entitlements: { tier: "free", credits: 3, ai_generations: 3, can_compose_with_model: true } };
+invited.fetch = async (url, options = {}) => {
+  const path = String(url);
+  if (path === "/api/config") return json({ ...config, model: { available: false, provider: "none", model: "", models: [] } });
+  if (path === "/api/questions") return json({ questions });
+  if (path === "/api/me") return invitedIn
+    ? json({ user: invitedUser })
+    : { ok: false, status: 401, json: async () => ({ error: "not signed in" }) };
+  if (path === "/api/auth/register" && options.method === "POST") {
+    invitedIn = true;
+    return json({ user: { id: 3, email: "guest@example.com", tier: "free",
+      entitlements: { tier: "free", credits: 3, ai_generations: 3, can_compose_with_model: true } } });
+  }
+  if (path === "/api/projects/0123456789abcdefabcd") {
+    return json({ project: { ...project, title: "Invited plan" }, versions: [] });
+  }
+  if (path === "/api/projects") return json({ projects: [project] });
+  return json({ error: `no stub for ${path}` }, 404);
+};
+invited.eval(readFileSync(resolve(web, "app.js"), "utf-8"));
+await new Promise((done) => setTimeout(done, 80));
+
+invited.location.hash = "#/p/0123456789abcdefabcd";
+invited.dispatchEvent(new invited.Event("hashchange"));
+await new Promise((done) => setTimeout(done, 80));
+check("a project link sends a stranger to sign in", invited.location.hash === "#/signin", invited.location.hash);
+check("the destination is kept for after the sign-in",
+  invited.sessionStorage.getItem("planner.returnTo") === "#/p/0123456789abcdefabcd",
+  invited.sessionStorage.getItem("planner.returnTo"));
+invited.document.querySelector('[data-action="auth-mode"][data-mode="register"]').click();
+invited.document.querySelector("#email").value = "guest@example.com";
+invited.document.querySelector("#password").value = "correct horse battery";
+invited.document.querySelector("#auth-form").dispatchEvent(new invited.Event("submit", { bubbles: true, cancelable: true }));
+await new Promise((done) => setTimeout(done, 150));
+check("after signing up the invited plan opens", invited.location.hash === "#/p/0123456789abcdefabcd",
+  invited.location.hash);
+check("the plan on screen is the one that was linked", invited.document.body.textContent.includes("Invited plan"),
+  invited.document.body.textContent.slice(0, 120));
+check("the destination is used once", invited.sessionStorage.getItem("planner.returnTo") === null,
+  invited.sessionStorage.getItem("planner.returnTo"));
 
 if (failures.length) {
   console.error(`\n${failures.length} failure(s):\n- ${failures.join("\n- ")}`);

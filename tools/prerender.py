@@ -380,6 +380,37 @@ def sitemap(catalogue: dict, base: str, extra_paths: Iterable[str] = ()) -> Opti
     return body.encode("utf-8")
 
 
+def site_origin(shell: str, base: str) -> str:
+    """Record the public origin for the installed app, which has no address bar to copy from."""
+    base = (base or "").rstrip("/")
+    if not base:
+        return shell
+    return shell.replace(
+        '<meta name="description"',
+        f'<meta name="site-origin" content="{html.escape(base, quote=True)}">\n<meta name="description"',
+        1,
+    )
+
+
+def not_found(shell: str, base: str = "") -> bytes:
+    """A 404 that belongs to the app: the host serves this file for an address no page owns."""
+    body = ('<div class="view-head"><div><h2>That page is not in the catalogue</h2>'
+            '<p class="lede">The address may be a typo, or a row that was removed when the catalogue '
+            'was re-verified. Every row that exists has a path of its own.</p></div></div>'
+            '<div class="card"><h3>Where to go instead</h3><ul class="seo-list">'
+            '<li><a href="/">Search the catalogue</a> <span class="fine">267 dated, licence-checked rows</span></li>'
+            '<li><a href="/packs/">The fourteen packs</a></li>'
+            '<li><a href="/roles/">The 53 roles</a></li>'
+            '<li><a href="/plan/">The 72-area plan</a></li>'
+            '</ul></div>'
+            + _nav())
+    return render_page(
+        shell, path="/404.html", title=f"Page not found — {SITE_NAME}",
+        description="That address is not a page in this catalogue. Search the rows, the packs, the roles or the plan.",
+        body=body, base=base, noindex=True,
+    ).encode("utf-8")
+
+
 def robots(base: str) -> bytes:
     lines = ["User-agent: *", "Allow: /", "Disallow: /search", ""]
     if base:

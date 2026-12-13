@@ -425,6 +425,33 @@ check('a file with no plan is refused rather than half-applied', (() => {
   input.dispatchEvent(new window.Event('change', { bubbles: true }));
   return window.localStorage.getItem('sd.v2') === before;
 })());
+// The Android WebView has no download listener by default: a `download` link would do nothing.
+globalThis.Capacitor = { isNativePlatform: () => true };
+go('#/more');
+click($('#view [data-action="export"]'));
+check('a WebView gets the export in a copyable box', Boolean($('#export-sheet #export-text')));
+check('the box holds the whole profile', ($('#export-text')?.value || '').includes('"catalogue"'));
+click($('#export-sheet [data-action="close-export"]'));
+check('the export sheet closes', !$('#export-sheet'));
+// A WebView has no address bar, so `location.href` is https://localhost — never a share link.
+copied = '';
+go('#/repo/locustio/locust');
+click($('#view [data-action="copy-link"]'));
+// Read the toast now: a late handler from the import test may overwrite it a tick later.
+const refusal = text('#toast');
+check('the installed app will not share a localhost address', /no public address/i.test(refusal), refusal);
+check('and copies nothing rather than something wrong', copied === '', copied);
+const originMeta = window.document.createElement('meta');
+originMeta.name = 'site-origin';
+originMeta.content = 'https://skills.example/';
+window.document.head.append(originMeta);
+click($('#view [data-action="copy-link"]'));
+await new Promise((resolve) => setTimeout(resolve, 10));
+check('with an origin baked in the app shares the real address',
+  copied === 'https://skills.example/repo/locustio/locust/', copied);
+originMeta.remove();
+delete globalThis.Capacitor;
+
 i18n.setLang('en');
 go('#/more');
 check('and the language can be set back to English', window.document.documentElement.getAttribute('lang') === 'en');
