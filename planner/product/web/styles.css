@@ -434,3 +434,9 @@ tbody tr { transition: background 120ms var(--ease); }
 .card.narrow button { margin-top: 4px; }
 .notice { border: 1px solid var(--line); background: var(--amber-soft); color: var(--ink);
   border-radius: 9px; padding: 10px 12px; font-size: 13px; margin: 0 0 12px; }
+
+/* The account page names the devices that hold a session; a row is a device, not a token. */
+.sessions { margin: 10px 0 6px; }
+.session-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.session-row:first-child { border-top: 0; }
+.session-row .hint { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }

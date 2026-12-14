@@ -12,6 +12,17 @@ been restored, and the Android target was two API levels behind what Play accept
 
 ### Added
 
+- **Session management**: `GET /api/account/sessions` lists every device with address, sign-in time,
+  expiry and an opaque id (never a token); `DELETE /api/account/sessions/<id>` ends one and clears the
+  cookie when it is the caller's; `POST /api/account/sessions/revoke-others` keeps the current device.
+  The account page shows the list with "Sign out everywhere else", and seven tests cover the two
+  rules: a session id cannot be replayed as a token, and only your own sessions can be ended.
+- **Shared rate limits**: the sliding window moved from process memory to SQLite (`rate_limits`, schema
+  v4), so two workers share one budget and a restart does not reset it. Six tests cover the cross-
+  instance behaviour, the sliding window and pruning.
+- **`tools/loadtest.py`**: a standard-library load test (statuses, mean/p50/p95/max, requests per
+  second) whose exit code is a real gate — 5xx or a p95 over budget fails. Four tests pin the
+  percentile maths and run it against the product in-process.
 - **The app's own AI skill atlas** (`skills/atlas/`): 23 skills, each written for this repository —
   when to use it, what the app already does, a procedure, the gates that must pass, the anti-patterns
   that waste a review, and twelve verified source repositories with licence, state and verification

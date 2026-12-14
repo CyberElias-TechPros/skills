@@ -34,7 +34,7 @@ from planner.variants import compare as compare_variants, render_markdown as ren
 from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.product import auth, billing
-from planner.product.db import Store
+from planner.product.db import Store, session_id
 from planner.review import register_template, render_review, review
 from planner.product.transport import BUILD, Handler, HttpError
 
@@ -46,7 +46,7 @@ class App:
         self.store = store
         self.model = model if model is not None else load()
         self.planner = Planner()
-        self.limiter = auth.RateLimiter()
+        self.limiter = auth.RateLimiter(store)
 
     # ------------------------------------------------------------------ helpers
     def entitlements(self, user: dict) -> dict:
@@ -217,6 +217,40 @@ class App:
             bundle["exported_at"] = BUILD
             ctx["headers"] = {"Content-Disposition": 'attachment; filename="planner-account.json"'}
             return 200, bundle
+
+        if path == "/api/account/sessions":
+            self.require(user)
+            if method != "GET":
+                raise HttpError(405, "method not allowed")
+            current = session_id(auth.hash_token(ctx.get("token") or ""))
+            sessions = self.store.sessions_for(user["id"])
+            for item in sessions:
+                item["current"] = item["id"] == current
+            return 200, {"sessions": sessions}
+
+        if path == "/api/account/sessions/revoke-others":
+            self.require(user)
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            keep = auth.hash_token(ctx.get("token") or "")
+            count = self.store.revoke_other_sessions(user["id"], keep)
+            if count:
+                self.store.event(user["id"], "session.revoked", f"{count} other(s)")
+            return 200, {"ok": True, "revoked": count}
+
+        match = re.fullmatch(r"/api/account/sessions/([a-f0-9]{16})", path)
+        if match:
+            self.require(user)
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            current = session_id(auth.hash_token(ctx.get("token") or ""))
+            is_current = match.group(1) == current
+            if not self.store.revoke_session(user["id"], match.group(1)):
+                raise HttpError(404, "no such session; it may already be signed out")
+            if is_current:
+                ctx["clear_cookie"] = True
+            self.store.event(user["id"], "session.revoked", "current" if is_current else "other")
+            return 200, {"ok": True, "current": is_current}
 
         if path == "/api/account/usage":
             self.require(user)

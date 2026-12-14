@@ -133,12 +133,12 @@ Honest register as of `2026-12-13`; the code-level items are the next work, the 
 | Gap | Skill | Kind | Status |
 |---|---|---|---|
 | Billing customer portal returns 501 — no invoices, card updates or cancellation UI | payments | Code + Stripe key | Endpoint stubbed; needs a live/test key and a portal configuration |
-| Sessions cannot be listed or revoked individually (password change kills all others) | security | Code | Not built |
+| Sessions could not be listed or revoked individually | security | Code | **Fixed**: `GET/DELETE /api/account/sessions`, `revoke-others`, UI on the account page; the listing shows no token |
 | No 2FA/TOTP for accounts | security | Code | Not built |
 | Product server had no `robots.txt`, `sitemap.xml`, canonical or structured data | seo-aeo | Code | **Fixed**: both files are served, the shell carries canonical, robots, OG and `WebApplication` JSON-LD; only `/` is a real URL, so only `/` is in the sitemap |
 | Planner UI has no automated accessibility run | accessibility | Code | Manual only today |
-| No load test for the planner API | observability | Code | Not built |
-| Rate limits are in-memory, so a second worker multiplies them | security/release | Code | Documented limit |
+| No load test for the planner API | observability | Code | **Fixed**: `tools/loadtest.py` (stdlib, p50/p95, exit code on 5xx or budget) |
+| Rate limits were in-memory, so a second worker multiplied them | security/release | Code | **Fixed**: one SQLite sliding window shared by every worker; a restart no longer resets it |
 | No SMTP retry/bounce handling; a failed send is logged only | support | Code | Outbox/error is recorded |
 | No moderation/abuse console for comments and shares | privacy/security | Code | Not built |
 | Android has no instrumentation tests; WebView paths are device-manual | android-release | Owner/device | Documented |

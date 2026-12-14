@@ -190,6 +190,15 @@
           <div class="actions-row"><button class="ghost" data-action="change-password">Change password</button></div>
         </div>
         <div class="section">
+          <h2>Where you are signed in</h2>
+          <p>Every device holding a session on this account. If one is not yours, end it — and change
+            the password, because that ends all of them.</p>
+          <div id="account-sessions" class="sessions">Loading the list…</div>
+          <div class="actions-row">
+            <button class="ghost" data-action="revoke-others">Sign out everywhere else</button>
+          </div>
+        </div>
+        <div class="section">
           <h2>Delete this account</h2>
           <div class="q"><label for="account-password">Your password</label>
             <input id="account-password" type="password" autocomplete="current-password"></div>
@@ -212,6 +221,32 @@
           : "Nothing counted yet.";
       }
     } catch { /* usage is a nicety, not a reason to break the page */ }
+    try {
+      const data = await api("/api/account/sessions");
+      const box = document.getElementById("account-sessions");
+      if (box) {
+        const rows = data.sessions || [];
+        box.innerHTML = rows.length ? rows.map((row) => `
+          <div class="session-row">
+            <div>
+              <strong>${esc(deviceLabel(row.agent))}</strong>${row.current ? ' <span class="pill">this device</span>' : ""}
+              <div class="hint">${esc(row.ip || "address unknown")} · signed in ${esc((row.created_at || "").slice(0, 16).replace("T", " "))} · ends ${esc((row.expires_at || "").slice(0, 10))}</div>
+            </div>
+            <button class="ghost small" data-action="revoke-session" data-id="${esc(row.id)}">${row.current ? "Sign out" : "End this session"}</button>
+          </div>`).join("") : "<p class=\"hint\">No active sessions.</p>";
+      }
+    } catch { /* the list is a nicety too; the page still works */ }
+  }
+
+  // A user-agent string is a fingerprint, not a name; translate the common ones and show the rest.
+  function deviceLabel(agent) {
+    const text = String(agent || "");
+    const browser = /Firefox\//.test(text) ? "Firefox" : /Edg\//.test(text) ? "Edge"
+      : /Chrome\//.test(text) ? "Chrome" : /Safari\//.test(text) ? "Safari" : /curl\//.test(text) ? "curl" : "A browser";
+    const system = /Android/i.test(text) ? "Android" : /iPhone|iPad/i.test(text) ? "iOS"
+      : /Windows/i.test(text) ? "Windows" : /Mac OS X/i.test(text) ? "macOS"
+      : /Linux/i.test(text) ? "Linux" : "";
+    return system ? `${browser} on ${system}` : browser;
   }
 
   // ── skills ─────────────────────────────────────────────────
@@ -1484,6 +1519,31 @@
       } catch (error) {
         toast(error.message, true);
       }
+    },
+    "revoke-session": async (node) => {
+      const id = node?.dataset?.id || "";
+      if (!id) return;
+      if (!window.confirm("Sign this device out? It will need the password to come back.")) return;
+      try {
+        const data = await api(`/api/account/sessions/${id}`, { method: "DELETE" });
+        if (data.current) {
+          state.user = null;
+          toast("Signed out on this device.");
+          location.hash = "#/";
+          return render();
+        }
+        toast("That device is signed out.");
+        viewAccount();
+      } catch (error) { toast(error.message, true); }
+    },
+    "revoke-others": async () => {
+      if (!window.confirm("Sign out every other device? This one stays signed in.")) return;
+      try {
+        const data = await api("/api/account/sessions/revoke-others", { method: "POST", body: {} });
+        toast(data.revoked ? `${data.revoked} other session${data.revoked === 1 ? "" : "s"} ended.`
+                           : "There were no other sessions.");
+        viewAccount();
+      } catch (error) { toast(error.message, true); }
     },
     "forgot": async () => {
       const field = document.getElementById("email");

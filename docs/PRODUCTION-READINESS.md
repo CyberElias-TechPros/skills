@@ -894,7 +894,7 @@ Say these out loud rather than discovering them on launch day:
 | SQLite corruption / disk loss | Medium | High | P4.2 backups + quarterly drill | dev |
 | Stripe webhook misconfigured → paid users get nothing | Medium | High | P4.5.2–4.5.3, resend runbook | dev |
 | Catalogue goes stale and the claim quietly becomes false | **High** (45-day clock) | Medium | P8.2 monthly refresh + visible age | dev |
-| Single-process rate limits bypassed by a restart or a second worker | Medium | Medium | P4.6.1 documented, one process | dev |
+| Rate limits bypassed by a restart or a second worker | Low | Medium | Shared SQLite window (`rate_limits`, schema v4); tested across two limiter instances and a reopened store | mitigated |
 | Domain/cert expiry | Low | High | auto-renew, 30-day reminder, days-left alert | owner |
 | Privacy page drifts from behaviour (e.g. an analytics snippet added later) | Medium | High (legal) | P5.9 re-check per release; CSP forbids third-party scripts | owner |
 | Android 16 behaviour break (edge-to-edge, predictive back) | Medium | Medium | P3.1.5 device pass before the closed test | dev |

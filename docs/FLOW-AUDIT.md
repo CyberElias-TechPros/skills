@@ -172,7 +172,7 @@ These cannot be closed by a commit. Each has a first step that takes minutes.
 ## Re-running the proof
 
 ```bash
-python3 -m unittest discover -s planner/tests -t .   # 266 OK
+python3 -m unittest discover -s planner/tests -t .   # 286 OK
 python3 -m unittest discover -s app/tests -t .       # 48 OK
 cd directory && python3 -m unittest discover -s tests # 17 OK
 cd app && npm test                                   # 127 catalogue checks + product UI

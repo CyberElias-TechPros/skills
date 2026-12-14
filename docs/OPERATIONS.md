@@ -145,7 +145,23 @@ choose.
    `webhooks` table dedupes by event id.
 5. Check the account's backlog: `SELECT * FROM events WHERE user_id = … ORDER BY id DESC LIMIT 20;`
 
-### RB-5 — a secret leaked
+### RB-5 — someone else is signed in to an account
+
+The user opens **Account → Where you are signed in**: every device is listed with its address, the
+sign-in time, the expiry, and a button that ends that one session. **Sign out everywhere else** keeps
+the current device. If the password may be known, change it: that ends every other session too.
+
+The same actions from a shell, where the id is the one the page shows (never a token):
+
+```console
+sqlite3 /var/lib/planner/planner.db "select created_at, expires_at, ip, agent from sessions \\
+  join users on users.id = sessions.user_id where users.email = 'user@example.com'"
+```
+
+Prefer the page. The table holds token *hashes*; deleting a row by hand works, but the page also
+records the event and clears the cookie.
+
+### RB-6 — a secret leaked
 
 1. Stripe: roll the key in the dashboard, update `/etc/planner.env`, restart, run a test-mode-style
    live smoke test (a real purchase and refund).
@@ -154,7 +170,7 @@ choose.
 4. GitHub/Play: revoke the token, re-issue, update the secret, re-run the workflow that uses it.
 5. Look at the access log for what was done with it, and write the incident note.
 
-### RB-6 — a Play release is rejected
+### RB-7 — a Play release is rejected
 
 1. Read the policy reason in Play Console → Policy status; it names the rule and the deadline.
 2. Fix it, raise `versionCode`, rebuild, re-upload. Target API rejections are the common one: check
