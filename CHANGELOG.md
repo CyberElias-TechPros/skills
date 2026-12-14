@@ -12,6 +12,20 @@ been restored, and the Android target was two API levels behind what Play accept
 
 ### Added
 
+- **The app's own AI skill atlas** (`skills/atlas/`): 23 skills, each written for this repository —
+  when to use it, what the app already does, a procedure, the gates that must pass, the anti-patterns
+  that waste a review, and twelve verified source repositories with licence, state and verification
+  date. Generated from `tools/atlas_source.py` by `tools/build_atlas.py`; nine tests in
+  `app/tests/test_skill_atlas.py` prove every cited repository exists with the licence shown, every
+  referenced path and gate exists, and the output is reproducible. `docs/AI-SKILLS.md` maps the skills
+  to the 72 planning areas, the owners who must sign the non-code angles, and the honest cost of
+  "free".
+- **`tools/vendor_atlas_sources.py`**: copies the 248 distinct source repositories' READMEs into a
+  git-ignored `.atlas-sources/` with a provenance header (licence and commit), skipping the 28 rows
+  whose licence is unclear or absent. Reading material for a session, never redistribution.
+- **`robots.txt` and `sitemap.xml` on the planner product**, with canonical, `robots`, Open Graph and
+  `WebApplication` JSON-LD on the landing page; share pages keep `X-Robots-Tag: noindex`. Only `/` is
+  a real URL for the hash-routed app, so only `/` is sitemapped.
 - **Five generated trust pages** in `app/www` — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
   `/licences/` — written as Markdown in `docs/legal/` and rendered by `tools/legal.py`, so the
   published page and the source cannot drift. They carry canonicals, breadcrumbs and the site

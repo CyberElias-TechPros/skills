@@ -156,10 +156,33 @@ class Handler(BaseHTTPRequestHandler):
         allowed.update(part.strip() for part in os.environ.get("PLANNER_ALLOWED_ORIGINS", "").split(","))
         return netloc in {value for value in allowed if value}
 
+    def _public_origin(self, ctx: dict) -> str:
+        """Where this deployment is reachable from, for absolute URLs in robots and the sitemap."""
+        configured = (os.environ.get("PLANNER_PUBLIC_URL") or "").strip()
+        return (configured or ctx.get("base_url") or "").rstrip("/")
+
+    def _discoverability(self, path: str, ctx: dict) -> None:
+        """`robots.txt` and `sitemap.xml` for the product surface. The app itself is a hash SPA, so
+        `/` is the only URL a crawler can index without JavaScript; that is what the sitemap says."""
+        origin = self._public_origin(ctx)
+        if path == "/robots.txt":
+            lines = ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /s/", ""]
+            if origin:
+                lines += [f"Sitemap: {origin}/sitemap.xml", ""]
+            return self._send(200, "\n".join(lines).encode(), "text/plain; charset=utf-8")
+        entries = f"  <url><loc>{origin}/</loc></url>" if origin else "  <url><loc>/</loc></url>"
+        body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + entries + "\n</urlset>\n")
+        self._send(200, body.encode(), "application/xml; charset=utf-8")
+
     def _dispatch(self, method: str) -> None:
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         query = {key: values[-1] for key, values in urllib.parse.parse_qs(parsed.query).items()}
+
+        if method == "GET" and path in ("/robots.txt", "/sitemap.xml"):
+            return self._discoverability(path, self._context())
 
         if method == "GET" and path in STATIC:
             filename, content_type = STATIC[path]

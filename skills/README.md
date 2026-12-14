@@ -51,6 +51,14 @@ Total: **103 vendored skills** from **15 repositories**, 1,546 skills indexed du
 - **Licensing is a mess.** A large share of popular skill repositories carry no licence at all, which
   means they cannot legally be vendored. Those are cited only.
 
+## The app-specific atlas
+
+The masters above are general. [`atlas/`](atlas/README.md) holds **23 skills written for this
+repository**: each one takes a discipline, states what it means here (files, commands, invariants),
+gives a procedure, the gates that must pass and the anti-patterns that waste a review, and cites at
+least ten verified source repositories from the catalogue. Generated from
+`tools/atlas_source.py` by `python3 tools/build_atlas.py`; checked in CI with `--check`.
+
 ## Using a master skill
 
 Each `SKILL.md` is self-contained: purpose, when to use it, workflow, practices, anti-patterns and a

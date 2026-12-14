@@ -27,7 +27,7 @@ different blockers, and treating them as one "launch" is how launches slip.
 
 | # | Surface | What ships | Code state | Production state | The blocker, in one line |
 |---|---|---|---|---|---|
-| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 47 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
+| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 57 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
 | B | **Android app** (`app/android`) | APK / AAB, Capacitor 6.2 shell over the same bundle | Debug APK builds in CI | **Cannot be submitted today** | `targetSdkVersion = 34`; Play has required **API 36** for new apps and updates since 2026-08-31, and the extension window closed 2026-11-01 |
 | C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 257 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
 | D | **Python package** (`pip install .`) | `skillrouter`, `skillrouter-mcp` | 36 router tests | **Not published** | No PyPI release (optional; the repo works from a checkout) |
@@ -91,7 +91,7 @@ regardless of how good the code is.
 | G2 Reachable | `curl -sI https://<host>/repo/gatling/gatling/` → `200` + `cache-control: no-cache` + CSP present |
 | G3 Correct | The deployed commit's SHA equals the SHA of a green `validate` run; recorded in the release note |
 | G4 Cached | Two deploys, one browser: the "new version" prompt appears and the reload serves the new shell |
-| G5 Discoverable | Search Console shows the sitemap as *Success* with **416** discovered URLs |
+| G5 Discoverable | Search Console shows the sitemap as *Success* with **417** discovered URLs |
 | G6 Installable | `apksigner verify --print-certs` shows the release cert; Play Console shows the release **Live** |
 | G7 Operable | A restore from last night's backup into a scratch DB passes `PRAGMA integrity_check` |
 | G8 Lawful | `https://<host>/privacy/` and `/terms/` return 200 with the same text a store reviewer sees |
@@ -198,7 +198,7 @@ vulnerability report.
   ```console
   echo '{"baseUrl": "https://<domain>"}' > site.config.json
   python3 tools/build_app.py
-  grep -c "<loc>" app/www/sitemap.xml          # expect 416
+  grep -c "<loc>" app/www/sitemap.xml          # expect 417
   grep -o 'rel="canonical" href="[^"]*"' app/www/repo/gatling/gatling/index.html
   ```
   The canonical must be absolute and must match the URL form Play/search will see (with or without
@@ -312,7 +312,7 @@ Read the exact stamp first: `grep -o 'app.js?v=[^"]*' app/www/index.html | head 
 ### 5.6 Discovery and previews
 
 - **P2.6.1 Google Search Console:** add a **Domain** property; verify by the DNS TXT record (survives
-  host changes); submit `https://<domain>/sitemap.xml`; expect *Success* and **416** discovered URLs.
+  host changes); submit `https://<domain>/sitemap.xml`; expect *Success* and **417** discovered URLs.
 - **P2.6.2** URL Inspection on `/repo/gatling/gatling/` → *Test live URL* → the rendered HTML shows the
   licence and the 2026-12-10 date **without** JavaScript.
 - **P2.6.3** Rich Results Test on the same URL: `SoftwareSourceCode` + `BreadcrumbList` detected, zero

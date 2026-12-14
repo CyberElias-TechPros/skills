@@ -22,3 +22,6 @@ app/.playwright/
 app/android/keystore.properties
 app/android/*.keystore
 app/android/*.jks
+
+# Local reading material for the skill atlas (see tools/vendor_atlas_sources.py)
+.atlas-sources/

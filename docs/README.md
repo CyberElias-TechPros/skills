@@ -12,6 +12,7 @@ question you actually have.
 | Read the planning system itself | [`../app-planning/SKILL.md`](../app-planning/SKILL.md) | 72 areas, 85 archetypes, gates, registers, checklists |
 | Install the agent skill pack | [`../plugin/README.md`](../plugin/README.md) | 13 skills plus `/skills-directory:ask`, generated and checked in CI |
 | Build or run the phone app | [`../app/README.md`](../app/README.md) | The offline PWA, the Capacitor APK build, the ranking-parity tests |
+| Know which disciplines the app needs, and what each means here | [`AI-SKILLS.md`](AI-SKILLS.md) | The 23-skill app atlas, the free stack, the harmonisation method and the remaining gaps |
 | Check every user flow for holes | [`FLOW-AUDIT.md`](FLOW-AUDIT.md) | What was broken, what was fixed and proven by a test, and what still needs an owner or a device |
 | Take any of it to production | [`PRODUCTION-READINESS.md`](PRODUCTION-READINESS.md) | Every gate, phase and micro-step from today's state to a live, operable, lawful launch |
 | Read the published policies | [`legal/`](legal/) | Privacy (app and product), terms, refunds, accessibility, licences — the text behind `/privacy/` and the rest |

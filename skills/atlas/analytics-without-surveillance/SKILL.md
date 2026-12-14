@@ -1,0 +1,71 @@
+---
+name: analytics-without-surveillance
+description: Know whether the app works without putting a tracker on the user: aggregate, server-side and minimal signals, and honest limits on what they can tell you. Use when working on DATA-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+license: CC-BY-4.0
+version: "1.0.0"
+metadata:
+  pack: DATA-20
+  areas: P12, O4, R2
+  domain-master: skills/data-and-analytics/SKILL.md
+---
+
+# Measurement without surveillance
+
+Know whether the app works without putting a tracker on the user: aggregate, server-side and minimal signals, and honest limits on what they can tell you.
+
+## When to use this
+
+- Someone asks for analytics, a funnel or a conversion rate.
+- Defining what success means for a release.
+- Considering a third-party script 'just for measurement'.
+
+## What this app already does
+
+- The catalogue has no analytics at all, and the CSP forbids third-party origins; users are told this in `/faq/` and the privacy policy.
+- The planner has server-side events (`store.event`) for billing, sharing and account changes — the only behavioural record, and it is per-account.
+- Store dashboards give installs and ratings in aggregate; the host gives request counts.
+
+## Procedure
+
+1. Ask what decision the number changes; if none, do not collect it.
+2. Prefer server-side counts over client beacons: fewer parties, less leakage.
+3. Aggregate at write time where possible; keep individual records only where the user needs them (their own history).
+4. State the limits: no cohort analysis, no cross-device identity, no ad attribution.
+5. Document each metric's definition so two people cannot read it differently.
+6. Delete raw events on a schedule and say what the schedule is.
+
+## Gates — none of these may fail
+
+```console
+python3 -m unittest discover -s planner/tests -t .
+python3 -m unittest discover -s app/tests -t .
+```
+
+## Anti-patterns in this app
+
+- Adding GA4 'temporarily' — it breaks the CSP, the privacy page and the offline promise.
+- A funnel that treats a page view as a user.
+- Retention with no deletion date.
+
+## Sources — 12 verified repositories
+
+| Repository | Licence | State | Verified | What it is |
+|---|---|---|---|---|
+| [`pandas-dev/pandas`](https://github.com/pandas-dev/pandas) | BSD-3-Clause (permissive) | active | 2026-12-10 | Flexible and powerful data analysis / manipulation library for Python, providing labeled data structures… |
+| [`apache/superset`](https://github.com/apache/superset) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Superset is a Data Visualization and Data Exploration Platform |
+| [`apache/airflow`](https://github.com/apache/airflow) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Airflow - A platform to programmatically author, schedule, and monitor workflows |
+| [`dagster-io/dagster`](https://github.com/dagster-io/dagster) | Apache-2.0 (permissive) | active | 2026-12-10 | An orchestration platform for the development, production, and observation of data assets. |
+| [`dbt-labs/dbt-core`](https://github.com/dbt-labs/dbt-core) | Apache-2.0 (permissive) | active | 2026-12-10 | dbt enables data analysts and engineers to transform their data using the same practices that software… |
+| [`duckdb/duckdb`](https://github.com/duckdb/duckdb) | MIT (permissive) | active | 2026-12-10 | DuckDB is a high-performance analytical database system |
+| [`great-expectations/great_expectations`](https://github.com/great-expectations/great_expectations) | Apache-2.0 (permissive) | active | 2026-12-10 | Always know what to expect from your data. |
+| [`jupyterlab/jupyterlab`](https://github.com/jupyterlab/jupyterlab) | BSD-3-Clause (permissive) | active | 2026-12-10 | JupyterLab computational environment. |
+| [`apache/kafka`](https://github.com/apache/kafka) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Kafka - A distributed event streaming platform |
+| [`metabase/metabase`](https://github.com/metabase/metabase) | NOASSERTION (unclear) | active | 2026-12-10 | The easy-to-use open source Business Intelligence and Embedded Analytics tool that lets everyone work with… |
+| [`pola-rs/polars`](https://github.com/pola-rs/polars) | MIT (permissive) | active | 2026-12-10 | Extremely fast Query Engine for DataFrames, written in Rust |
+| [`PrefectHQ/prefect`](https://github.com/PrefectHQ/prefect) | Apache-2.0 (permissive) | active | 2026-12-10 | Prefect is a workflow orchestration framework for building resilient data pipelines in Python. |
+
+These are catalogue rows verified on 2026-12-10; the licence shown is what GitHub reports. Read a licence before copying code, and prefer the repository's own documentation over any summary. The generic method for this discipline is [`skills/data-and-analytics/SKILL.md`](../../data-and-analytics/SKILL.md); this file is the app-specific procedure derived from it and from these sources.
+
+---
+
+Generated by `tools/build_atlas.py` from `tools/atlas_source.py` and `app/data/catalogue.json`. Do not edit by hand.

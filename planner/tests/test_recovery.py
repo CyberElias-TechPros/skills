@@ -8,11 +8,13 @@ that keep it honest: the endpoint never says whether an account exists, and a to
 from __future__ import annotations
 
 import email
+import json
 import os
 import re
 import sqlite3
 import tempfile
 import unittest
+import urllib.error
 import urllib.request
 from email import policy
 
@@ -249,6 +251,51 @@ class AccountChanges(ProductTest):
                                     {"current_password": "correct horse battery",
                                      "password": "correct horse battery"}, cookie=cookie)
         self.assertEqual(status, 400, data)
+
+
+class Discoverability(ProductTest):
+    """The marketing surface has to be crawlable, and the share pages must never be."""
+
+    def get(self, path):
+        request = urllib.request.Request(self.base + path)
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status, response.headers, response.read()
+
+    def test_robots_and_sitemap_say_what_is_crawlable(self):
+        status, headers, body = self.get("/robots.txt")
+        self.assertEqual(status, 200)
+        self.assertIn("text/plain", headers["Content-Type"])
+        text = body.decode()
+        self.assertIn("Disallow: /api/", text)
+        self.assertIn("Disallow: /s/", text, "share tokens must not be crawled")
+        self.assertIn(f"Sitemap: {self.base}/sitemap.xml", text)
+        status, headers, body = self.get("/sitemap.xml")
+        self.assertEqual(status, 200)
+        self.assertIn("xml", headers["Content-Type"])
+        import xml.etree.ElementTree as ElementTree
+        root = ElementTree.fromstring(body)
+        locs = [node.text for node in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        self.assertEqual(locs, [f"{self.base}/"])
+
+    def test_the_landing_page_describes_itself_to_a_crawler(self):
+        status, _headers, body = self.get("/")
+        self.assertEqual(status, 200)
+        html = body.decode()
+        self.assertIn('name="description"', html)
+        self.assertIn('rel="canonical" href="/"', html)
+        self.assertIn("index,follow", html)
+        self.assertIn('property="og:title"', html)
+        block = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(block, "the landing page carries no structured data")
+        data = json.loads(block.group(1))
+        self.assertEqual(data["@type"], "WebApplication")
+        self.assertEqual(data["publisher"]["name"], "CyberElias TechPros")
+
+    def test_share_pages_stay_out_of_the_index(self):
+        request = urllib.request.Request(self.base + "/s/" + "a" * 32)
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request, timeout=10)
+        self.assertEqual(caught.exception.headers["X-Robots-Tag"], "noindex, nofollow")
 
 
 class Headers(ProductTest):

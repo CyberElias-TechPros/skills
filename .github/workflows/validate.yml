@@ -25,6 +25,8 @@ jobs:
       - name: Offline integrity tests
         working-directory: directory
         run: python3 -m unittest discover -s tests -v
+      - name: App skill atlas is current
+        run: python3 tools/build_atlas.py --check
       - name: Generators compile
         run: python3 -m py_compile directory/*.py directory/audit/*.py router/*.py tools/*.py planner/*.py planner/web/*.py planner/product/*.py
       - name: No high-severity pattern in this repository's own code
