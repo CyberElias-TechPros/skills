@@ -51,7 +51,7 @@ say so — see each README's "What it will not do" section.
 - **The interface in French and Spanish, and where the boundary is:** [`I18N.md`](I18N.md) — keys are the English strings, content stays as authored, and how to add a language.
 - **Releasing the Android app:** [`APK-RELEASE.md`](APK-RELEASE.md) — the keystore, the signed build, the CI secrets, and what is not automated.
 - **Cloudflare, Vercel, or both:** [`CLOUDFLARE.md`](CLOUDFLARE.md) — why a Next.js caching playbook does not apply here, the byte arithmetic, and the one-line change that makes year-long caching honest.
-- **Being found, and being shareable:** [`SEO.md`](SEO.md) — 421 generated pages, structured data, the `baseUrl` step, and how to verify it in Search Console.
+- **Being found, and being shareable:** [`SEO.md`](SEO.md) — 423 generated pages, structured data, `llms.txt`, the `baseUrl` step, and how to verify it in Search Console.
 - **Moving your work between devices:** [`SYNC.md`](SYNC.md) — the exported file is the sync story; what a real backend would need, written down.
 - **Privacy:** [`PRIVACY.md`](PRIVACY.md) — nothing collected, nothing sent; the text to publish with a store listing.
   each with the flow that serves it and the check that would fail if it broke, plus the four

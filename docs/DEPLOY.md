@@ -36,7 +36,7 @@ host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a
 $ cat site.config.json
 {"baseUrl": ""}
 $ echo '{"baseUrl": "https://skills.example.com"}' > site.config.json
-$ python3 tools/build_app.py          # 421 pages, sitemap.xml, robots.txt, absolute canonicals
+$ python3 tools/build_app.py          # 423 pages, sitemap.xml, feed.xml, llms.txt, absolute canonicals
 ```
 
 Leave it empty and canonicals stay relative, no sitemap is written, and `security.txt` is skipped (its
@@ -58,7 +58,7 @@ the rest, and `app/tests/test_prerender.py` fails if one goes missing or loses i
 Steps 2–4 are already in `vercel.json`, so the import should show them filled in; if the dashboard
 offers an Output Directory of its own, clear it so `vercel.json` wins. The build takes about a second.
 
-What you get: 462 files, of which 421 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
+What you get: 466 files, of which 423 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
 the lists), plus `sitemap.xml`, `robots.txt`, `_headers` and, once `baseUrl` is set, `/.well-known/security.txt`. Vercel serves `/repo/gatling/gatling/`
 from that directory automatically; `vercel.json` sends `no-cache` for every directory page and a
 year-long immutable cache for the stamped assets.

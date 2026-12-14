@@ -161,7 +161,9 @@ def pages(shell: str, base: str = "") -> dict[str, bytes]:
             shell,
             path=path,
             title=prerender.clip(f"{title} — {prerender.SITE_NAME}", 70),
-            description=prerender.clip(description, 155),
+            description=prerender.clip(
+                description if len(description) >= 70
+                else f"{description} The policy in full, generated from the repository source.", 155),
             body=(f'<div class="view-head"><div><h2>{prerender.esc(title)}</h2>'
                   f'<p>{prerender.esc(description)}</p></div></div>'
                   f'<article class="card prose">{body}</article>'

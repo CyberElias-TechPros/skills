@@ -27,7 +27,7 @@ different blockers, and treating them as one "launch" is how launches slip.
 
 | # | Surface | What ships | Code state | Production state | The blocker, in one line |
 |---|---|---|---|---|---|
-| A | **Catalogue site** (`app/www`) | 421 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 37 Python tests, 121 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
+| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 47 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
 | B | **Android app** (`app/android`) | APK / AAB, Capacitor 6.2 shell over the same bundle | Debug APK builds in CI | **Cannot be submitted today** | `targetSdkVersion = 34`; Play has required **API 36** for new apps and updates since 2026-08-31, and the extension window closed 2026-11-01 |
 | C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 257 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
 | D | **Python package** (`pip install .`) | `skillrouter`, `skillrouter-mcp` | 36 router tests | **Not published** | No PyPI release (optional; the repo works from a checkout) |
@@ -153,7 +153,7 @@ Goal: know exactly what you are shipping, and be able to return to it.
   `Success: no issues found in 5 source files`.
 - **P0.4** Tag the baseline you will roll back to:
   ```console
-  git tag -a web-2026-12-12 -m "baseline: bundle 462 files, 421 documents"
+  git tag -a web-2026-12-12 -m "baseline: bundle 466 files, 423 documents"
   git push origin web-2026-12-12
   ```
 - **P0.5** Record the bundle digest so a deploy can be compared to a build:
@@ -213,7 +213,7 @@ with 416 URLs.
 
 ## 5. Phase P2 — Put the catalogue on the internet (6 h, day 2)
 
-Goal: the 421 documents are served, cached correctly, discoverable, and prove they survive a redeploy.
+Goal: the 423 documents are served, cached correctly, discoverable, and prove they survive a redeploy.
 
 ### 5.1 Build and verify before touching a host
 
@@ -934,7 +934,7 @@ Say these out loud rather than discovering them on launch day:
 
 ## 15. If you only do five things this week
 
-1. **Set `baseUrl` and deploy the static bundle** — a day's work turns 421 invisible documents into a
+1. **Set `baseUrl` and deploy the static bundle** — a day's work turns 423 invisible documents into a
    site with a sitemap. (P1.5 → P2.)
 2. **Publish `/privacy/` at a real URL** — it unblocks the Play listing and is the only legal page a
    reviewer will definitely open. (P5.1.)

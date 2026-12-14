@@ -473,6 +473,12 @@ def outputs() -> dict[str, bytes]:
         files[os.path.join(WWW, *rel.split("/"))] = content
     files[os.path.join(WWW, "404.html")] = prerender.not_found(shell, base)
     files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
+    # What answer engines read: the catalogue stated plainly, and the whole thing in plain text.
+    files[os.path.join(WWW, "llms.txt")] = prerender.llms(data, base)
+    files[os.path.join(WWW, "llms-full.txt")] = prerender.llms_full(data, base)
+    atom = prerender.feed(data, base)
+    if atom is not None:
+        files[os.path.join(WWW, "feed.xml")] = atom
     sitemap = prerender.sitemap(data, base, legal.PATHS)
     if sitemap is not None:
         files[os.path.join(WWW, "sitemap.xml")] = sitemap

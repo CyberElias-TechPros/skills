@@ -45,6 +45,7 @@ class Page(HTMLParser):
         self.metas: list[dict[str, str]] = []
         self.links: list[dict[str, str]] = []
         self.scripts: list[dict[str, str]] = []
+        self.jsonld: list[dict] = []
         self.h1: list[str] = []
         self.h2: list[str] = []
         self._capture = None
@@ -89,6 +90,8 @@ class PrerenderTests(unittest.TestCase):
         cls.parsed = {name: Page() for name in cls.pages}
         for name, parsed in cls.parsed.items():
             parsed.feed(cls.pages[name])
+            parsed.jsonld = [json.loads(block) for block in re.findall(
+                r'<script type="application/ld\+json">(.*?)</script>', cls.pages[name], re.S)]
         # Every path the bundle actually serves.
         cls.paths = set()
         for name in cls.pages:
@@ -134,12 +137,18 @@ class PrerenderTests(unittest.TestCase):
     def test_only_the_personal_views_are_noindex(self):
         for name, page in self.parsed.items():
             robots = [m for m in page.metas if m.get("name") == "robots"]
+            self.assertEqual(len(robots), 1, f"{name} must state its indexing policy exactly once")
+            content = robots[0]["content"]
             personal = name.split("/")[0] in PERSONAL and name.count("/") == 1
             error_page = name == "404.html"   # an error page is deliberately not indexed
             if personal or error_page:
-                self.assertTrue(robots and "noindex" in robots[0]["content"], name)
+                self.assertIn("noindex", content, name)
             else:
-                self.assertFalse(robots, f"{name} should be indexable")
+                self.assertIn("index", content, name)
+                self.assertNotIn("noindex", content, name)
+                # Without this, a crawler may only take the small thumbnail and the short snippet.
+                self.assertIn("max-image-preview:large", content, name)
+                self.assertIn("max-snippet:-1", content, name)
 
     def test_structured_data_parses_and_is_scoped(self):
         kinds = set()
@@ -280,7 +289,11 @@ class PrerenderTests(unittest.TestCase):
         xml = prerender.sitemap(CATALOGUE, base, legal.PATHS).decode()
         for path in legal.PATHS:
             self.assertIn(f"<loc>{base}{path}</loc>", xml)
-        self.assertEqual(xml.count("<loc>"), 416)
+        expected = (len({row["s"] for row in CATALOGUE["rows"]}) + len(CATALOGUE["packs"])
+                    + len(CATALOGUE["roles"]) + len(CATALOGUE["areas"])
+                    + 5  # catalogue, packs, roles, plan, about
+                    + len(legal.PATHS) + 1)  # the FAQ
+        self.assertEqual(xml.count("<loc>"), expected)
 
     def test_the_host_has_a_404_that_belongs_to_the_app(self):
         page = self.pages["404.html"]
@@ -288,6 +301,110 @@ class PrerenderTests(unittest.TestCase):
         self.assertIn("That page is not in the catalogue", page)
         self.assertIn('href="/packs/"', page)
         self.assertIn('href="/plan/"', page)
+
+    def test_every_page_names_itself_and_its_publisher_in_structured_data(self):
+        for name, page in self.parsed.items():
+            self.assertTrue(page.jsonld, f"{name} has no structured data")
+            page_nodes = [node for node in page.jsonld if node.get("@type") == "WebPage"]
+            self.assertEqual(len(page_nodes), 1, name)
+            node = page_nodes[0]
+            self.assertEqual(node["name"], " ".join(page.titles).strip(), name)
+            self.assertTrue(node["description"], name)
+            self.assertEqual(node["publisher"]["name"], "Skills Directory", name)
+            self.assertEqual(node["isPartOf"]["name"], "Skills Directory", name)
+
+    def test_the_home_page_offers_the_search_it_actually_has(self):
+        home = self.parsed["index.html"]
+        site = [node for node in home.jsonld if node.get("@type") == "WebSite"]
+        self.assertEqual(len(site), 1)
+        action = site[0]["potentialAction"]
+        self.assertEqual(action["@type"], "SearchAction")
+        self.assertIn("{search_term_string}", action["target"]["urlTemplate"])
+        self.assertEqual(action["query-input"], "required name=search_term_string")
+
+    def test_the_faq_page_shows_every_answer_it_claims(self):
+        page = self.parsed["faq/index.html"]
+        faq = [node for node in page.jsonld if node.get("@type") == "FAQPage"]
+        self.assertEqual(len(faq), 1)
+        entries = faq[0]["mainEntity"]
+        self.assertGreaterEqual(len(entries), 10)
+        visible = re.sub(r"<[^>]+>", " ", self.pages["faq/index.html"])
+        visible = " ".join(visible.split())
+        for entry in entries:
+            self.assertEqual(entry["@type"], "Question")
+            self.assertIn(" ".join(entry["name"].split()), visible)
+            self.assertIn(" ".join(entry["acceptedAnswer"]["text"].split()), visible,
+                          f'invisible answer: {entry["name"]}')
+
+    def test_llms_txt_states_the_site_and_links_every_pack(self):
+        with open(os.path.join(WWW, "llms.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertTrue(text.startswith("# Skills Directory"))
+        self.assertIn("catalogue.json", text)
+        self.assertIn("CC BY 4.0", text)
+        self.assertIn("verified", text.lower())
+        for pack in CATALOGUE["packs"]:
+            self.assertIn(f'/pack/{pack["code"]}/', text, pack["code"])
+        for role in CATALOGUE["roles"]:
+            self.assertIn(f'/role/{role["id"]}/', text, role["id"])
+
+    def test_llms_txt_does_not_link_files_the_build_did_not_write(self):
+        with open(os.path.join(WWW, "llms.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertNotIn("](/sitemap.xml)", text, "no base URL, so no sitemap exists to link")
+        self.assertNotIn("](/feed.xml)", text)
+        with_base = prerender.llms(CATALOGUE, "https://example.test").decode()
+        self.assertIn("(https://example.test/sitemap.xml)", with_base)
+        self.assertIn("(https://example.test/feed.xml)", with_base)
+        self.assertIn("(https://example.test/role/A1/)", with_base)
+        full = prerender.llms_full(CATALOGUE, "https://example.test").decode()
+        self.assertIn("URL: https://example.test/repo/", full)
+
+    def test_llms_full_txt_holds_every_row_with_its_facts(self):
+        with open(os.path.join(WWW, "llms-full.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        for row in CATALOGUE["rows"][:12]:
+            self.assertIn(f'## {row["s"]}', text)
+            self.assertIn(f'Licence: {row["l"]} ({row["lc"]})', text)
+            self.assertIn(row["u"], text)
+        self.assertIn("## Planning areas", text)
+
+    def test_the_atom_feed_is_well_formed_and_dated(self):
+        base = "https://example.test"
+        self.assertIsNone(prerender.feed(CATALOGUE, ""), "an entry id must be an IRI")
+        import xml.etree.ElementTree as ElementTree
+        root = ElementTree.fromstring(prerender.feed(CATALOGUE, base, limit=20))
+        ns = {"atom": "http://www.w3.org/2005/Atom"}
+        self.assertEqual(root.tag, f'{{{ns["atom"]}}}feed')
+        entries = root.findall("atom:entry", ns)
+        self.assertEqual(len(entries), 20)
+        for entry in entries:
+            self.assertTrue(entry.find("atom:id", ns).text.startswith(base + "/repo/"))
+            self.assertRegex(entry.find("atom:updated", ns).text, r"^\d{4}-\d{2}-\d{2}T")
+
+    def test_a_row_page_gives_guidance_a_person_can_act_on(self):
+        rows = {row["s"]: row for row in CATALOGUE["rows"]}
+        for slug in ('gatling/gatling', 'cookiy-ai/user-research-skill'):
+            with self.subTest(slug=slug):
+                html = self.pages[f"repo/{slug}/index.html"]
+                self.assertIn("Use it when", html)
+                self.assertIn("Think twice when", html)
+                self.assertIn("Cite this row", html)
+                self.assertIn("At a glance", html)
+                self.assertIn('href="/faq/"', html, "the row should lead to the questions page")
+                related = set(re.findall(r'href="/repo/([^/]+/[^/]+)/"', html))
+                related.discard(rows[slug]["s"])  # the citation and breadcrumb link to this row
+                self.assertGreaterEqual(len(related), 4, "a row must link to its neighbours")
+                text = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", html, flags=re.S)
+                self.assertGreaterEqual(len(text.split()), 180, f"{slug} is too thin to answer anything")
+
+    def test_robots_txt_welcomes_answer_engines_and_names_llms_txt(self):
+        with open(os.path.join(WWW, "robots.txt"), encoding="utf-8") as handle:
+            robots = handle.read()
+        for agent in ("GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot"):
+            self.assertIn(f"User-agent: {agent}", robots)
+        self.assertIn("/llms.txt", robots)
+        self.assertIn("Disallow: /search", robots)
 
     def test_the_home_page_lists_the_packs_so_the_crawl_has_a_root(self):
         home = self.pages["index.html"]
