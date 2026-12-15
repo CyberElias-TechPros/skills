@@ -20,6 +20,8 @@ import json
 import os
 import re
 from typing import Iterable, Optional
+
+from tools import ads
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -205,18 +207,38 @@ def _nav(planner: Optional[str] = None) -> str:
     return '<p class="fine">' + " · ".join(parts) + "</p>"
 
 
-def configure_shell(shell: str, planner: str) -> str:
-    """Reveal the planner links in the app shell when a planner deployment is configured.
+def configure_shell(shell: str, planner: str, ads_client: Optional[str] = None,
+                    ads_slot: Optional[str] = None) -> str:
+    """Reveal the planner and ad wiring in the app shell when they are configured.
 
-    The shell ships hidden rather than pointing at a URL that may not exist; a visible link to a
-    deployment that is not there is worse than no link.
+    The shell ships hidden rather than pointing at a URL or a network that may not exist; a visible
+    link to a deployment that is not there is worse than no link, and an ad unit on a site with no
+    publisher is a request that cannot succeed.
     """
-    if not planner:
-        return shell
-    shell = shell.replace('<a data-planner-link href="#" hidden>',
-                          f'<a data-planner-link href="{esc(planner)}">')
-    shell = shell.replace('<nav class="foot-col" data-planner-column hidden>',
-                          '<nav class="foot-col" data-planner-column>')
+    if ads_client is None or ads_slot is None:
+        settings = ads.current()
+        ads_client = ads_client if ads_client is not None else settings["client"]
+        ads_slot = ads_slot if ads_slot is not None else settings["slot"]
+    client = ads.normalize(ads_client or "")
+    slot = (ads_slot or "").strip()
+    if planner:
+        shell = shell.replace('<a data-planner-link href="#" hidden>',
+                              f'<a data-planner-link href="{esc(planner)}">')
+        shell = shell.replace('<nav class="foot-col" data-planner-column hidden>',
+                              '<nav class="foot-col" data-planner-column>')
+    if client:
+        shell = shell.replace('<a data-ad-settings href="#" hidden>',
+                              '<a data-ad-settings href="#">')
+    if client:
+        # AdSense's site-verification tag: a real publisher id in the head, which is also how a
+        # reviewer confirms the site is the one the account claims.
+        shell = shell.replace("</head>",
+                              f'<meta name="google-adsense-account" content="{esc(client)}">\n</head>', 1)
+        # Only widen the policy when there is something to load. A meta-delivered policy ignores
+        # `frame-ancestors`, so the header in vercel.json remains the one that enforces framing.
+        shell = re.sub(r'(<meta http-equiv="Content-Security-Policy" content=")[^"]*(")',
+                       lambda m: m.group(1) + ads.csp(client) + m.group(2), shell, count=1)
+    shell = ads.apply_to_shell(shell, client, slot)
     return shell
 
 
@@ -819,7 +841,10 @@ def robots(base: str) -> bytes:
     # Answer engines are the audience as much as search engines are. Allowing them explicitly is a
     # decision, not an oversight: the catalogue is free to read and quote with attribution.
     for agent in ("GPTBot", "OAI-SearchBot", "ClaudeBot", "Claude-User", "PerplexityBot",
-                  "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot"):
+                  "Google-Extended", "Applebot-Extended", "CCBot", "Bingbot",
+                  # AdSense's crawler and the AdsBot that checks landing-page quality. Blocking
+                  # them is a common and silent way to fail a review.
+                  "Mediapartners-Google", "AdsBot-Google"):
         lines += [f"User-agent: {agent}", "Allow: /", "Disallow: /search", ""]
     lines += ["# A plain-text statement of the catalogue for machine readers: /llms.txt", ""]
     if base:

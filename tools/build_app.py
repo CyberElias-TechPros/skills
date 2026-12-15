@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from router.data import load  # noqa: E402
-from tools import legal, prerender  # noqa: E402
+from tools import ads, legal, prerender  # noqa: E402
 from router import search as search_mod  # noqa: E402
 from router.search import ALIASES, STOPWORDS  # noqa: E402
 
@@ -441,7 +441,8 @@ def outputs() -> dict[str, bytes]:
     files[os.path.join(APP, "data", "version.txt")] = (stamp + "\n").encode("utf-8")
 
     # app/www is what Capacitor copies into the Android APK. Generated, never edited.
-    for name in SHELL:
+    ads_settings = ads.current(SITE_CONFIG)
+    for name in SHELL + (["ads.js"] if ads_settings["client"] else []):
         source = os.path.join(APP, name)
         if os.path.isfile(source):
             files[os.path.join(WWW, name)] = _read_bytes(source)
@@ -465,7 +466,7 @@ def outputs() -> dict[str, bytes]:
     base = site_base()
     shell = prerender.configure_shell(
         prerender.site_origin(files[os.path.join(WWW, "index.html")].decode("utf-8"), base),
-        prerender.planner_url())
+        prerender.planner_url(), ads_settings["client"], ads_settings["slot"])
     files[os.path.join(WWW, "index.html")] = shell.encode("utf-8")
     for rel, content in prerender.pages(data, shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
@@ -475,6 +476,8 @@ def outputs() -> dict[str, bytes]:
         files[os.path.join(WWW, *rel.split("/"))] = content
     files[os.path.join(WWW, "404.html")] = prerender.not_found(shell, base)
     files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
+    if ads.ads_txt(ads_settings["client"]):
+        files[os.path.join(WWW, "ads.txt")] = ads.ads_txt(ads_settings["client"]).encode("utf-8")
     # What answer engines read: the catalogue stated plainly, and the whole thing in plain text.
     files[os.path.join(WWW, "llms.txt")] = prerender.llms(data, base)
     files[os.path.join(WWW, "llms-full.txt")] = prerender.llms_full(data, base)

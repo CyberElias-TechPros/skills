@@ -2187,3 +2187,44 @@ a.role-row:hover .id {
 @media (max-width: 520px) {
   .foot-inner { grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* ---------------------------------------------------------------- advertising
+   Off unless a publisher is configured. The unit is labelled, sits after the content, never
+   inside a card or navigation, and stays hidden until consent. */
+
+.ad-slot {
+  max-width: 728px;
+  margin: 36px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.ad-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ad-slot .adsbygoogle { display: block; min-height: 90px; }
+
+.ad-consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
+  z-index: 60;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+}
+.ad-consent p { margin: 0 0 12px; font-size: 13.5px; color: var(--text-dim); }
+.ad-consent p strong { color: var(--text); }
+.ad-consent-actions { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -16,6 +16,7 @@ question you actually have.
 | Keep the catalogue and the planner feeling like one product | [`DESIGN.md`](DESIGN.md) | The one identity, navigation, footer and palette, and how the two deployments link to each other |
 | Check every user flow for holes | [`FLOW-AUDIT.md`](FLOW-AUDIT.md) | What was broken, what was fixed and proven by a test, and what still needs an owner or a device |
 | Take any of it to production | [`PRODUCTION-READINESS.md`](PRODUCTION-READINESS.md) | Every gate, phase and micro-step from today's state to a live, operable, lawful launch |
+| Turn advertising on without breaking the privacy promise | [`ADSENSE.md`](ADSENSE.md) | The switch, the review checklist, the placement policy and what only the owner can do |
 | Read the published policies | [`legal/`](legal/) | Privacy (app and product), terms, refunds, accessibility, licences — the text behind `/privacy/` and the rest |
 | Judge whether any of this is safe to use | [`../SECURITY.md`](../SECURITY.md) | In scope, out of scope, and how to report a problem |
 

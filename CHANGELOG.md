@@ -28,6 +28,14 @@ been restored, and the Android target was two API levels behind what Play accept
 
 ### Added
 
+- **AdSense support, off by default.** `tools/ads.py --enable ca-pub-… <slot>` configures a publisher
+  and rewrites the CSP in `vercel.json` to allow exactly Google's ad origins; `--disable` restores the
+  strict policy byte for byte. With a publisher set, the build emits `ads.txt`, a verification meta
+  tag, one labelled unit on content pages only (`/repo/`, `/area/`, `/role/`, `/pack/`), and an
+  opt-in consent gate: no script, request or cookie until the reader chooses "Allow ads", changeable
+  from **Ad settings** in the footer. Off, the bundle contains no ad markup, no ad script, no
+  `ads.txt` and no third-party origin in its policy. `docs/ADSENSE.md` has the review checklist and
+  the placement policy; 18 tests hold both positions of the switch.
 - **Session management**: `GET /api/account/sessions` lists every device with address, sign-in time,
   expiry and an opaque id (never a token); `DELETE /api/account/sessions/<id>` ends one and clears the
   cookie when it is the caller's; `POST /api/account/sessions/revoke-others` keeps the current device.

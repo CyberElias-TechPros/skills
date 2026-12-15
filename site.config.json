@@ -1,4 +1,8 @@
 {
   "baseUrl": "",
-  "plannerUrl": ""
+  "plannerUrl": "",
+  "ads": {
+    "client": "",
+    "slot": ""
+  }
 }
