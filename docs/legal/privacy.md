@@ -6,8 +6,9 @@ the **offline app** (web, PWA and Android) and the **planner product** (the host
 
 ## The short version
 
-- **The offline app collects nothing, sends nothing, and has no way to.** It has no accounts and makes
-  no network call at runtime.
+- **The offline app collects nothing and has no accounts.** In the default build it makes no network
+  call at runtime. If a deployment turns advertising on (off by default), Google loads an ad only
+  after the reader allows it — see *Advertising* below.
 - **The planner product stores what it must to give you an account, a plan and a receipt**: your email,
   a password hash, the plans you write, and the minimal billing references Stripe gives us. No
   analytics, no advertising, no third-party scripts.
@@ -21,9 +22,11 @@ the **offline app** (web, PWA and Android) and the **planner product** (the host
   bundle. A search is computed on the device. The only outbound links are ones a reader taps (GitHub,
   an issue form) and they open in the browser.
 - **No accounts.** There is nothing to sign in to and no server to sign in to.
-- **No analytics, no crash reporting, no advertising, no third-party SDKs.** The build sends a
-  `Permissions-Policy` that disables geolocation, camera and microphone, and a
-  Content-Security-Policy that allows only the app's own origin.
+- **No analytics, no crash reporting, no third-party SDKs.** Advertising is off in the default build;
+  where it is on, it is the only third-party request the app can make, and only after consent (see
+  *Advertising*). The build sends a `Permissions-Policy` that disables geolocation, camera and
+  microphone, and a Content-Security-Policy that allows the app's own origin — plus Google's ad
+  origins only in a deployment that enables advertising.
 - **No fonts, images or scripts from anyone else's server** — everything is generated and bundled.
 
 ### What is stored on your device
@@ -31,6 +34,26 @@ the **offline app** (web, PWA and Android) and the **planner product** (the host
 Saved rows, the compare list, plan statuses, the audit selection, the theme and the language live in
 `localStorage` under the key `sd.v2`. They never leave the device. Clearing the app's storage — or the
 browser's site data — deletes them, and the app cannot recover them.
+
+### Advertising (only if a deployment enables it)
+
+The default build contains no advertising: no ad script, no ad `ads.txt`, no third-party origin in its
+policy. Where the operator enables Google AdSense, one labelled unit appears on catalogue **content
+pages** — `/repo/…`, `/area/…`, `/role/…`, `/pack/…` — and never on search results, saved rows,
+compare, the audit, legal pages, the 404, the planner product or the Android app (which removes the
+unit before any request).
+
+- **You choose first.** A notice asks before anything is requested from Google. "No ads" is a real
+  refusal: no script, no request, no cookie. "Allow ads" loads Google's loader. The choice is stored
+  on your device as `ai-skills-ads` and can be changed any time with **Ad settings** in the footer.
+- **Google may set cookies** to cap frequency, measure ads and, where permitted, personalise them.
+  How Google uses information from partner sites is at
+  <https://policies.google.com/technologies/partner-sites>; you can opt out of personalised
+  advertising at <https://adssettings.google.com> and <https://www.aboutads.info/choices/>.
+  Non-personalised ads can still use cookies for frequency capping and fraud prevention.
+- **We never receive your identity from Google**, and we do not sell data.
+- **EEA, UK and Switzerland:** a Google-certified consent message must be configured in AdSense by the
+  operator. The notice in this app is the app-side gate; it is not a substitute for that legal review.
 
 Export (More → Export plan) writes one JSON file containing exactly those settings. It goes wherever
 you put it. Import reads the same file. That is the whole backup and the whole sync story.

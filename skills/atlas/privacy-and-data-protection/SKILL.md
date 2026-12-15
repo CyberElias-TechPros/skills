@@ -1,0 +1,71 @@
+---
+name: privacy-and-data-protection
+description: Collect the least data that works, keep it only as long as needed, honour export and deletion, and keep the policy text true to the code. Use when working on PRIV-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
+license: CC-BY-4.0
+version: "1.0.0"
+metadata:
+  pack: PRIV-20
+  areas: R2, R8
+  domain-master: skills/privacy-legal-compliance/SKILL.md
+---
+
+# Privacy engineering and data protection
+
+Collect the least data that works, keep it only as long as needed, honour export and deletion, and keep the policy text true to the code.
+
+## When to use this
+
+- Adding a field, a log line, a cookie or a mail.
+- Changing retention or deletion behaviour.
+- Before publishing or materially changing a policy page.
+
+## What this app already does
+
+- The catalogue collects nothing: no analytics, no accounts, no network calls at runtime.
+- The product stores email, password hash, projects, plans, comments, invitations, shares and billing ids; `/api/account/export` and `DELETE /api/account` are the data rights.
+- Policy pages are generated from `docs/legal/` by `tools/legal.py`, so the published text and the source cannot disagree — edit the source, never `app/www`.
+
+## Procedure
+
+1. Add the field to the data map: purpose, lawful basis, retention, who can read it, where it goes.
+2. Minimise: derive instead of storing, hash instead of keeping, expire instead of archiving.
+3. Make export and deletion cover the new field in the same change.
+4. Keep personal data out of logs, error messages, URLs and analytics.
+5. Update the policy source and regenerate; check the date on the page.
+6. For a new purpose, ask whether consent is the honest basis or whether the feature should not ship.
+
+## Gates — none of these may fail
+
+```console
+python3 tools/build_app.py --check
+python3 -m unittest discover -s planner/tests -t .
+```
+
+## Anti-patterns in this app
+
+- A session cookie that outlives the session for convenience.
+- Email addresses in server logs 'for debugging'.
+- A policy page edited in `app/www` — it is regenerated and your edit disappears.
+
+## Sources — 12 verified repositories
+
+| Repository | Licence | State | Verified | What it is |
+|---|---|---|---|---|
+| [`osano/cookieconsent`](https://github.com/osano/cookieconsent) | MIT (permissive) | active | 2026-12-10 | A free solution to the EU, GDPR, and California Cookie Laws |
+| [`microsoft/presidio`](https://github.com/microsoft/presidio) | MIT (permissive) | active | 2026-12-10 | An open-source framework for detecting, redacting, masking, and anonymizing sensitive data (PII) across text,… |
+| [`orestbida/cookieconsent`](https://github.com/orestbida/cookieconsent) | MIT (permissive) | active | 2026-12-10 | :cookie: Simple cross-browser cookie-consent plugin written in vanilla js |
+| [`LINCnil/GDPR-Developer-Guide`](https://github.com/LINCnil/GDPR-Developer-Guide) | GPL-3.0 (strong) | dormant | 2026-12-10 | The CNIL publishes a GDPR guide for developers |
+| [`securitybunker/databunker`](https://github.com/securitybunker/databunker) | MIT (permissive) | active | 2026-12-10 | Secure Vault for Customer PII/PHI/PCI/KYC Records |
+| [`getprobo/probo`](https://github.com/getprobo/probo) | MIT (permissive) | active | 2026-12-10 | Open source solutions for SOC2, GDPR, and ISO27001 |
+| [`KIProtect/klaro`](https://github.com/KIProtect/klaro) | NOASSERTION (unclear) | active | 2026-12-10 | Klaro Privacy Manager. An open-source, privacy-friendly & compliant consent manager for your website. |
+| [`privacyradius/gdpr-checklist`](https://github.com/privacyradius/gdpr-checklist) | NOASSERTION (unclear) | dormant | 2026-12-10 | The GDPR Checklist |
+| [`datahub-project/datahub`](https://github.com/datahub-project/datahub) | Apache-2.0 (permissive) | active | 2026-12-10 | The Context Platform for your Data and AI Stack |
+| [`open-policy-agent/opa`](https://github.com/open-policy-agent/opa) | Apache-2.0 (permissive) | active | 2026-12-10 | Open Policy Agent (OPA) is an open source, general-purpose policy engine. |
+| [`open-metadata/OpenMetadata`](https://github.com/open-metadata/OpenMetadata) | Apache-2.0 (permissive) | active | 2026-12-10 | The Open Context Layer for Data and AI , OpenMetadata is the open platform for building trusted data context… |
+| [`trufflesecurity/trufflehog`](https://github.com/trufflesecurity/trufflehog) | AGPL-3.0 (strong) | active | 2026-12-10 | Find, verify, and analyze leaked credentials |
+
+These are catalogue rows verified on 2026-12-10; the licence shown is what GitHub reports. Read a licence before copying code, and prefer the repository's own documentation over any summary. The generic method for this discipline is [`skills/privacy-legal-compliance/SKILL.md`](../../privacy-legal-compliance/SKILL.md); this file is the app-specific procedure derived from it and from these sources.
+
+---
+
+Generated by `tools/build_atlas.py` from `tools/atlas_source.py` and `app/data/catalogue.json`. Do not edit by hand.

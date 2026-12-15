@@ -40,6 +40,12 @@ class WebServer(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn(needle, self.get(path).read())
 
+    def test_head_answers_without_a_body(self):
+        request = urllib.request.Request(f"http://127.0.0.1:{self.port}/", method="HEAD")
+        with urllib.request.urlopen(request, timeout=20) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.read(), b"")
+
     def test_questions_endpoint_matches_the_spec(self):
         payload = json.load(self.get("/api/questions"))
         self.assertEqual(len(payload["questions"]), 24)

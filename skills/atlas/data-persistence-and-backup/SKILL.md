@@ -1,0 +1,71 @@
+---
+name: data-persistence-and-backup
+description: Store the planner's data so it can be migrated forward, backed up and actually restored — with the drill script that proves it. Use when working on DATA-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
+license: CC-BY-4.0
+version: "1.0.0"
+metadata:
+  pack: DATA-20
+  areas: T3, R9
+  domain-master: skills/backend-and-apis/SKILL.md
+---
+
+# Persistence, migrations and restore drills
+
+Store the planner's data so it can be migrated forward, backed up and actually restored — with the drill script that proves it.
+
+## When to use this
+
+- Changing the schema in `planner/product/db.py`.
+- Adding a table, an index or a column that existing rows lack.
+- Before a deploy that touches stored plans, accounts or billing state.
+
+## What this app already does
+
+- The product uses SQLite through a thin `Store` class; every write opens a short-lived connection, and schema setup runs at start-up.
+- `deploy/planner-backup.sh` and `deploy/restore-drill.sh` exist; a backup that has never been restored is a hope, not a backup.
+- Exports are part of the contract: `/api/account/export` must keep working as the schema grows.
+
+## Procedure
+
+1. Write the migration as an idempotent step that can run on an empty database and on the oldest supported one.
+2. Backfill with a bounded batch, then add the constraint — never the other way round.
+3. Index the columns you filter and join on, and check the query plan on a copy.
+4. Take a backup before the deploy, restore it into a scratch copy, and run the suite there.
+5. Record the drill: date, backup id, restore time, what was missing.
+6. Keep personal data out of logs and out of fixtures.
+
+## Gates — none of these may fail
+
+```console
+python3 -m unittest discover -s planner/tests -t .
+python3 -c "from planner.product.db import Store; print('ok')"
+```
+
+## Anti-patterns in this app
+
+- Destructive `ALTER`/`DROP` in the same release as the code that stops using the column.
+- A backup job that writes into the same volume as the database.
+- Fixtures copied from production data.
+
+## Sources — 12 verified repositories
+
+| Repository | Licence | State | Verified | What it is |
+|---|---|---|---|---|
+| [`duckdb/duckdb`](https://github.com/duckdb/duckdb) | MIT (permissive) | active | 2026-12-10 | DuckDB is a high-performance analytical database system |
+| [`apache/datafusion`](https://github.com/apache/datafusion) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache DataFusion SQL Query Engine |
+| [`evidence-dev/evidence`](https://github.com/evidence-dev/evidence) | MIT (permissive) | active | 2026-12-10 | Business intelligence as code: build fast, interactive data visualizations in SQL and markdown |
+| [`pandas-dev/pandas`](https://github.com/pandas-dev/pandas) | BSD-3-Clause (permissive) | active | 2026-12-10 | Flexible and powerful data analysis / manipulation library for Python, providing labeled data structures… |
+| [`apache/superset`](https://github.com/apache/superset) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Superset is a Data Visualization and Data Exploration Platform |
+| [`apache/airflow`](https://github.com/apache/airflow) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Airflow - A platform to programmatically author, schedule, and monitor workflows |
+| [`dagster-io/dagster`](https://github.com/dagster-io/dagster) | Apache-2.0 (permissive) | active | 2026-12-10 | An orchestration platform for the development, production, and observation of data assets. |
+| [`dbt-labs/dbt-core`](https://github.com/dbt-labs/dbt-core) | Apache-2.0 (permissive) | active | 2026-12-10 | dbt enables data analysts and engineers to transform their data using the same practices that software… |
+| [`great-expectations/great_expectations`](https://github.com/great-expectations/great_expectations) | Apache-2.0 (permissive) | active | 2026-12-10 | Always know what to expect from your data. |
+| [`jupyterlab/jupyterlab`](https://github.com/jupyterlab/jupyterlab) | BSD-3-Clause (permissive) | active | 2026-12-10 | JupyterLab computational environment. |
+| [`apache/kafka`](https://github.com/apache/kafka) | Apache-2.0 (permissive) | active | 2026-12-10 | Apache Kafka - A distributed event streaming platform |
+| [`metabase/metabase`](https://github.com/metabase/metabase) | NOASSERTION (unclear) | active | 2026-12-10 | The easy-to-use open source Business Intelligence and Embedded Analytics tool that lets everyone work with… |
+
+These are catalogue rows verified on 2026-12-10; the licence shown is what GitHub reports. Read a licence before copying code, and prefer the repository's own documentation over any summary. The generic method for this discipline is [`skills/backend-and-apis/SKILL.md`](../../backend-and-apis/SKILL.md); this file is the app-specific procedure derived from it and from these sources.
+
+---
+
+Generated by `tools/build_atlas.py` from `tools/atlas_source.py` and `app/data/catalogue.json`. Do not edit by hand.

@@ -34,9 +34,13 @@ from planner.variants import compare as compare_variants, render_markdown as ren
 from planner.diff import diff, render_diff
 from planner.engine import Planner
 from planner.product import auth, billing
-from planner.product.db import Store
+from planner.product.db import Store, session_id
 from planner.review import register_template, render_review, review
 from planner.product.transport import BUILD, Handler, HttpError
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+with open(os.path.join(ROOT, "identity.json"), encoding="utf-8") as _identity:
+    IDENTITY = json.load(_identity)
 
 MAX_PROJECTS = 50
 MAX_VERSIONS = 40
@@ -46,7 +50,7 @@ class App:
         self.store = store
         self.model = model if model is not None else load()
         self.planner = Planner()
-        self.limiter = auth.RateLimiter()
+        self.limiter = auth.RateLimiter(store)
 
     # ------------------------------------------------------------------ helpers
     def entitlements(self, user: dict) -> dict:
@@ -71,11 +75,47 @@ class App:
                 "sectioned": bool(described.get("sectioned")),
                 "multi": len(names) > 1 or bool(described.get("auto"))}
 
+    def shell(self) -> dict:
+        """The one shell, from `identity.json`, with the catalogue resolved for this deployment.
+
+        The planner is a separate service; when `PLANNER_CATALOGUE_URL` is set the header and footer
+        link back to the catalogue, so the two deployments read as one product. When it is not set,
+        the same columns link to the source instead of inventing a URL.
+        """
+        catalogue = (os.environ.get("PLANNER_CATALOGUE_URL") or "").strip().rstrip("/")
+        repository = IDENTITY["repository"]
+
+        def resolve(link: dict) -> dict:
+            href = link["href"]
+            if catalogue and href.startswith("/"):
+                href = catalogue + href
+            return {"label": link["label"], "href": href}
+
+        explore = ([resolve(link) for link in IDENTITY["footer"]["explore"]] if catalogue
+                   else [{"label": "Catalogue source", "href": repository}])
+        trust = ([resolve(link) for link in IDENTITY["footer"]["trust"]] if catalogue
+                 else [{"label": "Security policy", "href": IDENTITY["security"]}])
+        return {
+            "name": IDENTITY["name"], "planner": IDENTITY["planner"],
+            "tagline": IDENTITY["tagline"], "repository": repository,
+            "catalogue_url": catalogue,
+            "nav": [{"label": item["label"], "href": item["href"]} for item in IDENTITY["plannerNav"]],
+            "footer": [
+                {"heading": "Planner", "links": [{"label": item["label"], "href": item["href"]}
+                                                 for item in IDENTITY["plannerNav"]]},
+                {"heading": "Catalogue", "links": explore},
+                {"heading": "Trust", "links": trust},
+                {"heading": "Project", "links": [{"label": item["label"], "href": item["href"]}
+                                                 for item in IDENTITY["footer"]["project"]]},
+            ],
+        }
+
     def config(self) -> dict:
         return {"version": VERSION, "build": BUILD, "model": self.model_config(),
                 "billing": billing.config(),
                 "plans": billing.public_plans(), "sections": SECTIONS,
-                "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS}}
+                "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS},
+                "shell": self.shell()}
 
     # ------------------------------------------------------------------- routes
     def route(self, method: str, path: str, query: dict, body: dict, ctx: dict) -> Tuple[int, Any]:
@@ -192,9 +232,22 @@ class App:
             if "@" not in email or len(email) < 5:
                 raise HttpError(400, "an email address is required")
             role = "viewer" if str(body.get("role") or "viewer") != "commenter" else "commenter"
+            # An owner can now make this address receive mail, so the limit is on the owner, not the address.
+            if not self.limiter.allow(f"invite:{user['id']}", 30, 3600):
+                raise HttpError(429, "that is a lot of invitations in an hour; try again later")
             member = self.store.add_member(project["id"], email, role, user["id"])
             self.store.event(user["id"], "member.invited", f"{project['id'][:8]} {email}")
-            return 200, {"member": member}
+            # An invitation nobody is told about is a row in a table, not an invitation.
+            link = f"{ctx.get('base_url', '')}/#/p/{project['id']}"
+            title = project.get("title") or project.get("idea") or "a plan"
+            result = mail.send(email, f"{user['email']} invited you to review a plan",
+                               mail.invite_message(user["email"], title, role, link))
+            if result.get("mode") == "outbox":
+                print(f"mail: invitation to {email} written to the outbox (no SMTP configured)")
+            elif not result.get("sent"):
+                print(f"mail: invitation to {email} not sent ({result.get('error', 'unknown')})")
+            return 200, {"member": member,
+                         "invite": {"sent": bool(result.get("sent")), "mode": result.get("mode")}}
 
         if path == "/api/account/export":
             self.require(user)
@@ -204,6 +257,40 @@ class App:
             bundle["exported_at"] = BUILD
             ctx["headers"] = {"Content-Disposition": 'attachment; filename="planner-account.json"'}
             return 200, bundle
+
+        if path == "/api/account/sessions":
+            self.require(user)
+            if method != "GET":
+                raise HttpError(405, "method not allowed")
+            current = session_id(auth.hash_token(ctx.get("token") or ""))
+            sessions = self.store.sessions_for(user["id"])
+            for item in sessions:
+                item["current"] = item["id"] == current
+            return 200, {"sessions": sessions}
+
+        if path == "/api/account/sessions/revoke-others":
+            self.require(user)
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            keep = auth.hash_token(ctx.get("token") or "")
+            count = self.store.revoke_other_sessions(user["id"], keep)
+            if count:
+                self.store.event(user["id"], "session.revoked", f"{count} other(s)")
+            return 200, {"ok": True, "revoked": count}
+
+        match = re.fullmatch(r"/api/account/sessions/([a-f0-9]{16})", path)
+        if match:
+            self.require(user)
+            if method != "DELETE":
+                raise HttpError(405, "method not allowed")
+            current = session_id(auth.hash_token(ctx.get("token") or ""))
+            is_current = match.group(1) == current
+            if not self.store.revoke_session(user["id"], match.group(1)):
+                raise HttpError(404, "no such session; it may already be signed out")
+            if is_current:
+                ctx["clear_cookie"] = True
+            self.store.event(user["id"], "session.revoked", "current" if is_current else "other")
+            return 200, {"ok": True, "current": is_current}
 
         if path == "/api/account/usage":
             self.require(user)
@@ -224,6 +311,18 @@ class App:
             self.store.delete_user(user["id"])
             ctx["set_cookie"] = auth.clear_cookie()
             return 200, {"ok": True, "deleted": True}
+
+        if path == "/api/account/email":
+            self.require(user)
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            return 200, self.change_email(user, body, ctx)
+
+        if path == "/api/account/password":
+            self.require(user)
+            if method != "POST":
+                raise HttpError(405, "method not allowed")
+            return 200, self.change_password(user, body, ctx)
 
         if method == "GET" and path == "/api/activity":
             self.require(user)
@@ -338,6 +437,45 @@ class App:
         self.limiter.reset(key)
         self.store.event(user["id"], "login", ctx.get("ip", ""))
         return self.start_session(user, ctx)
+
+    def change_email(self, user: dict, body: dict, ctx: dict) -> dict:
+        """The policy says an address can be corrected; this is where it happens."""
+        stored = self.store.user(user["id"]) or {}
+        if not auth.verify_password(str(body.get("password") or ""), stored.get("password") or ""):
+            raise HttpError(403, "the password is wrong, so the address was not changed")
+        try:
+            email = auth.validate_email(body.get("email", ""))
+        except ValueError as error:
+            raise HttpError(400, str(error)) from None
+        existing = self.store.user_by_email(email)
+        if existing and existing["id"] != user["id"]:
+            raise HttpError(409, "that address already has an account")
+        if email == (stored.get("email") or "").lower():
+            return {"ok": True, "email": email, "changed": False,
+                    "email_verified": bool(stored.get("email_verified_at"))}
+        self.store.set_email(user["id"], email)
+        self.store.event(user["id"], "account.email", email)
+        updated = self.store.user(user["id"]) or {}
+        # The new address has to prove itself, or a typo would silently lock the account out of reset.
+        sent = self.send_verification(updated, ctx)
+        return {"ok": True, "email": email, "changed": True, "verification_sent": sent,
+                "email_verified": False}
+
+    def change_password(self, user: dict, body: dict, ctx: dict) -> dict:
+        stored = self.store.user(user["id"]) or {}
+        if not auth.verify_password(str(body.get("current_password") or ""), stored.get("password") or ""):
+            raise HttpError(403, "the current password is wrong")
+        try:
+            password = auth.validate_password(str(body.get("password") or ""))
+        except ValueError as error:
+            raise HttpError(400, str(error)) from None
+        if auth.verify_password(password, stored.get("password") or ""):
+            raise HttpError(400, "the new password is the current one")
+        self.store.set_password(user["id"], auth.hash_password(password))
+        self.store.event(user["id"], "account.password", "changed")
+        # Every session is gone, including this one: hand back a new one so the page stays usable.
+        fresh = self.store.user(user["id"]) or user
+        return {"ok": True, **self.start_session(fresh, ctx)}
 
     # ------------------------------------------------------- account recovery
     def send_verification(self, user: dict, ctx: dict) -> bool:

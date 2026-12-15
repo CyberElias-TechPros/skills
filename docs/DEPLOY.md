@@ -36,12 +36,18 @@ host-by-host comparison. `vercel.json` therefore carries a `buildCommand`, and a
 $ cat site.config.json
 {"baseUrl": ""}
 $ echo '{"baseUrl": "https://skills.example.com"}' > site.config.json
-$ python3 tools/build_app.py          # 421 pages, sitemap.xml, robots.txt, absolute canonicals
+$ python3 tools/build_app.py          # 423 pages, sitemap.xml, feed.xml, llms.txt, absolute canonicals
 ```
 
 Leave it empty and canonicals stay relative, no sitemap is written, and `security.txt` is skipped (its
 `Contact` needs a real domain); nothing breaks, but you are leaving `docs/SEO.md`'s work half-done and
 a store reviewer without a policy URL.
+
+On Vercel you can skip this step: the build reads `VERCEL_PROJECT_PRODUCTION_URL` and uses
+`https://<that host>` when `baseUrl` is empty. So `https://ai-skills.vercel.app/sitemap.xml` and
+absolute canonicals appear by default, and a custom domain later only needs `baseUrl` filled in (or a
+project rename) to take over. `baseUrl` always wins when it is set, and a preview deployment keeps
+relative URLs unless the variable resolves to a production host.
 
 The build also writes the five trust pages — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
 `/licences/` — from `docs/legal/`. They are ordinary documents in the bundle, cached and linked like
@@ -58,7 +64,7 @@ the rest, and `app/tests/test_prerender.py` fails if one goes missing or loses i
 Steps 2–4 are already in `vercel.json`, so the import should show them filled in; if the dashboard
 offers an Output Directory of its own, clear it so `vercel.json` wins. The build takes about a second.
 
-What you get: 462 files, of which 421 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
+What you get: 466 files, of which 423 are HTML pages (`/repo/…`, `/pack/…`, `/role/…`, `/area/…` and
 the lists), plus `sitemap.xml`, `robots.txt`, `_headers` and, once `baseUrl` is set, `/.well-known/security.txt`. Vercel serves `/repo/gatling/gatling/`
 from that directory automatically; `vercel.json` sends `no-cache` for every directory page and a
 year-long immutable cache for the stamped assets.
@@ -131,6 +137,24 @@ git source was refused; a deployment from the same source then failed because Ve
 was exhausted, and the files-upload path was refused for want of `projectSettings`. The project
 `skills-directory` exists and is empty. Linking GitHub in Vercel — or running the command above from a
 machine where `vercel` is logged in — finishes it; nothing in this repository needs to change.
+
+## Linking the two deployments into one product
+
+The catalogue and the planner are separate deploys on purpose (see `docs/DESIGN.md`), but they read
+as one product when each knows where the other lives:
+
+```console
+# site.config.json, before building the catalogue
+{"baseUrl": "https://catalogue.example", "plannerUrl": "https://planner.example"}
+
+# /etc/planner.env, on the planner host
+PLANNER_CATALOGUE_URL=https://catalogue.example
+```
+
+With `plannerUrl` set, the catalogue's navigation and footer link to the planner. With
+`PLANNER_CATALOGUE_URL` set, the planner's header links to the catalogue and its Catalogue and Trust
+footer columns point at the real pages. Neither is guessed: unset means no link, and the footer falls
+back to the source repository.
 
 ## The product — a process, not a static site
 

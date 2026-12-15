@@ -1,6 +1,6 @@
 {
-  "name": "Planner — app plans",
-  "short_name": "Planner",
+  "name": "AI Skills Planner — app plans",
+  "short_name": "AI Planner",
   "description": "Describe an app idea; get the whole plan.",
   "start_url": "/",
   "scope": "/",

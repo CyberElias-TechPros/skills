@@ -1,9 +1,9 @@
 {
-  "name": "skills-directory-app",
+  "name": "ai-skills-app",
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "Offline-first Android app and PWA over the skills directory",
+  "description": "Offline-first Android app and PWA for the AI Skills directory",
   "scripts": {
     "serve": "python3 -m http.server 8080",
     "test": "node tests/parity.test.mjs && node tests/ui.test.mjs && node tests/planner-ui.test.mjs && node tests/planner-product-ui.test.mjs",

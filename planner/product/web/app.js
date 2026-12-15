@@ -31,6 +31,13 @@
     }
     const response = await fetch(path, init);
     const data = await response.json().catch(() => ({ error: `unexpected response (${response.status})` }));
+    if (response.status === 401 && state.user && path !== "/api/me") {
+      // The cookie expired or was revoked mid-session. Keep the page honest instead of showing a
+      // toast that says "sign in" where there is no form.
+      state.user = null;
+      toast("Your session ended. Sign in again; nothing was lost.", true);
+      location.hash = "#/signin";
+    }
     if (!response.ok) throw new Error(data.error || `request failed (${response.status})`);
     return data;
   }
@@ -73,6 +80,7 @@
 
   // ── router ─────────────────────────────────────────────────
   function route() {
+    focusHeading();
     const hash = location.hash.replace(/^#/, "") || "/";
     const parts = hash.split("/").filter(Boolean);
     if (parts[0] === "signin") { state.authMode = "login"; return viewAuth(); }
@@ -81,22 +89,87 @@
     if (parts[0] === "skills") return viewSkills();
     if (parts[0] === "account") return viewAccount();
     if (parts[0] === "p" && parts[1]) {
-      if (!state.user) return (location.hash = "#/signin");
+      if (!state.user) return goSignIn();
       return openProject(parts[1], parts[3] || null, parts[5] || "overview");
     }
     if (!state.user) return viewLanding();
     return viewWorkspace();
   }
 
+  // A link into a project should survive the sign-in wall. Stored per tab, used once, and never
+  // trusted as a URL: only an in-app hash is accepted when we send the browser back.
+  function goSignIn() {
+    const here = location.hash;
+    if (here && here !== "#/signin" && here !== "#/signup") {
+      try { sessionStorage.setItem("planner.returnTo", here); } catch { /* private mode */ }
+    }
+    location.hash = "#/signin";
+  }
+
+  function takeReturnTo() {
+    let target = "#/";
+    try {
+      const stored = sessionStorage.getItem("planner.returnTo") || "";
+      if (/^#\/(p\/|account|skills|pricing)/.test(stored)) target = stored;
+      sessionStorage.removeItem("planner.returnTo");
+    } catch { /* private mode */ }
+    return target;
+  }
+
+  function focusHeading() {
+    setTimeout(() => {
+      const heading = document.querySelector("#root h1, #root h2");
+      if (!heading) return;
+      heading.setAttribute("tabindex", "-1");
+      try { heading.focus({ preventScroll: true }); } catch { heading.focus(); }
+    }, 0);
+  }
+
   // ── chrome ─────────────────────────────────────────────────
+  function shellNav() {
+    const shell = state.config?.shell || {};
+    const catalogue = shell.catalogue_url || "";
+    return {
+      name: shell.planner || "AI Skills Planner",
+      catalogue,
+      footer: shell.footer || [],
+      tagline: shell.tagline || "",
+      product: shell.name || "AI Skills",
+    };
+  }
+
+  function siteFooter() {
+    const shell = shellNav();
+    if (!shell.footer.length) return "";
+    const columns = shell.footer.map((group) => `
+      <nav class="foot-col" aria-label="${esc(group.heading)}">
+        <h2>${esc(group.heading)}</h2>
+        ${(group.links || []).map((link) => `<a href="${esc(link.href)}">${esc(link.label)}</a>`).join("")}
+      </nav>`).join("");
+    return `
+      <footer class="site-footer">
+        <div class="foot-inner">
+          <div class="foot-brand">
+            <strong>${esc(shell.product)}</strong>
+            <p>${esc(shell.tagline)}</p>
+            <p class="fine">Catalogue verified and offline-first; plans live in your account, not in an ad profile.</p>
+          </div>
+          ${columns}
+        </div>
+        <p class="foot-legal fine">© 2026 CyberElias TechPros · Code MIT · Content CC BY 4.0</p>
+      </footer>`;
+  }
+
   function chrome(inner) {
     const user = state.user;
     const entitlement = user?.entitlements || {};
     const credits = entitlement.tier === "pro" ? "Pro" : `${entitlement.credits ?? 0} AI credits`;
+    const shell = shellNav();
     return `
       <div class="top">
-        <a class="brand" href="#/"><span class="mark">◲</span> Planner</a>
+        <a class="brand" href="#/"><span class="mark">◲</span> ${esc(shell.name)}</a>
         <span class="grow"></span>
+        ${shell.catalogue ? `<a class="ghost small" href="${esc(shell.catalogue)}" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Catalogue</a>` : ""}
         <a class="ghost small" href="#/skills" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Skills</a>
         <span class="build">${buildTag()}</span>
         ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
@@ -107,12 +180,13 @@
                 : `<a class="ghost small" href="#/pricing" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Pricing</a>
                    <a class="ghost small" href="#/signin" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Sign in</a>`}
       </div>
-      ${inner}`;
+      ${inner}
+      ${siteFooter()}`;
   }
 
   // ── account ────────────────────────────────────────────────
   async function viewAccount() {
-    if (!state.user) { location.hash = "#/signin"; return; }
+    if (!state.user) { goSignIn(); return; }
     root.innerHTML = chrome(`
       <div class="landing">
         <div class="hero">
@@ -133,6 +207,33 @@
             <button class="ghost" data-action="export-account">Download my data (JSON)</button>
           </div>
           <div id="account-usage" class="meta-line"></div>
+        </div>
+        <div class="section">
+          <h2>Change the email</h2>
+          <p>The new address has to be confirmed before it can receive a password-reset link.</p>
+          <div class="q"><label for="account-new-email">New email</label>
+            <input id="account-new-email" type="email" autocomplete="email" placeholder="${esc(state.user.email)}"></div>
+          <div class="q"><label for="account-email-password">Your password</label>
+            <input id="account-email-password" type="password" autocomplete="current-password"></div>
+          <div class="actions-row"><button class="ghost" data-action="change-email">Change email</button></div>
+        </div>
+        <div class="section">
+          <h2>Change the password</h2>
+          <p>Every other signed-in session ends; this one keeps working.</p>
+          <div class="q"><label for="account-current-password">Current password</label>
+            <input id="account-current-password" type="password" autocomplete="current-password"></div>
+          <div class="q"><label for="account-new-password">New password</label>
+            <input id="account-new-password" type="password" autocomplete="new-password"></div>
+          <div class="actions-row"><button class="ghost" data-action="change-password">Change password</button></div>
+        </div>
+        <div class="section">
+          <h2>Where you are signed in</h2>
+          <p>Every device holding a session on this account. If one is not yours, end it — and change
+            the password, because that ends all of them.</p>
+          <div id="account-sessions" class="sessions">Loading the list…</div>
+          <div class="actions-row">
+            <button class="ghost" data-action="revoke-others">Sign out everywhere else</button>
+          </div>
         </div>
         <div class="section">
           <h2>Delete this account</h2>
@@ -157,6 +258,32 @@
           : "Nothing counted yet.";
       }
     } catch { /* usage is a nicety, not a reason to break the page */ }
+    try {
+      const data = await api("/api/account/sessions");
+      const box = document.getElementById("account-sessions");
+      if (box) {
+        const rows = data.sessions || [];
+        box.innerHTML = rows.length ? rows.map((row) => `
+          <div class="session-row">
+            <div>
+              <strong>${esc(deviceLabel(row.agent))}</strong>${row.current ? ' <span class="pill">this device</span>' : ""}
+              <div class="hint">${esc(row.ip || "address unknown")} · signed in ${esc((row.created_at || "").slice(0, 16).replace("T", " "))} · ends ${esc((row.expires_at || "").slice(0, 10))}</div>
+            </div>
+            <button class="ghost small" data-action="revoke-session" data-id="${esc(row.id)}">${row.current ? "Sign out" : "End this session"}</button>
+          </div>`).join("") : "<p class=\"hint\">No active sessions.</p>";
+      }
+    } catch { /* the list is a nicety too; the page still works */ }
+  }
+
+  // A user-agent string is a fingerprint, not a name; translate the common ones and show the rest.
+  function deviceLabel(agent) {
+    const text = String(agent || "");
+    const browser = /Firefox\//.test(text) ? "Firefox" : /Edg\//.test(text) ? "Edge"
+      : /Chrome\//.test(text) ? "Chrome" : /Safari\//.test(text) ? "Safari" : /curl\//.test(text) ? "curl" : "A browser";
+    const system = /Android/i.test(text) ? "Android" : /iPhone|iPad/i.test(text) ? "iOS"
+      : /Windows/i.test(text) ? "Windows" : /Mac OS X/i.test(text) ? "macOS"
+      : /Linux/i.test(text) ? "Linux" : "";
+    return system ? `${browser} on ${system}` : browser;
   }
 
   // ── skills ─────────────────────────────────────────────────
@@ -341,7 +468,12 @@
         const data = await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", body: payload });
         state.user = data.user;
         await bootstrap();
-        location.hash = "#/";
+        if (register) {
+          toast(data.verification_sent
+            ? "Account created. Check your email to confirm the address."
+            : "Account created. The confirmation mail could not be sent — resend it from Account.");
+        }
+        location.hash = takeReturnTo();
       } catch (error) {
         document.getElementById("auth-error").textContent = error.message;
       } finally {
@@ -510,7 +642,10 @@
         return;
       }
       if (job.status === "error") {
-        document.getElementById("progress").innerHTML = `<div class="banner bad">The plan failed: ${esc(job.error || "unknown error")}</div>`;
+        document.getElementById("progress").innerHTML = `<div class="banner bad">The plan failed: ${esc(job.error || "unknown error")}</div>
+          <div class="actions-row"><button class="ghost small" data-action="retry-generate">Try again</button></div>`;
+        const generateButton = document.getElementById("generate");
+        if (generateButton) generateButton.disabled = false;
         return;
       }
       await new Promise((done) => setTimeout(done, 1200));
@@ -548,7 +683,14 @@
   }
 
   async function openVersion(versionId, section = null) {
-    const data = await api(`/api/versions/${versionId}`);
+    let data;
+    try {
+      data = await api(`/api/versions/${versionId}`);
+    } catch (error) {
+      toast(error.message, true);
+      if (state.project) location.hash = `#/p/${state.project.id}`;
+      return;
+    }
     state.data = data;
     state.version = data.version;
     state.section = section || state.section || "overview";
@@ -1382,6 +1524,64 @@
         toast("Downloaded. That file is the whole account.");
       } catch (error) { toast(error.message, true); }
     },
+    "retry-generate": () => generate(),
+    "change-email": async () => {
+      const email = (document.getElementById("account-new-email")?.value || "").trim();
+      const password = document.getElementById("account-email-password")?.value || "";
+      if (!email) return toast("Type the new address first.", true);
+      if (!password) return toast("The password is the proof it is you.", true);
+      try {
+        const data = await api("/api/account/email", { method: "POST", body: { email, password } });
+        if (data.changed) {
+          state.user = { ...state.user, email: data.email, email_verified: false };
+          toast(data.verification_sent
+            ? `Address changed to ${data.email}. Confirm it from the mail we sent.`
+            : `Address changed to ${data.email}. The confirmation mail could not be sent.`);
+          return viewAccount();
+        }
+        toast("That is already the address on the account.");
+      } catch (error) {
+        toast(error.message, true);
+      }
+    },
+    "change-password": async () => {
+      const current_password = document.getElementById("account-current-password")?.value || "";
+      const password = document.getElementById("account-new-password")?.value || "";
+      if (!current_password || !password) return toast("Both passwords are needed.", true);
+      try {
+        const data = await api("/api/account/password", { method: "POST", body: { current_password, password } });
+        state.user = data.user;
+        toast("Password changed. Every other session was signed out.");
+        viewAccount();
+      } catch (error) {
+        toast(error.message, true);
+      }
+    },
+    "revoke-session": async (node) => {
+      const id = node?.dataset?.id || "";
+      if (!id) return;
+      if (!window.confirm("Sign this device out? It will need the password to come back.")) return;
+      try {
+        const data = await api(`/api/account/sessions/${id}`, { method: "DELETE" });
+        if (data.current) {
+          state.user = null;
+          toast("Signed out on this device.");
+          location.hash = "#/";
+          return render();
+        }
+        toast("That device is signed out.");
+        viewAccount();
+      } catch (error) { toast(error.message, true); }
+    },
+    "revoke-others": async () => {
+      if (!window.confirm("Sign out every other device? This one stays signed in.")) return;
+      try {
+        const data = await api("/api/account/sessions/revoke-others", { method: "POST", body: {} });
+        toast(data.revoked ? `${data.revoked} other session${data.revoked === 1 ? "" : "s"} ended.`
+                           : "There were no other sessions.");
+        viewAccount();
+      } catch (error) { toast(error.message, true); }
+    },
     "forgot": async () => {
       const field = document.getElementById("email");
       const email = (field?.value || prompt("The email on the account:") || "").trim();
@@ -1461,9 +1661,14 @@
       const email = document.getElementById("invite-email")?.value?.trim();
       if (!email) return;
       try {
-        await api(`/api/projects/${state.project.id}/members`,
+        const data = await api(`/api/projects/${state.project.id}/members`,
           { method: "POST", body: { email, role: "commenter" } });
-        toast(`Invited ${email}. They need an account with that address.`);
+        const mode = data.invite?.mode;
+        toast(mode === "smtp"
+          ? `Invitation emailed to ${email}. They sign up with that address.`
+          : mode === "outbox"
+            ? `Invitation saved for ${email}. No mail server is configured, so nothing was sent.`
+            : `Invitation saved, but the mail to ${email} could not be sent.`);
         await loadTeam();
       } catch (error) { toast(error.message, true); }
     },
@@ -1602,6 +1807,28 @@
     });
   }
 
+  // A return from a mail link or from Stripe is a moment the user is waiting for an answer.
+  // Say what happened, refresh the session, and take the parameter out of the address bar.
+  async function handleReturnParams() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch { return; }
+    const verified = params.get("verified");
+    const billing = params.get("billing");
+    if (!verified && !billing) return;
+    if (verified === "1") toast("Email confirmed. Password resets can reach you now.");
+    if (verified === "0") toast("That confirmation link is invalid or has expired.", true);
+    if (billing === "success") toast("Payment received. Pro can take a moment to appear while Stripe confirms it.");
+    if (billing === "cancelled") toast("Checkout cancelled; nothing was charged.");
+    params.delete("verified");
+    params.delete("billing");
+    const clean = location.pathname + (params.toString() ? `?${params}` : "") + location.hash;
+    try { history.replaceState(null, "", clean); } catch { /* a WebView without history still works */ }
+    try {
+      const me = await api("/api/me");
+      state.user = me.user;
+    } catch { /* not signed in: the landing page is the right answer */ }
+  }
+
   // ── boot ───────────────────────────────────────────────────
   async function bootstrap() {
     const [config, questions] = await Promise.all([
@@ -1620,7 +1847,7 @@
   }
 
   window.addEventListener("hashchange", route);
-  bootstrap().then(route).catch((error) => {
+  bootstrap().then(handleReturnParams).then(route).catch((error) => {
     root.innerHTML = `<div class="landing"><h1>Something broke loading the app</h1><p>${esc(error.message)}</p></div>`;
   });
 })();

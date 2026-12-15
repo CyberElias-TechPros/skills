@@ -1,0 +1,41 @@
+{
+  "name": "AI Skills",
+  "planner": "AI Skills Planner",
+  "tagline": "A dated answer to which repository to open — and the plan for what you build with it.",
+  "repository": "https://github.com/CyberElias-TechPros/skills",
+  "security": "https://github.com/CyberElias-TechPros/skills/blob/main/SECURITY.md",
+  "docs": "https://github.com/CyberElias-TechPros/skills/tree/main/docs",
+  "catalogueNav": [
+    { "label": "Catalogue", "href": "/" },
+    { "label": "Packs", "href": "/packs/" },
+    { "label": "Roles", "href": "/roles/" },
+    { "label": "Plan", "href": "/plan/" },
+    { "label": "About", "href": "/about/" },
+    { "label": "FAQ", "href": "/faq/" }
+  ],
+  "plannerNav": [
+    { "label": "Plan", "href": "#/" },
+    { "label": "Skills", "href": "#/skills" },
+    { "label": "Pricing", "href": "#/pricing" }
+  ],
+  "footer": {
+    "explore": [
+      { "label": "Catalogue", "href": "/" },
+      { "label": "Packs", "href": "/packs/" },
+      { "label": "Roles", "href": "/roles/" },
+      { "label": "The plan", "href": "/plan/" }
+    ],
+    "trust": [
+      { "label": "Privacy", "href": "/privacy/" },
+      { "label": "Terms", "href": "/terms/" },
+      { "label": "Refunds", "href": "/refunds/" },
+      { "label": "Accessibility", "href": "/accessibility/" },
+      { "label": "Licences", "href": "/licences/" }
+    ],
+    "project": [
+      { "label": "Source", "href": "https://github.com/CyberElias-TechPros/skills" },
+      { "label": "Security", "href": "https://github.com/CyberElias-TechPros/skills/blob/main/SECURITY.md" },
+      { "label": "Documentation", "href": "https://github.com/CyberElias-TechPros/skills/tree/main/docs" }
+    ]
+  }
+}

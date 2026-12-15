@@ -1,0 +1,73 @@
+---
+name: testing-strategy
+description: Put the cheapest test at the right layer, make failures say what broke, and keep the suite fast enough that people run it. Use when working on QA-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
+license: CC-BY-4.0
+version: "1.0.0"
+metadata:
+  pack: QA-20
+  areas: D5
+  domain-master: skills/testing-qa/SKILL.md
+---
+
+# Test strategy and quality gates
+
+Put the cheapest test at the right layer, make failures say what broke, and keep the suite fast enough that people run it.
+
+## When to use this
+
+- Fixing a bug (test first), adding a route, or changing generated output.
+- A test flakes or passes for the wrong reason.
+- Before a release.
+
+## What this app already does
+
+- Python suites live in `planner/tests`, `app/tests`, `directory/tests` and `router/tests`; each is run from the right directory, and discovery from the root does not work for the directory suite.
+- The UI is driven in jsdom (`app/tests/ui.test.mjs`, `planner-product-ui.test.mjs`) with stubbed `fetch`; Playwright specs exist in `app/tests/e2e` but browsers are not installed here.
+- Generated output is tested as output: `test_prerender.py` parses the built HTML, and `--check` proves the generator is deterministic.
+
+## Procedure
+
+1. Name the behaviour and the failure it prevents before writing the assertion.
+2. Test the contract at the boundary: status codes, rendered text, file bytes — not private helpers.
+3. One test, one reason to fail; if the name needs an 'and', split it.
+4. Use real data from the repository (catalogue JSON, fixtures) instead of invented samples that drift.
+5. For a bug, write the failing test first and keep it.
+6. Make the suite runnable in one command and record the count where docs claim it.
+
+## Gates — none of these may fail
+
+```console
+python3 -m unittest discover -s planner/tests -t .
+python3 -m unittest discover -s app/tests -t .
+cd directory && python3 -m unittest discover -s tests
+cd app && npm test
+```
+
+## Anti-patterns in this app
+
+- Snapshotting generated HTML wholesale — a one-word copy change fails forty tests.
+- Sleeping instead of awaiting a promise.
+- A test that passes when the feature is removed.
+
+## Sources — 12 verified repositories
+
+| Repository | Licence | State | Verified | What it is |
+|---|---|---|---|---|
+| [`cypress-io/cypress`](https://github.com/cypress-io/cypress) | MIT (permissive) | active | 2026-12-10 | Fast, easy and reliable testing for anything that runs in a browser. |
+| [`microsoft/playwright`](https://github.com/microsoft/playwright) | Apache-2.0 (permissive) | active | 2026-12-10 | Playwright is a framework for Web Testing and Automation. It allows testing Chromium, Firefox and WebKit with… |
+| [`percy/percy-cypress`](https://github.com/percy/percy-cypress) | MIT (permissive) | active | 2026-12-10 | Visual testing with Cypress and Percy |
+| [`storybookjs/storybook`](https://github.com/storybookjs/storybook) | MIT (permissive) | active | 2026-12-10 | Storybook is the industry standard workshop for building, documenting, and testing UI components in isolation |
+| [`jestjs/jest`](https://github.com/jestjs/jest) | MIT (permissive) | active | 2026-12-10 | Delightful JavaScript Testing. |
+| [`grafana/k6`](https://github.com/grafana/k6) | AGPL-3.0 (strong) | active | 2026-12-10 | A modern load testing tool, using Go and JavaScript |
+| [`locustio/locust`](https://github.com/locustio/locust) | MIT (permissive) | active | 2026-12-10 | Write scalable load tests in plain Python 🚗💨 |
+| [`testing-library/react-testing-library`](https://github.com/testing-library/react-testing-library) | MIT (permissive) | active | 2026-12-10 | 🐐 Simple and complete React DOM testing utilities that encourage good testing practices. |
+| [`vitest-dev/vitest`](https://github.com/vitest-dev/vitest) | MIT (permissive) | active | 2026-12-10 | Next generation testing framework powered by Vite. |
+| [`allure-framework/allure2`](https://github.com/allure-framework/allure2) | Apache-2.0 (permissive) | active | 2026-12-10 | Allure Report is a flexible, lightweight multi-language test reporting tool. It provides clear graphical… |
+| [`awesome-skills/code-review-skill`](https://github.com/awesome-skills/code-review-skill) | MIT (permissive) | active | 2026-12-10 | A comprehensive code review skill for Claude Code, covering React 19, Vue 3, Rust, TypeScript, TanStack Query… |
+| [`faker-js/faker`](https://github.com/faker-js/faker) | NOASSERTION (unclear) | active | 2026-12-10 | Generate massive amounts of fake data in the browser and node.js |
+
+These are catalogue rows verified on 2026-12-10; the licence shown is what GitHub reports. Read a licence before copying code, and prefer the repository's own documentation over any summary. The generic method for this discipline is [`skills/testing-qa/SKILL.md`](../../testing-qa/SKILL.md); this file is the app-specific procedure derived from it and from these sources.
+
+---
+
+Generated by `tools/build_atlas.py` from `tools/atlas_source.py` and `app/data/catalogue.json`. Do not edit by hand.

@@ -8,7 +8,7 @@ import secrets
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 ITERATIONS = 210_000
 SESSION_TTL = timedelta(days=30)
@@ -89,13 +89,20 @@ def parse_cookies(header: str) -> Dict[str, str]:
 
 
 class RateLimiter:
-    """In-memory sliding window. Good enough for a single process; a queue in front of two is not."""
+    """A sliding window shared through the store when one is given, in memory otherwise.
 
-    def __init__(self) -> None:
+    In memory is right for tests and for a single process. In production the window lives in SQLite,
+    so a second worker shares the budget and a restart does not reset it.
+    """
+
+    def __init__(self, store: Any = None) -> None:
+        self.store = store
         self._hits: Dict[str, List[float]] = {}
         self._lock = threading.Lock()
 
     def allow(self, key: str, limit: int, window_seconds: int) -> bool:
+        if self.store is not None:
+            return bool(self.store.rate_allow(key, limit, window_seconds))
         now = time.time()
         with self._lock:
             hits = [stamp for stamp in self._hits.get(key, []) if now - stamp < window_seconds]
@@ -109,6 +116,8 @@ class RateLimiter:
             return True
 
     def reset(self, key: str) -> None:
+        if self.store is not None:
+            return self.store.rate_reset(key)
         with self._lock:
             self._hits.pop(key, None)
 

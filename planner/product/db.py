@@ -6,16 +6,18 @@ that is opened and closed per operation, so the process can be restarted at any 
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import os
 import secrets
 from contextlib import contextmanager
 import sqlite3
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -144,6 +146,12 @@ CREATE TABLE IF NOT EXISTS tokens (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS rate_limits (
+    key TEXT NOT NULL,
+    stamp REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rate_key ON rate_limits(key, stamp);
+CREATE INDEX IF NOT EXISTS idx_rate_stamp ON rate_limits(stamp);
 CREATE INDEX IF NOT EXISTS idx_tokens_user ON tokens(user_id, kind);
 CREATE INDEX IF NOT EXISTS idx_members_project ON members(project_id);
 CREATE INDEX IF NOT EXISTS idx_comments_version ON comments(version_id, created_at);
@@ -156,6 +164,11 @@ CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id, created_at DESC);
 
 DEFAULT_DB = os.environ.get("PLANNER_DB") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "planner-data", "planner.db")
+
+
+def session_id(token_hash: str) -> str:
+    """A stable, non-reversible label for a session, so the account page can name a device."""
+    return hashlib.sha256(("session:" + token_hash).encode()).hexdigest()[:16]
 
 
 def now() -> str:
@@ -214,6 +227,13 @@ class Store:
                 " used_at TEXT,"
                 " created_at TEXT NOT NULL)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tokens_user ON tokens(user_id, kind)")
+        if version < 4:
+            # Rate limits move out of process memory: two workers behind a proxy must share one
+            # budget, and a restart must not hand an attacker a fresh window.
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS rate_limits (key TEXT NOT NULL, stamp REAL NOT NULL)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_rate_key ON rate_limits(key, stamp)")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_rate_stamp ON rate_limits(stamp)")
         conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     @contextmanager
@@ -307,6 +327,12 @@ class Store:
             conn.execute("UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?",
                          (now(), user_id))
 
+    def set_email(self, user_id: int, email: str) -> None:
+        """A new address is unverified until the link is opened, so the old proof does not carry over."""
+        with self._conn() as conn:
+            conn.execute("UPDATE users SET email = ?, email_verified_at = NULL WHERE id = ?",
+                         (email, user_id))
+
     def set_password(self, user_id: int, password_hash: str) -> None:
         """One place that changes a password, so no caller forgets to end the other sessions."""
         with self._conn() as conn:
@@ -341,6 +367,52 @@ class Store:
     def delete_sessions_for(self, user_id: int) -> None:
         with self._conn() as conn:
             conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+    def sessions_for(self, user_id: int) -> List[Dict[str, Any]]:
+        """The signed-in devices, newest first. The raw token is never returned, only an opaque id
+        derived from its hash, so a listing cannot be replayed as a login."""
+        with self._conn() as conn:
+            rows = conn.execute(
+                "SELECT token, created_at, expires_at, ip, agent FROM sessions"
+                " WHERE user_id = ? AND expires_at > ? ORDER BY created_at DESC",
+                (user_id, now())).fetchall()
+        return [{"id": session_id(row["token"]), "created_at": row["created_at"],
+                 "expires_at": row["expires_at"], "ip": row["ip"] or "", "agent": row["agent"] or ""}
+                for row in rows]
+
+    def revoke_session(self, user_id: int, public_id: str) -> bool:
+        """Only a session that belongs to this user can be revoked, matched by its public id."""
+        with self._conn() as conn:
+            rows = conn.execute("SELECT token FROM sessions WHERE user_id = ?", (user_id,)).fetchall()
+            for row in rows:
+                if session_id(row["token"]) == public_id:
+                    conn.execute("DELETE FROM sessions WHERE token = ?", (row["token"],))
+                    return True
+        return False
+
+    def revoke_other_sessions(self, user_id: int, keep_token: str) -> int:
+        with self._conn() as conn:
+            cursor = conn.execute("DELETE FROM sessions WHERE user_id = ? AND token != ?",
+                                  (user_id, keep_token))
+            return cursor.rowcount
+
+    # ------------------------------------------------------------ rate limits
+    def rate_allow(self, key: str, limit: int, window_seconds: int) -> bool:
+        """One shared sliding window, in SQLite. A row is a hit; old hits are pruned on the way in."""
+        now = time.time()
+        cutoff = now - window_seconds
+        with self._conn() as conn:
+            conn.execute("DELETE FROM rate_limits WHERE stamp < ?", (now - 3600,))
+            hits = conn.execute("SELECT COUNT(*) FROM rate_limits WHERE key = ? AND stamp >= ?",
+                                (key, cutoff)).fetchone()[0]
+            if hits >= limit:
+                return False
+            conn.execute("INSERT INTO rate_limits (key, stamp) VALUES (?, ?)", (key, now))
+            return True
+
+    def rate_reset(self, key: str) -> None:
+        with self._conn() as conn:
+            conn.execute("DELETE FROM rate_limits WHERE key = ?", (key,))
 
     # --------------------------------------------------------------- projects
     def create_project(self, user_id: int, idea: str, answers: dict, title: str = "") -> Dict[str, Any]:

@@ -1,0 +1,587 @@
+{
+ "generated": "2026-12-10",
+ "count": 23,
+ "min_sources": 10,
+ "skills": [
+  {
+   "slug": "product-discovery-and-scope",
+   "title": "Product discovery, scope and acceptance",
+   "pack": "PD-20",
+   "areas": [
+    "S1",
+    "P1",
+    "P3",
+    "P4"
+   ],
+   "master": "skills/product-discovery/SKILL.md",
+   "sources": [
+    "cookiy-ai/user-research-skill",
+    "remram44/taguette",
+    "excalidraw/excalidraw",
+    "makeplane/plane",
+    "plausible/analytics",
+    "nocodb/nocodb",
+    "umami-software/umami",
+    "onurakpolat/awesome-analytics",
+    "dend/awesome-product-management",
+    "jgraph/drawio",
+    "formbricks/formbricks",
+    "openreplay/openreplay"
+   ],
+   "file": "skills/atlas/product-discovery-and-scope/SKILL.md"
+  },
+  {
+   "slug": "ux-flows-and-states",
+   "title": "UX flows, states and error design",
+   "pack": "UX-20",
+   "areas": [
+    "P2",
+    "P6",
+    "P7"
+   ],
+   "master": "skills/ux-ui-design/SKILL.md",
+   "sources": [
+    "ant-design/ant-design",
+    "excalidraw/excalidraw",
+    "mui/material-ui",
+    "penpot/penpot",
+    "storybookjs/storybook",
+    "tailwindlabs/tailwindcss",
+    "shadcn-ui/ui",
+    "chakra-ui/chakra-ui",
+    "tailwindlabs/headlessui",
+    "heroui-inc/heroui",
+    "airbnb/lottie-web",
+    "magicuidesign/magicui"
+   ],
+   "file": "skills/atlas/ux-flows-and-states/SKILL.md"
+  },
+  {
+   "slug": "accessibility-conformance",
+   "title": "Accessibility conformance (WCAG 2.2 AA)",
+   "pack": "A11Y-20",
+   "areas": [
+    "P9"
+   ],
+   "master": "skills/accessibility/SKILL.md",
+   "sources": [
+    "a11yproject/a11yproject.com",
+    "w3c/aria-practices",
+    "dequelabs/axe-core",
+    "jsx-eslint/eslint-plugin-jsx-a11y",
+    "pa11y/pa11y",
+    "w3c/wcag",
+    "Community-Access/accessibility-agents",
+    "dequelabs/axe-core-npm",
+    "NickColley/jest-axe",
+    "nvaccess/nvda",
+    "chaance/vitest-axe",
+    "microsoft/playwright"
+   ],
+   "file": "skills/atlas/accessibility-conformance/SKILL.md"
+  },
+  {
+   "slug": "frontend-performance",
+   "title": "Frontend performance and budgets",
+   "pack": "FE-20",
+   "areas": [
+    "T7",
+    "P5"
+   ],
+   "master": "skills/frontend-engineering/SKILL.md",
+   "sources": [
+    "TanStack/query",
+    "vuejs/core",
+    "facebook/react",
+    "react-hook-form/react-hook-form",
+    "web-infra-dev/rspack",
+    "angular/angular",
+    "vercel/next.js",
+    "nuxt/nuxt",
+    "sveltejs/svelte",
+    "pmndrs/zustand",
+    "withastro/astro",
+    "biomejs/biome"
+   ],
+   "file": "skills/atlas/frontend-performance/SKILL.md"
+  },
+  {
+   "slug": "offline-first-pwa",
+   "title": "Offline-first behaviour and caching",
+   "pack": "FE-20",
+   "areas": [
+    "T8",
+    "P5"
+   ],
+   "master": "skills/frontend-engineering/SKILL.md",
+   "sources": [
+    "angular/angular",
+    "vuejs/core",
+    "vercel/next.js",
+    "nuxt/nuxt",
+    "TanStack/query",
+    "facebook/react",
+    "sveltejs/svelte",
+    "microsoft/TypeScript",
+    "vitejs/vite",
+    "pmndrs/zustand",
+    "withastro/astro",
+    "biomejs/biome"
+   ],
+   "file": "skills/atlas/offline-first-pwa/SKILL.md"
+  },
+  {
+   "slug": "android-release",
+   "title": "Android build and store release",
+   "pack": "FE-20",
+   "areas": [
+    "D7",
+    "T9"
+   ],
+   "master": "skills/devops-sre/SKILL.md",
+   "sources": [
+    "angular/angular",
+    "vuejs/core",
+    "vercel/next.js",
+    "nuxt/nuxt",
+    "TanStack/query",
+    "facebook/react",
+    "sveltejs/svelte",
+    "microsoft/TypeScript",
+    "vitejs/vite",
+    "pmndrs/zustand",
+    "withastro/astro",
+    "biomejs/biome"
+   ],
+   "file": "skills/atlas/android-release/SKILL.md"
+  },
+  {
+   "slug": "api-contract-design",
+   "title": "API contracts and error semantics",
+   "pack": "BE-20",
+   "areas": [
+    "T4",
+    "T5"
+   ],
+   "master": "skills/backend-and-apis/SKILL.md",
+   "sources": [
+    "apollographql/apollo-server",
+    "encode/django-rest-framework",
+    "appwrite/appwrite",
+    "django/django",
+    "expressjs/express",
+    "fastapi/fastapi",
+    "nestjs/nest",
+    "spring-projects/spring-boot",
+    "supabase/supabase",
+    "dotnet/aspnetcore",
+    "drizzle-team/drizzle-orm",
+    "fastify/fastify"
+   ],
+   "file": "skills/atlas/api-contract-design/SKILL.md"
+  },
+  {
+   "slug": "data-persistence-and-backup",
+   "title": "Persistence, migrations and restore drills",
+   "pack": "DATA-20",
+   "areas": [
+    "T3",
+    "R9"
+   ],
+   "master": "skills/backend-and-apis/SKILL.md",
+   "sources": [
+    "duckdb/duckdb",
+    "apache/datafusion",
+    "evidence-dev/evidence",
+    "pandas-dev/pandas",
+    "apache/superset",
+    "apache/airflow",
+    "dagster-io/dagster",
+    "dbt-labs/dbt-core",
+    "great-expectations/great_expectations",
+    "jupyterlab/jupyterlab",
+    "apache/kafka",
+    "metabase/metabase"
+   ],
+   "file": "skills/atlas/data-persistence-and-backup/SKILL.md"
+  },
+  {
+   "slug": "security-hardening",
+   "title": "Security hardening and threat modelling",
+   "pack": "SEC-20",
+   "areas": [
+    "R1",
+    "T5",
+    "T9"
+   ],
+   "master": "skills/security/SKILL.md",
+   "sources": [
+    "OWASP/threat-dragon",
+    "OWASP/CheatSheetSeries",
+    "juice-shop/juice-shop",
+    "OWASP/ASVS",
+    "dependency-check/DependencyCheck",
+    "cloudflare/security-audit-skill",
+    "gitleaks/gitleaks",
+    "projectdiscovery/nuclei",
+    "google/osv-scanner",
+    "prowler-cloud/prowler",
+    "semgrep/semgrep",
+    "aquasecurity/trivy"
+   ],
+   "file": "skills/atlas/security-hardening/SKILL.md"
+  },
+  {
+   "slug": "privacy-and-data-protection",
+   "title": "Privacy engineering and data protection",
+   "pack": "PRIV-20",
+   "areas": [
+    "R2",
+    "R8"
+   ],
+   "master": "skills/privacy-legal-compliance/SKILL.md",
+   "sources": [
+    "osano/cookieconsent",
+    "microsoft/presidio",
+    "orestbida/cookieconsent",
+    "LINCnil/GDPR-Developer-Guide",
+    "securitybunker/databunker",
+    "getprobo/probo",
+    "KIProtect/klaro",
+    "privacyradius/gdpr-checklist",
+    "datahub-project/datahub",
+    "open-policy-agent/opa",
+    "open-metadata/OpenMetadata",
+    "trufflesecurity/trufflehog"
+   ],
+   "file": "skills/atlas/privacy-and-data-protection/SKILL.md"
+  },
+  {
+   "slug": "licensing-and-attribution",
+   "title": "Licensing, attribution and third-party notices",
+   "pack": "PRIV-20",
+   "areas": [
+    "R5"
+   ],
+   "master": "skills/privacy-legal-compliance/SKILL.md",
+   "sources": [
+    "open-policy-agent/opa",
+    "bridgecrewio/checkov",
+    "arx-deidentifier/arx",
+    "getprobo/probo",
+    "datahub-project/datahub",
+    "open-metadata/OpenMetadata",
+    "microsoft/presidio",
+    "trufflesecurity/trufflehog",
+    "orestbida/cookieconsent",
+    "osano/cookieconsent",
+    "OpenLineage/OpenLineage",
+    "privacyguides/privacyguides.org"
+   ],
+   "file": "skills/atlas/licensing-and-attribution/SKILL.md"
+  },
+  {
+   "slug": "payments-and-subscriptions",
+   "title": "Payments, subscriptions and entitlements",
+   "pack": "BE-20",
+   "areas": [
+    "S5",
+    "O5"
+   ],
+   "master": "skills/backend-and-apis/SKILL.md",
+   "sources": [
+    "appwrite/appwrite",
+    "django/django",
+    "expressjs/express",
+    "fastapi/fastapi",
+    "nestjs/nest",
+    "spring-projects/spring-boot",
+    "supabase/supabase",
+    "apollographql/apollo-server",
+    "dotnet/aspnetcore",
+    "drizzle-team/drizzle-orm",
+    "fastify/fastify",
+    "hasura/graphql-engine"
+   ],
+   "file": "skills/atlas/payments-and-subscriptions/SKILL.md"
+  },
+  {
+   "slug": "testing-strategy",
+   "title": "Test strategy and quality gates",
+   "pack": "QA-20",
+   "areas": [
+    "D5"
+   ],
+   "master": "skills/testing-qa/SKILL.md",
+   "sources": [
+    "cypress-io/cypress",
+    "microsoft/playwright",
+    "percy/percy-cypress",
+    "storybookjs/storybook",
+    "jestjs/jest",
+    "grafana/k6",
+    "locustio/locust",
+    "testing-library/react-testing-library",
+    "vitest-dev/vitest",
+    "allure-framework/allure2",
+    "awesome-skills/code-review-skill",
+    "faker-js/faker"
+   ],
+   "file": "skills/atlas/testing-strategy/SKILL.md"
+  },
+  {
+   "slug": "release-engineering",
+   "title": "Release engineering and change control",
+   "pack": "SRE-20",
+   "areas": [
+    "D6",
+    "O6"
+   ],
+   "master": "skills/devops-sre/SKILL.md",
+   "sources": [
+    "argoproj/argo-cd",
+    "ansible/ansible",
+    "cilium/cilium",
+    "jaegertracing/jaeger",
+    "jenkinsci/jenkins",
+    "fluxcd/flux2",
+    "actions/runner",
+    "grafana/tempo",
+    "grafana/grafana",
+    "kubernetes/kubernetes",
+    "moby/moby",
+    "netdata/netdata"
+   ],
+   "file": "skills/atlas/release-engineering/SKILL.md"
+  },
+  {
+   "slug": "observability-and-incidents",
+   "title": "Observability, SLOs and incident response",
+   "pack": "SRE-20",
+   "areas": [
+    "O1",
+    "O3",
+    "R9"
+   ],
+   "master": "skills/devops-sre/SKILL.md",
+   "sources": [
+    "grafana/grafana",
+    "prometheus/prometheus",
+    "netdata/netdata",
+    "cilium/cilium",
+    "grafana/loki",
+    "getsentry/sentry",
+    "ansible/ansible",
+    "kubernetes/kubernetes",
+    "moby/moby",
+    "argoproj/argo-cd",
+    "jaegertracing/jaeger",
+    "jenkinsci/jenkins"
+   ],
+   "file": "skills/atlas/observability-and-incidents/SKILL.md"
+  },
+  {
+   "slug": "seo-aeo-and-structured-data",
+   "title": "SEO, answer engines and structured data",
+   "pack": "GROWTH-20",
+   "areas": [
+    "D9",
+    "P12"
+   ],
+   "master": "skills/marketing-growth/SKILL.md",
+   "sources": [
+    "coreyhaines31/marketingskills",
+    "towfiqi/serpbear",
+    "boraoztunc/skills",
+    "TryGhost/Ghost",
+    "plausible/analytics",
+    "knadh/listmonk",
+    "matomo-org/matomo",
+    "n8n-io/n8n",
+    "umami-software/umami",
+    "electerious/Ackee",
+    "dubinc/dub",
+    "pentacent/keila"
+   ],
+   "file": "skills/atlas/seo-aeo-and-structured-data/SKILL.md"
+  },
+  {
+   "slug": "growth-and-store-listing",
+   "title": "Launch, store listing and distribution",
+   "pack": "GROWTH-20",
+   "areas": [
+    "D7",
+    "D8",
+    "D9"
+   ],
+   "master": "skills/marketing-growth/SKILL.md",
+   "sources": [
+    "TryGhost/Ghost",
+    "coreyhaines31/marketingskills",
+    "plausible/analytics",
+    "knadh/listmonk",
+    "matomo-org/matomo",
+    "n8n-io/n8n",
+    "umami-software/umami",
+    "electerious/Ackee",
+    "dubinc/dub",
+    "pentacent/keila",
+    "mautic/mautic",
+    "PostHog/posthog"
+   ],
+   "file": "skills/atlas/growth-and-store-listing/SKILL.md"
+  },
+  {
+   "slug": "support-and-documentation",
+   "title": "Support operations and documentation",
+   "pack": "SUPPORT-20",
+   "areas": [
+    "D11",
+    "D12",
+    "O2"
+   ],
+   "master": "skills/customer-support-writing/SKILL.md",
+   "sources": [
+    "freescout-helpdesk/freescout",
+    "zammad/zammad",
+    "Mintplex-Labs/anything-llm",
+    "BookStackApp/BookStack",
+    "botpress/botpress",
+    "langgenius/dify",
+    "documenso/documenso",
+    "languagetool-org/languagetool",
+    "RasaHQ/rasa",
+    "chatwoot/chatwoot",
+    "osTicket/osTicket",
+    "outline/outline"
+   ],
+   "file": "skills/atlas/support-and-documentation/SKILL.md"
+  },
+  {
+   "slug": "ai-feature-engineering",
+   "title": "AI features: prompting, evals and fallbacks",
+   "pack": "AI-20",
+   "areas": [
+    "T13",
+    "R7"
+   ],
+   "master": "skills/ai-ml-engineering/SKILL.md",
+   "sources": [
+    "mlflow/mlflow",
+    "explodinggradients/ragas",
+    "stanfordnlp/dspy",
+    "BerriAI/litellm",
+    "bentoml/BentoML",
+    "evidentlyai/evidently",
+    "openai/openai-cookbook",
+    "huggingface/transformers",
+    "vllm-project/vllm",
+    "deepset-ai/haystack",
+    "langchain-ai/langchain",
+    "run-llama/llama_index"
+   ],
+   "file": "skills/atlas/ai-feature-engineering/SKILL.md"
+  },
+  {
+   "slug": "agent-skill-authoring",
+   "title": "Authoring and harmonising agent skills",
+   "pack": "AGENT-20",
+   "areas": [
+    "T11",
+    "D12"
+   ],
+   "master": "skills/product-discovery/SKILL.md",
+   "sources": [
+    "Community-Access/accessibility-agents",
+    "evolsb/claude-legal-skill",
+    "coreyhaines31/marketingskills",
+    "wshobson/agents",
+    "Orchestra-Research/AI-Research-SKILLs",
+    "alirezarezvani/claude-skills",
+    "Jeffallan/claude-skills",
+    "plugin87/ux-ui-agent-skills",
+    "proffesor-for-testing/agentic-qe",
+    "RefoundAI/lenny-skills",
+    "deanpeters/Product-Manager-Skills",
+    "petrkindlmann/qa-skills"
+   ],
+   "file": "skills/atlas/agent-skill-authoring/SKILL.md"
+  },
+  {
+   "slug": "localization-and-i18n",
+   "title": "Localisation and internationalisation",
+   "pack": "UX-20",
+   "areas": [
+    "P11"
+   ],
+   "master": "skills/ux-ui-design/SKILL.md",
+   "sources": [
+    "ant-design/ant-design",
+    "excalidraw/excalidraw",
+    "mui/material-ui",
+    "penpot/penpot",
+    "storybookjs/storybook",
+    "tailwindlabs/tailwindcss",
+    "shadcn-ui/ui",
+    "chakra-ui/chakra-ui",
+    "tailwindlabs/headlessui",
+    "heroui-inc/heroui",
+    "airbnb/lottie-web",
+    "magicuidesign/magicui"
+   ],
+   "file": "skills/atlas/localization-and-i18n/SKILL.md"
+  },
+  {
+   "slug": "content-curation-and-verification",
+   "title": "Catalogue curation and verification",
+   "pack": "DATA-20",
+   "areas": [
+    "R8",
+    "P10",
+    "O6"
+   ],
+   "master": "skills/data-and-analytics/SKILL.md",
+   "sources": [
+    "pandas-dev/pandas",
+    "apache/superset",
+    "apache/airflow",
+    "dagster-io/dagster",
+    "dbt-labs/dbt-core",
+    "duckdb/duckdb",
+    "great-expectations/great_expectations",
+    "jupyterlab/jupyterlab",
+    "apache/kafka",
+    "metabase/metabase",
+    "pola-rs/polars",
+    "PrefectHQ/prefect"
+   ],
+   "file": "skills/atlas/content-curation-and-verification/SKILL.md"
+  },
+  {
+   "slug": "analytics-without-surveillance",
+   "title": "Measurement without surveillance",
+   "pack": "DATA-20",
+   "areas": [
+    "P12",
+    "O4",
+    "R2"
+   ],
+   "master": "skills/data-and-analytics/SKILL.md",
+   "sources": [
+    "pandas-dev/pandas",
+    "apache/superset",
+    "apache/airflow",
+    "dagster-io/dagster",
+    "dbt-labs/dbt-core",
+    "duckdb/duckdb",
+    "great-expectations/great_expectations",
+    "jupyterlab/jupyterlab",
+    "apache/kafka",
+    "metabase/metabase",
+    "pola-rs/polars",
+    "PrefectHQ/prefect"
+   ],
+   "file": "skills/atlas/analytics-without-surveillance/SKILL.md"
+  }
+ ]
+}

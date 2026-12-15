@@ -1,4 +1,4 @@
-/* Skills Directory — a design system in one file.
+/* AI Skills — a design system in one file.
    No framework, no web font, no network request: the app has to look this good in a tunnel.
    Layers: tokens → reset → primitives (type, surfaces, controls) → components → layout → motion. */
 
@@ -325,6 +325,10 @@ main {
   max-width: 1080px;
   margin: 0 auto;
   outline: none;
+  /* The footer belongs below the fold on first paint: the view replaces its loading state in
+     place, and a footer that starts on screen would be pushed down by that replacement, which is
+     exactly the layout shift Lighthouse measures. */
+  min-height: 100vh;
 }
 
 #view {
@@ -2142,3 +2146,85 @@ a.role-row:hover .id {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ---------------------------------------------------------------- one shell
+   The footer is the same on every page and in the planner: one product, one place to find the
+   trust pages, the source and (when configured) the planner. */
+
+.site-footer {
+  margin-top: 64px;
+  padding: 32px 20px calc(var(--tab-h) + var(--safe-b) + 28px);
+  border-top: 1px solid var(--border);
+  background: var(--bg-tint);
+}
+.foot-inner {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) repeat(4, minmax(120px, 1fr));
+  gap: 28px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.foot-brand p { color: var(--text-dim); font-size: 13px; margin: 10px 0 6px; max-width: 38ch; }
+.foot-brand .fine, .foot-col .fine { color: var(--muted); font-size: 12px; }
+.foot-lockup { display: inline-flex; align-items: center; gap: 9px; color: var(--text); text-decoration: none; }
+.foot-lockup strong { font-size: 15px; letter-spacing: -0.01em; }
+.foot-lockup img { border-radius: 7px; }
+.foot-col { display: flex; flex-direction: column; gap: 7px; }
+.foot-col h2 {
+  margin: 0 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+}
+.foot-col a { color: var(--text-dim); text-decoration: none; font-size: 13px; }
+.foot-col a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.foot-legal {
+  max-width: 1180px; margin: 26px auto 0; padding-top: 16px;
+  border-top: 1px solid var(--border); color: var(--muted); font-size: 12px;
+}
+@media (max-width: 900px) {
+  .foot-inner { grid-template-columns: 1fr 1fr; }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .foot-inner { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* ---------------------------------------------------------------- advertising
+   Off unless a publisher is configured. The unit is labelled, sits after the content, never
+   inside a card or navigation, and stays hidden until consent. */
+
+.ad-slot {
+  max-width: 728px;
+  margin: 36px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.ad-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ad-slot .adsbygoogle { display: block; min-height: 90px; }
+
+.ad-consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 12px);
+  z-index: 60;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  color: var(--text);
+}
+.ad-consent p { margin: 0 0 12px; font-size: 13.5px; color: var(--text-dim); }
+.ad-consent p strong { color: var(--text); }
+.ad-consent-actions { display: flex; gap: 8px; flex-wrap: wrap; }

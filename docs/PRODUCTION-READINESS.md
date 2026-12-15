@@ -27,7 +27,7 @@ different blockers, and treating them as one "launch" is how launches slip.
 
 | # | Surface | What ships | Code state | Production state | The blocker, in one line |
 |---|---|---|---|---|---|
-| A | **Catalogue site** (`app/www`) | 421 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 37 Python tests, 121 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
+| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 67 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
 | B | **Android app** (`app/android`) | APK / AAB, Capacitor 6.2 shell over the same bundle | Debug APK builds in CI | **Cannot be submitted today** | `targetSdkVersion = 34`; Play has required **API 36** for new apps and updates since 2026-08-31, and the extension window closed 2026-11-01 |
 | C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 257 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
 | D | **Python package** (`pip install .`) | `skillrouter`, `skillrouter-mcp` | 36 router tests | **Not published** | No PyPI release (optional; the repo works from a checkout) |
@@ -91,7 +91,7 @@ regardless of how good the code is.
 | G2 Reachable | `curl -sI https://<host>/repo/gatling/gatling/` → `200` + `cache-control: no-cache` + CSP present |
 | G3 Correct | The deployed commit's SHA equals the SHA of a green `validate` run; recorded in the release note |
 | G4 Cached | Two deploys, one browser: the "new version" prompt appears and the reload serves the new shell |
-| G5 Discoverable | Search Console shows the sitemap as *Success* with **416** discovered URLs |
+| G5 Discoverable | Search Console shows the sitemap as *Success* with **417** discovered URLs |
 | G6 Installable | `apksigner verify --print-certs` shows the release cert; Play Console shows the release **Live** |
 | G7 Operable | A restore from last night's backup into a scratch DB passes `PRAGMA integrity_check` |
 | G8 Lawful | `https://<host>/privacy/` and `/terms/` return 200 with the same text a store reviewer sees |
@@ -153,7 +153,7 @@ Goal: know exactly what you are shipping, and be able to return to it.
   `Success: no issues found in 5 source files`.
 - **P0.4** Tag the baseline you will roll back to:
   ```console
-  git tag -a web-2026-12-12 -m "baseline: bundle 462 files, 421 documents"
+  git tag -a web-2026-12-12 -m "baseline: bundle 466 files, 423 documents"
   git push origin web-2026-12-12
   ```
 - **P0.5** Record the bundle digest so a deploy can be compared to a build:
@@ -198,7 +198,7 @@ vulnerability report.
   ```console
   echo '{"baseUrl": "https://<domain>"}' > site.config.json
   python3 tools/build_app.py
-  grep -c "<loc>" app/www/sitemap.xml          # expect 416
+  grep -c "<loc>" app/www/sitemap.xml          # expect 417
   grep -o 'rel="canonical" href="[^"]*"' app/www/repo/gatling/gatling/index.html
   ```
   The canonical must be absolute and must match the URL form Play/search will see (with or without
@@ -213,7 +213,7 @@ with 416 URLs.
 
 ## 5. Phase P2 — Put the catalogue on the internet (6 h, day 2)
 
-Goal: the 421 documents are served, cached correctly, discoverable, and prove they survive a redeploy.
+Goal: the 423 documents are served, cached correctly, discoverable, and prove they survive a redeploy.
 
 ### 5.1 Build and verify before touching a host
 
@@ -312,14 +312,14 @@ Read the exact stamp first: `grep -o 'app.js?v=[^"]*' app/www/index.html | head 
 ### 5.6 Discovery and previews
 
 - **P2.6.1 Google Search Console:** add a **Domain** property; verify by the DNS TXT record (survives
-  host changes); submit `https://<domain>/sitemap.xml`; expect *Success* and **416** discovered URLs.
+  host changes); submit `https://<domain>/sitemap.xml`; expect *Success* and **417** discovered URLs.
 - **P2.6.2** URL Inspection on `/repo/gatling/gatling/` → *Test live URL* → the rendered HTML shows the
   licence and the 2026-12-10 date **without** JavaScript.
 - **P2.6.3** Rich Results Test on the same URL: `SoftwareSourceCode` + `BreadcrumbList` detected, zero
   errors. Test `/` for `WebSite` + `ItemList`.
 - **P2.6.4** Bing Webmaster Tools → *Import from Search Console* (one click, same sitemap).
 - **P2.6.5** Link preview: paste a row URL into a chat that unfurls links. It must show the repository
-  name and licence, not "Skills Directory". If it shows the generic card, `og:title`/`og:image` are
+  name and licence, not "AI Skills". If it shows the generic card, `og:title`/`og:image` are
   wrong or the URL is not absolute.
 - **P2.6.6** Check the OG image resolves: `curl -sI "$(curl -s https://<domain>/repo/gatling/gatling/ | grep -o 'property="og:image" content="[^"]*"' | cut -d'"' -f4)" | head -1`.
 
@@ -436,7 +436,7 @@ and updates must target Android 16 (API 36)**; the extension ran only to 2026-11
 - **P3.4.1** Register the developer account ($25 one-time) and complete **identity verification**
   immediately — it can take days, and nothing else works until it clears. Prefer an **organisation**
   account: it removes the 12-tester gate below.
-- **P3.4.2** Create the app: name `Skills Directory`, package `com.cyberelias.skills` (this cannot
+- **P3.4.2** Create the app: name `AI Skills`, package `com.cyberelias.skills` (this cannot
   change later), app vs game = app, free, default language en-US.
 - **P3.4.3** Set up **Play App Signing** (Google holds the app-signing key; you keep the upload key).
   Upload the first AAB to **Internal testing** (≤100 testers) and confirm it installs.
@@ -894,7 +894,7 @@ Say these out loud rather than discovering them on launch day:
 | SQLite corruption / disk loss | Medium | High | P4.2 backups + quarterly drill | dev |
 | Stripe webhook misconfigured → paid users get nothing | Medium | High | P4.5.2–4.5.3, resend runbook | dev |
 | Catalogue goes stale and the claim quietly becomes false | **High** (45-day clock) | Medium | P8.2 monthly refresh + visible age | dev |
-| Single-process rate limits bypassed by a restart or a second worker | Medium | Medium | P4.6.1 documented, one process | dev |
+| Rate limits bypassed by a restart or a second worker | Low | Medium | Shared SQLite window (`rate_limits`, schema v4); tested across two limiter instances and a reopened store | mitigated |
 | Domain/cert expiry | Low | High | auto-renew, 30-day reminder, days-left alert | owner |
 | Privacy page drifts from behaviour (e.g. an analytics snippet added later) | Medium | High (legal) | P5.9 re-check per release; CSP forbids third-party scripts | owner |
 | Android 16 behaviour break (edge-to-edge, predictive back) | Medium | Medium | P3.1.5 device pass before the closed test | dev |
@@ -934,7 +934,7 @@ Say these out loud rather than discovering them on launch day:
 
 ## 15. If you only do five things this week
 
-1. **Set `baseUrl` and deploy the static bundle** — a day's work turns 421 invisible documents into a
+1. **Set `baseUrl` and deploy the static bundle** — a day's work turns 423 invisible documents into a
    site with a sitemap. (P1.5 → P2.)
 2. **Publish `/privacy/` at a real URL** — it unblocks the Play listing and is the only legal page a
    reviewer will definitely open. (P5.1.)

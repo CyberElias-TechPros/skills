@@ -1,6 +1,6 @@
 {
   "appId": "com.cyberelias.skills",
-  "appName": "Skills Directory",
+  "appName": "AI Skills",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

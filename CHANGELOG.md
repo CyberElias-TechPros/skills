@@ -10,8 +10,57 @@ The catalogue could be crawled; it could not yet be *launched*. There was no pri
 way back into a forgotten account, no security headers on the product, no backup procedure that had
 been restored, and the Android target was two API levels behind what Play accepts.
 
+### Changed
+
+- **One shell across the catalogue and the planner.** `identity.json` is now the single source for the
+  name, tagline, repository links, navigation and footer; `tools/prerender.py` and the planner both
+  read it. Both surfaces end in the same four-column footer, the planner's header gains a **Catalogue**
+  link when `PLANNER_CATALOGUE_URL` is set, and the catalogue gains **AI Skills Planner** when
+  `site.config.json` → `plannerUrl` is set. Neither URL is invented when unset.
+- **One palette.** The planner now uses the catalogue's light theme values (`--ink`, `--paper`,
+  `--card`, `--line`, `--accent`, dark mode against the catalogue's default theme), with a test that
+  fails when a mapped value drifts. `docs/DESIGN.md` records the mapping and the deliberate
+  typography difference.
+- **One name.** The catalogue, the Android app, the PWA, the planner product and the docs now carry
+  the brand **AI Skills** (the planner surface is **AI Skills Planner**). Machine identifiers stay put
+  on purpose: the plugin id `skills-directory`, the CLI `skillrouter`, the package `com.cyberelias.skills`
+  and the repository slug still install and upgrade as before.
+
 ### Added
 
+- **AdSense support, off by default.** `tools/ads.py --enable ca-pub-… <slot>` configures a publisher
+  and rewrites the CSP in `vercel.json` to allow exactly Google's ad origins; `--disable` restores the
+  strict policy byte for byte. With a publisher set, the build emits `ads.txt`, a verification meta
+  tag, one labelled unit on content pages only (`/repo/`, `/area/`, `/role/`, `/pack/`), and an
+  opt-in consent gate: no script, request or cookie until the reader chooses "Allow ads", changeable
+  from **Ad settings** in the footer. Off, the bundle contains no ad markup, no ad script, no
+  `ads.txt` and no third-party origin in its policy. `docs/ADSENSE.md` has the review checklist and
+  the placement policy; 18 tests hold both positions of the switch.
+- **Session management**: `GET /api/account/sessions` lists every device with address, sign-in time,
+  expiry and an opaque id (never a token); `DELETE /api/account/sessions/<id>` ends one and clears the
+  cookie when it is the caller's; `POST /api/account/sessions/revoke-others` keeps the current device.
+  The account page shows the list with "Sign out everywhere else", and seven tests cover the two
+  rules: a session id cannot be replayed as a token, and only your own sessions can be ended.
+- **Shared rate limits**: the sliding window moved from process memory to SQLite (`rate_limits`, schema
+  v4), so two workers share one budget and a restart does not reset it. Six tests cover the cross-
+  instance behaviour, the sliding window and pruning.
+- **`tools/loadtest.py`**: a standard-library load test (statuses, mean/p50/p95/max, requests per
+  second) whose exit code is a real gate — 5xx or a p95 over budget fails. Four tests pin the
+  percentile maths and run it against the product in-process.
+- **The app's own AI skill atlas** (`skills/atlas/`): 23 skills, each written for this repository —
+  when to use it, what the app already does, a procedure, the gates that must pass, the anti-patterns
+  that waste a review, and twelve verified source repositories with licence, state and verification
+  date. Generated from `tools/atlas_source.py` by `tools/build_atlas.py`; nine tests in
+  `app/tests/test_skill_atlas.py` prove every cited repository exists with the licence shown, every
+  referenced path and gate exists, and the output is reproducible. `docs/AI-SKILLS.md` maps the skills
+  to the 72 planning areas, the owners who must sign the non-code angles, and the honest cost of
+  "free".
+- **`tools/vendor_atlas_sources.py`**: copies the 248 distinct source repositories' READMEs into a
+  git-ignored `.atlas-sources/` with a provenance header (licence and commit), skipping the 28 rows
+  whose licence is unclear or absent. Reading material for a session, never redistribution.
+- **`robots.txt` and `sitemap.xml` on the planner product**, with canonical, `robots`, Open Graph and
+  `WebApplication` JSON-LD on the landing page; share pages keep `X-Robots-Tag: noindex`. Only `/` is
+  a real URL for the hash-routed app, so only `/` is sitemapped.
 - **Five generated trust pages** in `app/www` — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
   `/licences/` — written as Markdown in `docs/legal/` and rendered by `tools/legal.py`, so the
   published page and the source cannot drift. They carry canonicals, breadcrumbs and the site

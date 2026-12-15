@@ -1,7 +1,7 @@
-# skills
+# AI Skills
 
-**A dated answer to "which repository should I actually open?"** — as a plugin your agent can install,
-an MCP server it can query mid-task, and a catalogue you can read.
+**AI Skills — a dated answer to "which repository should I actually open?"** — as a plugin your agent
+can install, an MCP server it can query mid-task, and a catalogue you can read.
 
 Most "awesome" lists are unranked, undated and unlinted. This one is 267 repositories, twenty per
 capability domain, each row checked against the GitHub API on **2026-12-10** for licence, last push
@@ -103,7 +103,7 @@ a framework draft instead of pretending.
 **As an Android app** — the same catalogue offline on a phone: search, the 14 packs, 53 roles, the
 72-area plan with progress, and the capability audit. A PWA you can install from the browser, and a
 Capacitor project that builds a real APK. Download the APK from the
-[latest release](../../releases/latest), or see [`app/README.md`](app/README.md) to build one.
+[latest release](https://github.com/CyberElias-TechPros/skills/releases/latest), or see [`app/README.md`](app/README.md) to build one.
 
 → Full usage, ranking method and limits: [`router/README.md`](router/README.md).
 

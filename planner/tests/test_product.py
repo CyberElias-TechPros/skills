@@ -1087,6 +1087,52 @@ class Billing(ProductTest):
         _, me, _ = self.call("GET", "/api/me", cookie=cookie)
         self.assertEqual(me["user"]["tier"], "free")
 
+    def test_a_refund_takes_the_paid_tier_back(self):
+        cookie = self.account("refunded@example.com")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        user_id = me["user"]["id"]
+        events = [
+            {"id": "evt_paid_3", "type": "checkout.session.completed",
+             "data": {"object": {"client_reference_id": str(user_id), "customer": "cus_3",
+                                 "subscription": "sub_3"}}},
+            {"id": "evt_refund_3", "type": "charge.refunded",
+             "data": {"object": {"customer": "cus_3", "amount_refunded": 1900}}},
+        ]
+        for event in events:
+            payload = json.dumps(event).encode()
+            request = urllib.request.Request(self.base + "/api/billing/webhook", data=payload, method="POST",
+                                             headers={"content-type": "application/json",
+                                                      "Stripe-Signature": sign(payload)})
+            urllib.request.urlopen(request, timeout=10).read()
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        self.assertEqual(me["user"]["tier"], "free")
+        self.assertEqual(me["user"]["subscription"]["status"], "refunded")
+
+    def test_a_retried_payment_restores_a_past_due_account(self):
+        cookie = self.account("retried@example.com")
+        _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+        user_id = me["user"]["id"]
+        events = [
+            {"id": "evt_paid_4", "type": "checkout.session.completed",
+             "data": {"object": {"client_reference_id": str(user_id), "customer": "cus_4",
+                                 "subscription": "sub_4"}}},
+            {"id": "evt_fail_4", "type": "invoice.payment_failed",
+             "data": {"object": {"customer": "cus_4", "subscription": "sub_4"}}},
+            {"id": "evt_retry_4", "type": "invoice.payment_succeeded",
+             "data": {"object": {"customer": "cus_4", "subscription": "sub_4"}}},
+        ]
+        statuses = []
+        for event in events:
+            payload = json.dumps(event).encode()
+            request = urllib.request.Request(self.base + "/api/billing/webhook", data=payload, method="POST",
+                                             headers={"content-type": "application/json",
+                                                      "Stripe-Signature": sign(payload)})
+            urllib.request.urlopen(request, timeout=10).read()
+            _, me, _ = self.call("GET", "/api/me", cookie=cookie)
+            statuses.append((me["user"]["tier"], me["user"]["subscription"]["status"]))
+        self.assertEqual(statuses[1], ("free", "past_due"))
+        self.assertEqual(statuses[2], ("pro", "active"))
+
 
 if __name__ == "__main__":
     unittest.main()

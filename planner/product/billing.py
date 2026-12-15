@@ -49,7 +49,7 @@ def config() -> Dict[str, Any]:
         "webhook_configured": bool(secret),
         "price": {"amount": amount, "currency": currency,
                   "display": f"{amount / 100:.0f} {currency.upper()}"},
-        "product": "Planner Pro",
+        "product": "AI Skills Pro",
         "interval": "month",
         # Says what is true rather than implying a paid conversion path that does not exist yet.
         "mode": "live" if live else ("test" if dev else "unconfigured"),
@@ -161,6 +161,21 @@ def apply_event(store, event: Dict[str, Any]) -> str:
                 store.set_subscription(user["id"], "pro", status or "active",
                                        subscription=str(data.get("id") or ""))
             store.event(user["id"], "billing", f"{kind}: {status}")
+    elif kind in ("charge.refunded", "charge.dispute.created", "charge.dispute.closed"):
+        # Money went back. Whatever the subscription table says, the tier must not stay paid.
+        customer = str(data.get("customer") or "")
+        user = store.user_by_customer(customer)
+        if user and (kind != "charge.dispute.closed" or status == "lost"):
+            store.set_subscription(user["id"], "free", "refunded" if kind == "charge.refunded" else "disputed")
+            store.event(user["id"], "billing", f"{kind}: {status or 'refunded'}")
+    elif kind == "invoice.payment_succeeded":
+        # A retried card that finally works puts a past-due account back without a support ticket.
+        customer = str(data.get("customer") or "")
+        user = store.user_by_customer(customer)
+        subscription = data.get("subscription") or (data.get("parent") or {}).get("subscription_details", {}).get("subscription")
+        if user and subscription and user.get("subscription_status") == "past_due":
+            store.set_subscription(user["id"], "pro", "active", subscription=str(subscription))
+            store.event(user["id"], "billing", "payment succeeded: reinstated")
     elif kind == "invoice.payment_failed":
         customer = str(data.get("customer") or "")
         user = store.user_by_customer(customer)

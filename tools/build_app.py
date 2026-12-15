@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from router.data import load  # noqa: E402
-from tools import legal, prerender  # noqa: E402
+from tools import ads, legal, prerender  # noqa: E402
 from router import search as search_mod  # noqa: E402
 from router.search import ALIASES, STOPWORDS  # noqa: E402
 
@@ -270,7 +270,7 @@ def splash(size: int) -> bytes:
     return _png(size, size, buf)
 
 
-ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Skills Directory">
+ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AI Skills">
   <rect width="512" height="512" rx="112" fill="#0e1116"/>
   <rect x="72" y="150" width="368" height="62" rx="31" fill="#f0b429"/>
   <rect x="72" y="240" width="272" height="62" rx="31" fill="#3ddc97"/>
@@ -379,9 +379,16 @@ def site_base() -> str:
     """
     try:
         with open(SITE_CONFIG, encoding="utf-8") as handle:
-            return str(json.load(handle).get("baseUrl", "")).rstrip("/")
+            configured = str(json.load(handle).get("baseUrl", "")).strip()
     except (FileNotFoundError, json.JSONDecodeError, AttributeError):
-        return ""
+        configured = ""
+    if configured:
+        return configured.rstrip("/")
+    # On Vercel the production origin is known at build time. Using it is better than shipping
+    # relative canonicals and no sitemap; an explicit `baseUrl` always wins, and a preview
+    # deployment (which has no stable production URL) still falls back to relative URLs.
+    host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "").strip().strip("/")
+    return f"https://{host}" if host else ""
 
 
 def headers_file() -> bytes:
@@ -441,7 +448,8 @@ def outputs() -> dict[str, bytes]:
     files[os.path.join(APP, "data", "version.txt")] = (stamp + "\n").encode("utf-8")
 
     # app/www is what Capacitor copies into the Android APK. Generated, never edited.
-    for name in SHELL:
+    ads_settings = ads.current(SITE_CONFIG)
+    for name in SHELL + (["ads.js"] if ads_settings["client"] else []):
         source = os.path.join(APP, name)
         if os.path.isfile(source):
             files[os.path.join(WWW, name)] = _read_bytes(source)
@@ -463,14 +471,26 @@ def outputs() -> dict[str, bytes]:
 
     # One document per view: a hash is not a URL a crawler or a chat app can use.
     base = site_base()
-    shell = files[os.path.join(WWW, "index.html")].decode("utf-8")
+    shell = prerender.configure_shell(
+        prerender.site_origin(files[os.path.join(WWW, "index.html")].decode("utf-8"), base),
+        prerender.planner_url(), ads_settings["client"], ads_settings["slot"])
+    files[os.path.join(WWW, "index.html")] = shell.encode("utf-8")
     for rel, content in prerender.pages(data, shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
     # The pages a launch is judged on: generated from docs/legal/, so the published text and the
     # source cannot disagree.
     for rel, content in legal.pages(shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content
+    files[os.path.join(WWW, "404.html")] = prerender.not_found(shell, base)
     files[os.path.join(WWW, "robots.txt")] = prerender.robots(base)
+    if ads.ads_txt(ads_settings["client"]):
+        files[os.path.join(WWW, "ads.txt")] = ads.ads_txt(ads_settings["client"]).encode("utf-8")
+    # What answer engines read: the catalogue stated plainly, and the whole thing in plain text.
+    files[os.path.join(WWW, "llms.txt")] = prerender.llms(data, base)
+    files[os.path.join(WWW, "llms-full.txt")] = prerender.llms_full(data, base)
+    atom = prerender.feed(data, base)
+    if atom is not None:
+        files[os.path.join(WWW, "feed.xml")] = atom
     sitemap = prerender.sitemap(data, base, legal.PATHS)
     if sitemap is not None:
         files[os.path.join(WWW, "sitemap.xml")] = sitemap
