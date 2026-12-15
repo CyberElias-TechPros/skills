@@ -57,7 +57,7 @@ jobs:
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
           "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -163,7 +163,7 @@ jobs:
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null
           "$SDKMANAGER" --list_installed | grep -E "platforms;android-36|build-tools;36" || true
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -244,7 +244,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: skills-directory-debug-apk
           path: apk
