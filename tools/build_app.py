@@ -379,9 +379,16 @@ def site_base() -> str:
     """
     try:
         with open(SITE_CONFIG, encoding="utf-8") as handle:
-            return str(json.load(handle).get("baseUrl", "")).rstrip("/")
+            configured = str(json.load(handle).get("baseUrl", "")).strip()
     except (FileNotFoundError, json.JSONDecodeError, AttributeError):
-        return ""
+        configured = ""
+    if configured:
+        return configured.rstrip("/")
+    # On Vercel the production origin is known at build time. Using it is better than shipping
+    # relative canonicals and no sitemap; an explicit `baseUrl` always wins, and a preview
+    # deployment (which has no stable production URL) still falls back to relative URLs.
+    host = os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "").strip().strip("/")
+    return f"https://{host}" if host else ""
 
 
 def headers_file() -> bytes:
