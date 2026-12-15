@@ -126,14 +126,50 @@
   }
 
   // ── chrome ─────────────────────────────────────────────────
+  function shellNav() {
+    const shell = state.config?.shell || {};
+    const catalogue = shell.catalogue_url || "";
+    return {
+      name: shell.planner || "AI Skills Planner",
+      catalogue,
+      footer: shell.footer || [],
+      tagline: shell.tagline || "",
+      product: shell.name || "AI Skills",
+    };
+  }
+
+  function siteFooter() {
+    const shell = shellNav();
+    if (!shell.footer.length) return "";
+    const columns = shell.footer.map((group) => `
+      <nav class="foot-col" aria-label="${esc(group.heading)}">
+        <h2>${esc(group.heading)}</h2>
+        ${(group.links || []).map((link) => `<a href="${esc(link.href)}">${esc(link.label)}</a>`).join("")}
+      </nav>`).join("");
+    return `
+      <footer class="site-footer">
+        <div class="foot-inner">
+          <div class="foot-brand">
+            <strong>${esc(shell.product)}</strong>
+            <p>${esc(shell.tagline)}</p>
+            <p class="fine">Catalogue verified and offline-first; plans live in your account, not in an ad profile.</p>
+          </div>
+          ${columns}
+        </div>
+        <p class="foot-legal fine">© 2026 CyberElias TechPros · Code MIT · Content CC BY 4.0</p>
+      </footer>`;
+  }
+
   function chrome(inner) {
     const user = state.user;
     const entitlement = user?.entitlements || {};
     const credits = entitlement.tier === "pro" ? "Pro" : `${entitlement.credits ?? 0} AI credits`;
+    const shell = shellNav();
     return `
       <div class="top">
-        <a class="brand" href="#/"><span class="mark">◲</span> AI Skills Planner</a>
+        <a class="brand" href="#/"><span class="mark">◲</span> ${esc(shell.name)}</a>
         <span class="grow"></span>
+        ${shell.catalogue ? `<a class="ghost small" href="${esc(shell.catalogue)}" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Catalogue</a>` : ""}
         <a class="ghost small" href="#/skills" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Skills</a>
         <span class="build">${buildTag()}</span>
         ${user ? `<span class="pill ${entitlement.tier === "pro" ? "pro" : ""}">${esc(credits)}</span>
@@ -144,7 +180,8 @@
                 : `<a class="ghost small" href="#/pricing" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Pricing</a>
                    <a class="ghost small" href="#/signin" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px">Sign in</a>`}
       </div>
-      ${inner}`;
+      ${inner}
+      ${siteFooter()}`;
   }
 
   // ── account ────────────────────────────────────────────────

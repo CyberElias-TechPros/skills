@@ -153,5 +153,5 @@ Honest register as of `2026-12-13`; the code-level items are the next work, the 
 python3 tools/build_atlas.py --check          # 23 skills, 25 files
 python3 -m unittest app.tests.test_skill_atlas # 9 tests: sources, paths, gates, reproducibility
 python3 tools/build_plugin.py --check          # the 13 domain masters still package
-python3 -m unittest discover -s app/tests -t . # 57 tests including the atlas
+python3 -m unittest discover -s app/tests -t . # 67 tests including the atlas
 ```

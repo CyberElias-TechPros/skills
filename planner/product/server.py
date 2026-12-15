@@ -38,6 +38,10 @@ from planner.product.db import Store, session_id
 from planner.review import register_template, render_review, review
 from planner.product.transport import BUILD, Handler, HttpError
 
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+with open(os.path.join(ROOT, "identity.json"), encoding="utf-8") as _identity:
+    IDENTITY = json.load(_identity)
+
 MAX_PROJECTS = 50
 MAX_VERSIONS = 40
 
@@ -71,11 +75,47 @@ class App:
                 "sectioned": bool(described.get("sectioned")),
                 "multi": len(names) > 1 or bool(described.get("auto"))}
 
+    def shell(self) -> dict:
+        """The one shell, from `identity.json`, with the catalogue resolved for this deployment.
+
+        The planner is a separate service; when `PLANNER_CATALOGUE_URL` is set the header and footer
+        link back to the catalogue, so the two deployments read as one product. When it is not set,
+        the same columns link to the source instead of inventing a URL.
+        """
+        catalogue = (os.environ.get("PLANNER_CATALOGUE_URL") or "").strip().rstrip("/")
+        repository = IDENTITY["repository"]
+
+        def resolve(link: dict) -> dict:
+            href = link["href"]
+            if catalogue and href.startswith("/"):
+                href = catalogue + href
+            return {"label": link["label"], "href": href}
+
+        explore = ([resolve(link) for link in IDENTITY["footer"]["explore"]] if catalogue
+                   else [{"label": "Catalogue source", "href": repository}])
+        trust = ([resolve(link) for link in IDENTITY["footer"]["trust"]] if catalogue
+                 else [{"label": "Security policy", "href": IDENTITY["security"]}])
+        return {
+            "name": IDENTITY["name"], "planner": IDENTITY["planner"],
+            "tagline": IDENTITY["tagline"], "repository": repository,
+            "catalogue_url": catalogue,
+            "nav": [{"label": item["label"], "href": item["href"]} for item in IDENTITY["plannerNav"]],
+            "footer": [
+                {"heading": "Planner", "links": [{"label": item["label"], "href": item["href"]}
+                                                 for item in IDENTITY["plannerNav"]]},
+                {"heading": "Catalogue", "links": explore},
+                {"heading": "Trust", "links": trust},
+                {"heading": "Project", "links": [{"label": item["label"], "href": item["href"]}
+                                                 for item in IDENTITY["footer"]["project"]]},
+            ],
+        }
+
     def config(self) -> dict:
         return {"version": VERSION, "build": BUILD, "model": self.model_config(),
                 "billing": billing.config(),
                 "plans": billing.public_plans(), "sections": SECTIONS,
-                "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS}}
+                "limits": {"projects": MAX_PROJECTS, "versions": MAX_VERSIONS},
+                "shell": self.shell()}
 
     # ------------------------------------------------------------------- routes
     def route(self, method: str, path: str, query: dict, body: dict, ctx: dict) -> Tuple[int, Any]:

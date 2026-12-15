@@ -27,7 +27,7 @@ different blockers, and treating them as one "launch" is how launches slip.
 
 | # | Surface | What ships | Code state | Production state | The blocker, in one line |
 |---|---|---|---|---|---|
-| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 57 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
+| A | **Catalogue site** (`app/www`) | 423 documents, 267 rows, 14 packs, 53 roles, 72 areas | Green: 67 Python tests, 127 UI, 14 parity, 46 browser tests | **Not deployed** | `site.config.json` has `"baseUrl": ""`, so canonicals are relative and no sitemap exists; nothing is hosted |
 | B | **Android app** (`app/android`) | APK / AAB, Capacitor 6.2 shell over the same bundle | Debug APK builds in CI | **Cannot be submitted today** | `targetSdkVersion = 34`; Play has required **API 36** for new apps and updates since 2026-08-31, and the extension window closed 2026-11-01 |
 | C | **Planner product** (`python3 -m planner serve`) | Accounts, plans, shares, sign-offs, Stripe billing | 257 planner tests + a 13-step live e2e | **Runs, not operable** | No host, no TLS, no email (so no password reset), no backups, no security headers, no monitoring |
 | D | **Python package** (`pip install .`) | `skillrouter`, `skillrouter-mcp` | 36 router tests | **Not published** | No PyPI release (optional; the repo works from a checkout) |

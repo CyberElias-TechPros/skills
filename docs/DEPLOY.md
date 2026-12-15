@@ -132,6 +132,24 @@ was exhausted, and the files-upload path was refused for want of `projectSetting
 `skills-directory` exists and is empty. Linking GitHub in Vercel — or running the command above from a
 machine where `vercel` is logged in — finishes it; nothing in this repository needs to change.
 
+## Linking the two deployments into one product
+
+The catalogue and the planner are separate deploys on purpose (see `docs/DESIGN.md`), but they read
+as one product when each knows where the other lives:
+
+```console
+# site.config.json, before building the catalogue
+{"baseUrl": "https://catalogue.example", "plannerUrl": "https://planner.example"}
+
+# /etc/planner.env, on the planner host
+PLANNER_CATALOGUE_URL=https://catalogue.example
+```
+
+With `plannerUrl` set, the catalogue's navigation and footer link to the planner. With
+`PLANNER_CATALOGUE_URL` set, the planner's header links to the catalogue and its Catalogue and Trust
+footer columns point at the real pages. Neither is guessed: unset means no link, and the footer falls
+back to the source repository.
+
 ## The product — a process, not a static site
 
 `python3 -m planner serve` is a Python HTTP server with a SQLite file, Stripe webhooks and a job

@@ -17,12 +17,16 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import re
 from typing import Iterable, Optional
 from xml.sax.saxutils import escape as xml_escape
 
-SITE_NAME = "AI Skills"
-REPOSITORY = "https://github.com/CyberElias-TechPros/skills"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(ROOT, "identity.json"), encoding="utf-8") as _handle:
+    IDENTITY = json.load(_handle)
+SITE_NAME = IDENTITY["name"]
+REPOSITORY = IDENTITY["repository"]
 VIEWS = ["packs", "roles", "plan", "more", "audit", "compare", "saved", "about", "search", "faq"]
 # Personal views: they hold whatever the reader typed or ticked, so they exist (a deep link must not
 # 404) but they are not worth indexing.
@@ -176,12 +180,44 @@ def _row_list(rows: list[dict], *, numbered: bool = True) -> str:
     return f'<ol class="seo-list">{"".join(items)}</ol>'
 
 
-def _nav() -> str:
-    return ('<p class="fine"><a href="/">Catalogue</a> · <a href="/packs/">Packs</a> · '
-            '<a href="/roles/">Roles</a> · <a href="/plan/">Plan</a> · <a href="/about/">About</a> · '
-            '<a href="/faq/">FAQ</a> · '
-            '<a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · '
-            '<a href="/accessibility/">Accessibility</a> · <a href="/licences/">Licences</a></p>')
+def planner_url() -> str:
+    """Where the planner deployment lives, from `site.config.json` → `plannerUrl`."""
+    try:
+        with open(os.path.join(ROOT, "site.config.json"), encoding="utf-8") as handle:
+            return str(json.load(handle).get("plannerUrl") or "").strip().rstrip("/")
+    except (OSError, ValueError):
+        return ""
+
+
+def _link(label: str, href: str) -> str:
+    return f'<a href="{esc(href)}">{esc(label)}</a>'
+
+
+def _nav(planner: Optional[str] = None) -> str:
+    """One navigation, authored in `identity.json`, with the planner appended when configured."""
+    if planner is None:
+        planner = planner_url()
+    parts = [_link(item["label"], item["href"]) for item in IDENTITY["catalogueNav"]]
+    trust = [item for item in IDENTITY["footer"]["trust"] if item["label"] in ("Privacy", "Terms", "Accessibility", "Licences")]
+    parts += [_link(item["label"], item["href"]) for item in trust]
+    if planner:
+        parts.append(_link(IDENTITY["planner"], planner))
+    return '<p class="fine">' + " · ".join(parts) + "</p>"
+
+
+def configure_shell(shell: str, planner: str) -> str:
+    """Reveal the planner links in the app shell when a planner deployment is configured.
+
+    The shell ships hidden rather than pointing at a URL that may not exist; a visible link to a
+    deployment that is not there is worse than no link.
+    """
+    if not planner:
+        return shell
+    shell = shell.replace('<a data-planner-link href="#" hidden>',
+                          f'<a data-planner-link href="{esc(planner)}">')
+    shell = shell.replace('<nav class="foot-col" data-planner-column hidden>',
+                          '<nav class="foot-col" data-planner-column>')
+    return shell
 
 
 # --------------------------------------------------------------------------- row guidance

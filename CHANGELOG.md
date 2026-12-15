@@ -12,6 +12,15 @@ been restored, and the Android target was two API levels behind what Play accept
 
 ### Changed
 
+- **One shell across the catalogue and the planner.** `identity.json` is now the single source for the
+  name, tagline, repository links, navigation and footer; `tools/prerender.py` and the planner both
+  read it. Both surfaces end in the same four-column footer, the planner's header gains a **Catalogue**
+  link when `PLANNER_CATALOGUE_URL` is set, and the catalogue gains **AI Skills Planner** when
+  `site.config.json` → `plannerUrl` is set. Neither URL is invented when unset.
+- **One palette.** The planner now uses the catalogue's light theme values (`--ink`, `--paper`,
+  `--card`, `--line`, `--accent`, dark mode against the catalogue's default theme), with a test that
+  fails when a mapped value drifts. `docs/DESIGN.md` records the mapping and the deliberate
+  typography difference.
 - **One name.** The catalogue, the Android app, the PWA, the planner product and the docs now carry
   the brand **AI Skills** (the planner surface is **AI Skills Planner**). Machine identifiers stay put
   on purpose: the plugin id `skills-directory`, the CLI `skillrouter`, the package `com.cyberelias.skills`

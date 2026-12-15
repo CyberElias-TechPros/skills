@@ -463,7 +463,9 @@ def outputs() -> dict[str, bytes]:
 
     # One document per view: a hash is not a URL a crawler or a chat app can use.
     base = site_base()
-    shell = prerender.site_origin(files[os.path.join(WWW, "index.html")].decode("utf-8"), base)
+    shell = prerender.configure_shell(
+        prerender.site_origin(files[os.path.join(WWW, "index.html")].decode("utf-8"), base),
+        prerender.planner_url())
     files[os.path.join(WWW, "index.html")] = shell.encode("utf-8")
     for rel, content in prerender.pages(data, shell, base).items():
         files[os.path.join(WWW, *rel.split("/"))] = content

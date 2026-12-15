@@ -1,22 +1,25 @@
+/* The same palette as the catalogue's light theme. The planner is a reading surface, so it keeps
+   the serif for headings and the wider measure, but the ink, paper, rules and accent are shared. */
 :root {
-  --ink: #14130f;
-  --ink-soft: #4a4740;
-  --ink-faint: #8b867c;
-  --paper: #f7f5ef;
-  --card: #fffdf8;
-  --line: #e2ddd0;
-  --line-soft: #ece7db;
-  --accent: #b4402a;
-  --accent-soft: #fbeee9;
-  --green: #1f6b45;
-  --green-soft: #eff7f1;
-  --amber: #8a5a12;
-  --amber-soft: #fdf6e9;
+  --ink: #0d1520;
+  --ink-soft: #3d4a59;
+  --ink-faint: #55616f;
+  --paper: #f6f7f9;
+  --card: #ffffff;
+  --line: #e0e6ee;
+  --line-soft: #eceff4;
+  --accent: #0a7d57;
+  --accent-soft: color-mix(in srgb, #0a7d57 10%, transparent);
+  --green: #0a7d57;
+  --green-soft: color-mix(in srgb, #0a7d57 8%, transparent);
+  --amber: #6b4700;
+  --amber-soft: color-mix(in srgb, #6b4700 9%, transparent);
   --blue: #27496d;
   --radius: 12px;
-  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
@@ -36,7 +39,7 @@ code { font-family: var(--mono); font-size: 0.9em; background: rgba(0,0,0,.04); 
 .top .who { font-size: 12.5px; color: var(--ink-faint); }
 .pill { font-family: var(--mono); font-size: 11px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-soft); white-space: nowrap; }
 .pill.pro { border-color: #cfe3d6; color: var(--green); background: var(--green-soft); }
-.pill.warn { border-color: #eddcc0; color: var(--amber); background: var(--amber-soft); }
+.pill.warn { border-color: var(--line); color: var(--amber); background: var(--amber-soft); }
 
 button { font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; }
 button:hover:not(:disabled) { border-color: var(--ink-faint); }
@@ -93,7 +96,7 @@ label { display: block; font-family: var(--mono); font-size: 10.5px; letter-spac
 /* ── app shell ───────────────────────────────────────────── */
 .app { display: grid; grid-template-columns: 268px minmax(0,1fr); min-height: calc(100vh - 49px); }
 @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--line); max-height: 42vh; } }
-.side { border-right: 1px solid var(--line); padding: 16px; overflow: auto; background: #faf8f2; }
+.side { border-right: 1px solid var(--line); padding: 16px; overflow: auto; background: #f4f7fa; }
 .side h2 { font-family: var(--mono); font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint); margin: 18px 0 8px; }
 .side h2:first-child { margin-top: 0; }
 .project { display: block; width: 100%; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 9px; padding: 8px 9px; margin-bottom: 3px; }
@@ -159,9 +162,9 @@ tbody tr:hover { background: rgba(0,0,0,.015); }
 .scroll { overflow-x: auto; }
 
 .meta-line { font-size: 12.5px; color: var(--ink-faint); font-family: var(--mono); }
-.banner { border: 1px solid #eddcc0; background: var(--amber-soft); color: var(--amber); border-radius: var(--radius); padding: 10px 13px; font-size: 13px; margin-bottom: 16px; }
+.banner { border: 1px solid var(--line); background: var(--amber-soft); color: var(--amber); border-radius: var(--radius); padding: 10px 13px; font-size: 13px; margin-bottom: 16px; }
 .banner.info { border-color: #cddbe6; background: #f1f6fa; color: var(--blue); }
-.banner.bad { border-color: #ecc9c1; background: var(--accent-soft); color: var(--accent); }
+.banner.bad { border-color: var(--line); background: var(--accent-soft); color: var(--accent); }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 .kv { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 6px 14px; font-size: 13px; }
@@ -367,19 +370,19 @@ tbody tr { transition: background 120ms var(--ease); }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --ink: #f3efe4;
-    --ink-soft: #c8c2b3;
-    --ink-faint: #948d7d;
-    --paper: #131210;
-    --card: #1b1a16;
-    --line: #2f2c25;
-    --line-soft: #26231d;
-    --accent: #e5714f;
-    --accent-soft: #2a1b16;
-    --green: #6fd39c;
-    --green-soft: #16241c;
-    --amber: #e0b168;
-    --amber-soft: #26200f;
+    --ink: #e9eff7;
+    --ink-soft: #b3c0d0;
+    --ink-faint: #8494a6;
+    --paper: #0a0d12;
+    --card: #111720;
+    --line: #212c3a;
+    --line-soft: #161e29;
+    --accent: #52e0b0;
+    --accent-soft: color-mix(in srgb, #52e0b0 14%, transparent);
+    --green: #52e0b0;
+    --green-soft: color-mix(in srgb, #52e0b0 10%, transparent);
+    --amber: #f6c453;
+    --amber-soft: color-mix(in srgb, #f6c453 14%, transparent);
     --blue: #8fb6d6;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / .5);
     --shadow-md: 0 10px 24px -16px rgb(0 0 0 / .8), 0 1px 0 rgb(255 255 255 / .04) inset;
@@ -388,16 +391,16 @@ tbody tr { transition: background 120ms var(--ease); }
 
   body {
     background-image:
-      radial-gradient(60rem 30rem at 8% -8%, rgb(229 113 79 / .10), transparent 60%),
-      radial-gradient(50rem 26rem at 100% 0%, rgb(111 211 156 / .06), transparent 55%);
+      radial-gradient(60rem 30rem at 8% -8%, rgb(246 196 83 / .10), transparent 60%),
+      radial-gradient(50rem 26rem at 100% 0%, rgb(82 224 176 / .06), transparent 55%);
   }
 
-  ::selection { background: rgb(229 113 79 / .28); }
-  a:hover { color: #ff8d6b; }
+  ::selection { background: rgb(246 196 83 / .28); }
+  a:hover { color: var(--amber); }
   code { background: rgb(255 255 255 / .06); }
-  .top { background: rgb(19 18 16 / .82); }
-  .side { background: #16150f; }
-  .snav { background: rgb(19 18 16 / .92); }
+  .top { background: rgb(10 13 18 / .82); }
+  .side { background: #0d1218; }
+  .snav { background: rgb(10 13 18 / .92); }
   .snav button:hover { background: rgb(255 255 255 / .06); }
   .sample, .clarify, .delta, #skill-hours, .clarify .ask select, .clarify .ask textarea { background: var(--card); color: var(--ink); }
   .banner.info { border-color: #26384a; background: #14202b; }
@@ -440,3 +443,40 @@ tbody tr { transition: background 120ms var(--ease); }
 .session-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
 .session-row:first-child { border-top: 0; }
 .session-row .hint { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+
+
+/* ── the shared footer ─────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: 56px;
+  padding: 28px 20px 22px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 70%, var(--card));
+}
+.foot-inner {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(110px, 1fr));
+  gap: 26px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.foot-brand strong { font-size: 15px; letter-spacing: -.01em; }
+.foot-brand p { color: var(--ink-soft); font-size: 13px; margin: 8px 0 6px; max-width: 38ch; }
+.foot-brand .fine, .foot-col .fine { color: var(--ink-faint); font-size: 12px; }
+.foot-col { display: flex; flex-direction: column; gap: 7px; }
+.foot-col h2 {
+  margin: 0 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--ink-faint);
+}
+.foot-col a { color: var(--ink-soft); text-decoration: none; font-size: 13px; }
+.foot-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.foot-legal {
+  max-width: 1120px; margin: 22px auto 0; padding-top: 14px;
+  border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 12px;
+}
+@media (max-width: 900px) {
+  .foot-inner { grid-template-columns: 1fr 1fr; }
+  .foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .foot-inner { grid-template-columns: 1fr; gap: 18px; }
+}
