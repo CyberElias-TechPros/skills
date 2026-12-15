@@ -43,6 +43,12 @@ Leave it empty and canonicals stay relative, no sitemap is written, and `securit
 `Contact` needs a real domain); nothing breaks, but you are leaving `docs/SEO.md`'s work half-done and
 a store reviewer without a policy URL.
 
+On Vercel you can skip this step: the build reads `VERCEL_PROJECT_PRODUCTION_URL` and uses
+`https://<that host>` when `baseUrl` is empty. So `https://ai-skills.vercel.app/sitemap.xml` and
+absolute canonicals appear by default, and a custom domain later only needs `baseUrl` filled in (or a
+project rename) to take over. `baseUrl` always wins when it is set, and a preview deployment keeps
+relative URLs unless the variable resolves to a production host.
+
 The build also writes the five trust pages — `/privacy/`, `/terms/`, `/refunds/`, `/accessibility/`,
 `/licences/` — from `docs/legal/`. They are ordinary documents in the bundle, cached and linked like
 the rest, and `app/tests/test_prerender.py` fails if one goes missing or loses its canonical.
