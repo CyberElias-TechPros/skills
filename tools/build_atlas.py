@@ -64,7 +64,7 @@ def _description(skill: dict, count: int) -> str:
     if len(first) > 160:
         cut = first[:157].rsplit(" ", 1)[0]
         first = cut + "…"
-    return (f"{first} Use when working on {skill['pack']}-20 concerns in the Skills Directory "
+    return (f"{first} Use when working on {skill['pack']}-20 concerns in the AI Skills "
             f"repository; {count} verified sources, this app's gates and its anti-patterns.")
 
 

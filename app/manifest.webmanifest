@@ -1,6 +1,6 @@
 {
-  "name": "Skills Directory",
-  "short_name": "Skills",
+  "name": "AI Skills",
+  "short_name": "AI Skills",
   "description": "267 dated, licence-checked repositories, 53 roles and a 72-area planning system — offline.",
   "id": "/",
   "start_url": "./index.html#/search",

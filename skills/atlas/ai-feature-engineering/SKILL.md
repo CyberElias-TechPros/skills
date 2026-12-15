@@ -1,6 +1,6 @@
 ---
 name: ai-feature-engineering
-description: Use a model where it adds judgement, keep a deterministic path when it fails, and measure quality instead of trusting a demo. Use when working on AI-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Use a model where it adds judgement, keep a deterministic path when it fails, and measure quality instead of trusting a demo. Use when working on AI-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

@@ -1,4 +1,4 @@
-# Skills Directory — the Android app
+# AI Skills — the Android app
 
 The catalogue, the roles, the audit and the 72-area plan, on a phone, with no network.
 One codebase: a PWA you can install from the browser, and a Capacitor 6 shell that builds a

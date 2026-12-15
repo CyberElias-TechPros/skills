@@ -1,6 +1,6 @@
 ---
 name: product-discovery-and-scope
-description: Turn a vague request into a scoped slice with user stories, acceptance criteria, explicit non-goals and a release order — and say no to the parts that do… Use when working on PD-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Turn a vague request into a scoped slice with user stories, acceptance criteria, explicit non-goals and a release order — and say no to the parts that do… Use when working on PD-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

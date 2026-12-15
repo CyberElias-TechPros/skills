@@ -49,7 +49,7 @@ def config() -> Dict[str, Any]:
         "webhook_configured": bool(secret),
         "price": {"amount": amount, "currency": currency,
                   "display": f"{amount / 100:.0f} {currency.upper()}"},
-        "product": "Planner Pro",
+        "product": "AI Skills Pro",
         "interval": "month",
         # Says what is true rather than implying a paid conversion path that does not exist yet.
         "mode": "live" if live else ("test" if dev else "unconfigured"),

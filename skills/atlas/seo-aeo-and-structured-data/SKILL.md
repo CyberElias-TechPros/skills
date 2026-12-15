@@ -1,6 +1,6 @@
 ---
 name: seo-aeo-and-structured-data
-description: Make every page findable, quotable and citable: real URLs, honest markup, dates, canonical hosts, and machine-readable files that match what the page says. Use when working on GROWTH-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Make every page findable, quotable and citable: real URLs, honest markup, dates, canonical hosts, and machine-readable files that match what the page says. Use when working on GROWTH-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

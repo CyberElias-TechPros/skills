@@ -132,7 +132,7 @@
     const credits = entitlement.tier === "pro" ? "Pro" : `${entitlement.credits ?? 0} AI credits`;
     return `
       <div class="top">
-        <a class="brand" href="#/"><span class="mark">◲</span> Planner</a>
+        <a class="brand" href="#/"><span class="mark">◲</span> AI Skills Planner</a>
         <span class="grow"></span>
         <a class="ghost small" href="#/skills" style="text-decoration:none;padding:6px 10px;border:1px solid var(--line);border-radius:8px;margin-right:8px">Skills</a>
         <span class="build">${buildTag()}</span>

@@ -1,6 +1,6 @@
 ---
 name: offline-first-pwa
-description: Keep the catalogue usable with no network, make staleness visible, and never serve a cached document that lies about its date. Use when working on FE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep the catalogue usable with no network, make staleness visible, and never serve a cached document that lies about its date. Use when working on FE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

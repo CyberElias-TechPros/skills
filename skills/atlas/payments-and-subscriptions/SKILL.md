@@ -1,6 +1,6 @@
 ---
 name: payments-and-subscriptions
-description: Take money correctly: web-only checkout, idempotent webhooks, entitlements that follow the truth, and refunds that take access back. Use when working on BE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Take money correctly: web-only checkout, idempotent webhooks, entitlements that follow the truth, and refunds that take access back. Use when working on BE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

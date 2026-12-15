@@ -1,6 +1,6 @@
 ---
 name: licensing-and-attribution
-description: Keep the repository's own licensing coherent (MIT code, CC BY 4.0 docs and data) and keep every listed repository's licence visible where a reader decides… Use when working on PRIV-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep the repository's own licensing coherent (MIT code, CC BY 4.0 docs and data) and keep every listed repository's licence visible where a reader decides… Use when working on PRIV-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: ux-flows-and-states
-description: Design the whole path — entry, empty, loading, error, success, return — so no user meets a blank screen or an unexplained failure. Use when working on UX-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Design the whole path — entry, empty, loading, error, success, return — so no user meets a blank screen or an unexplained failure. Use when working on UX-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

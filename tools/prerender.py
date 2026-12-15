@@ -21,7 +21,7 @@ import re
 from typing import Iterable, Optional
 from xml.sax.saxutils import escape as xml_escape
 
-SITE_NAME = "Skills Directory"
+SITE_NAME = "AI Skills"
 REPOSITORY = "https://github.com/CyberElias-TechPros/skills"
 VIEWS = ["packs", "roles", "plan", "more", "audit", "compare", "saved", "about", "search", "faq"]
 # Personal views: they hold whatever the reader typed or ticked, so they exist (a deep link must not
@@ -287,8 +287,8 @@ def faq_items(catalogue: dict) -> list[tuple[str, str]]:
     unclear = sum(1 for row in rows if row["lc"] in ("unclear", "absent"))
     archived = sum(1 for row in rows if row["m"] == "archived")
     return [
-        ("What is Skills Directory?",
-         f"Skills Directory is a dated, licence-checked catalogue of {counts['unique']} repositories "
+        ("What is the AI Skills directory?",
+         f"The AI Skills directory is a dated, licence-checked catalogue of {counts['unique']} repositories "
          f"for {counts['roles']} roles, organised into {counts['packs']} capability packs, plus a "
          f"{counts['areas']}-area planning system for building an app. Every row carries the licence "
          f"GitHub reports, whether the repository is active, dormant or archived, and the date it was "
@@ -368,7 +368,7 @@ def _faq_page(catalogue: dict, shell: str, base: str) -> tuple[str, bytes]:
     page = render_page(
         shell, path=path,
         title=clip(f"Frequently asked questions — {SITE_NAME}", 60),
-        description=clip(f"What Skills Directory is, how {catalogue['counts']['unique']} rows were "
+        description=clip(f"What AI Skills is, how {catalogue['counts']['unique']} rows were "
                          f"verified, what the licence classes mean, whether it works offline and what "
                          f"it will not do.", 155),
         body=body, jsonld=[schema, _breadcrumbs(base, [("Catalogue", "/"), ("FAQ", path)])],
@@ -406,7 +406,7 @@ def pages(catalogue: dict, shell: str, base: str = "") -> dict[str, bytes]:
       verified {generated}, readable offline.</p>
     </section>
     <div class="card"><h3>What this is</h3>
-      <p>Skills Directory answers one question: which repository should I open for this job? It lists
+      <p>The AI Skills directory answers one question: which repository should I open for this job? It lists
       {counts["unique"]} repositories in {counts["packs"]} capability packs, each with the licence
       GitHub reports, its maintenance state, a quality signal and the date it was verified. The same
       rows feed {counts["roles"]} role pages and a {counts["areas"]}-area plan for building an app.</p>
@@ -423,7 +423,7 @@ def pages(catalogue: dict, shell: str, base: str = "") -> dict[str, bytes]:
     {_nav()}'''
     home_schema = {
         "@context": "https://schema.org", "@type": "WebSite", "@id": _url(base, "/#website"),
-        "name": SITE_NAME, "alternateName": "Skills Directory catalogue",
+        "name": SITE_NAME, "alternateName": "AI Skills catalogue",
         "description": f"A dated, licence-checked catalogue of {counts['unique']} repositories.",
         "inLanguage": "en", "license": "https://creativecommons.org/licenses/by/4.0/",
         "publisher": {"@type": "Organization", "name": "CyberElias TechPros",

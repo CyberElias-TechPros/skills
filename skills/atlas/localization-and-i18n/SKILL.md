@@ -1,6 +1,6 @@
 ---
 name: localization-and-i18n
-description: Ship an interface that survives translation: externalised strings, no concatenation, locale-aware dates and numbers, and a fallback that never renders a key. Use when working on UX-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Ship an interface that survives translation: externalised strings, no concatenation, locale-aware dates and numbers, and a fallback that never renders a key. Use when working on UX-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

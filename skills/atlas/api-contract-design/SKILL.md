@@ -1,6 +1,6 @@
 ---
 name: api-contract-design
-description: Keep the planner's HTTP surface predictable: explicit methods, honest status codes, one error shape, and no endpoint without a caller. Use when working on BE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep the planner's HTTP surface predictable: explicit methods, honest status codes, one error shape, and no endpoint without a caller. Use when working on BE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

@@ -56,7 +56,7 @@ the state and the date), the facts (licence and class, state, quality, verificat
 what the catalogue says it does, **when to use it**, **when to think twice**, the planning areas it
 serves, five related rows, and a citation line:
 
-> Skills Directory, "gatling", verified 2026-12-10. `/repo/gatling/gatling/` — licence as reported by
+> AI Skills, "gatling", verified 2026-12-10. `/repo/gatling/gatling/` — licence as reported by
 > GitHub: Apache-2.0.
 
 That is the shape an answer engine extracts: a claim, its scope, its date, its source, and a stable URL.
@@ -131,7 +131,7 @@ After deploying:
 4. **An answer engine** → ask it about a row, a licence class or "which repository for load testing",
    and check whether it cites a `/repo/…` URL with the verification date.
 5. **A link preview** → paste a row URL into a chat app. It should show the repository and the
-   licence, not "Skills Directory".
+   licence, not "AI Skills".
 
 ## What this deliberately does not do
 

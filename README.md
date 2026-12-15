@@ -1,7 +1,7 @@
-# skills
+# AI Skills
 
-**A dated answer to "which repository should I actually open?"** — as a plugin your agent can install,
-an MCP server it can query mid-task, and a catalogue you can read.
+**AI Skills — a dated answer to "which repository should I actually open?"** — as a plugin your agent
+can install, an MCP server it can query mid-task, and a catalogue you can read.
 
 Most "awesome" lists are unranked, undated and unlinted. This one is 267 repositories, twenty per
 capability domain, each row checked against the GitHub API on **2026-12-10** for licence, last push

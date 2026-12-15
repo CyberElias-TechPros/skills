@@ -1,6 +1,6 @@
 ---
 name: privacy-and-data-protection
-description: Collect the least data that works, keep it only as long as needed, honour export and deletion, and keep the policy text true to the code. Use when working on PRIV-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Collect the least data that works, keep it only as long as needed, honour export and deletion, and keep the policy text true to the code. Use when working on PRIV-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

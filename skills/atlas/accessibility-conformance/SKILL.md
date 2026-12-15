@@ -1,6 +1,6 @@
 ---
 name: accessibility-conformance
-description: Make every surface operable without a mouse, comprehensible without sight and stable at 200% zoom — then prove it with automated checks and one manual pass. Use when working on A11Y-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Make every surface operable without a mouse, comprehensible without sight and stable at 200% zoom — then prove it with automated checks and one manual pass. Use when working on A11Y-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

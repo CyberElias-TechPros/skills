@@ -1,6 +1,6 @@
 ---
 name: analytics-without-surveillance
-description: Know whether the app works without putting a tracker on the user: aggregate, server-side and minimal signals, and honest limits on what they can tell you. Use when working on DATA-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Know whether the app works without putting a tracker on the user: aggregate, server-side and minimal signals, and honest limits on what they can tell you. Use when working on DATA-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

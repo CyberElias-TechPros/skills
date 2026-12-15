@@ -1,4 +1,4 @@
-// Skills Directory — the app. Vanilla ES modules, no framework, works offline.
+// AI Skills — the app. Vanilla ES modules, no framework, works offline.
 // All ranking and audit maths lives in core.js so it can be tested without a DOM.
 
 import {
@@ -870,11 +870,11 @@ function render() {
   if (!view || !state.data) return;
   const html = (views[route.name] || searchView)();
   const heading = headingOf(html);
-  document.title = heading ? `${heading} — Skills Directory` : 'Skills Directory';
+  document.title = heading ? `${heading} — AI Skills` : 'AI Skills';
   withViewTransition(() => {
     view.innerHTML = html;
     applyStaticStrings();
-    announce(heading || 'Skills Directory');
+    announce(heading || 'AI Skills');
   });
   document.querySelectorAll('.tabbar a').forEach((link) => {
     const current = link.dataset.tab === (ROUTES[route.name]?.tab || 'search');

@@ -1,6 +1,6 @@
 ---
 name: support-and-documentation
-description: Answer the same question once, in the product, and make the written record good enough that support is an exception rather than a channel. Use when working on SUPPORT-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Answer the same question once, in the product, and make the written record good enough that support is an exception rather than a channel. Use when working on SUPPORT-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

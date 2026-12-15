@@ -1,6 +1,6 @@
 ---
 name: frontend-performance
-description: Keep the catalogue fast on a mid-range phone on a slow network: small JavaScript, no third-party scripts, explicit dimensions and a measured budget. Use when working on FE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep the catalogue fast on a mid-range phone on a slow network: small JavaScript, no third-party scripts, explicit dimensions and a measured budget. Use when working on FE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: growth-and-store-listing
-description: Get the app in front of the people who need it: a listing that tells the truth, a launch that is prepared, and channels that do not require tracking users. Use when working on GROWTH-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Get the app in front of the people who need it: a listing that tells the truth, a launch that is prepared, and channels that do not require tracking users. Use when working on GROWTH-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

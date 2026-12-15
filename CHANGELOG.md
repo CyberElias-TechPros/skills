@@ -10,6 +10,13 @@ The catalogue could be crawled; it could not yet be *launched*. There was no pri
 way back into a forgotten account, no security headers on the product, no backup procedure that had
 been restored, and the Android target was two API levels behind what Play accepts.
 
+### Changed
+
+- **One name.** The catalogue, the Android app, the PWA, the planner product and the docs now carry
+  the brand **AI Skills** (the planner surface is **AI Skills Planner**). Machine identifiers stay put
+  on purpose: the plugin id `skills-directory`, the CLI `skillrouter`, the package `com.cyberelias.skills`
+  and the repository slug still install and upgrade as before.
+
 ### Added
 
 - **Session management**: `GET /api/account/sessions` lists every device with address, sign-in time,

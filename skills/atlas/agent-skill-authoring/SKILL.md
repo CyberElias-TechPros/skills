@@ -1,6 +1,6 @@
 ---
 name: agent-skill-authoring
-description: Turn a discipline into a skill an agent can execute: a trigger, a procedure, the gates, the anti-patterns and the provenance — then harmonise many sources… Use when working on AGENT-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Turn a discipline into a skill an agent can execute: a trigger, a procedure, the gates, the anti-patterns and the provenance — then harmonise many sources… Use when working on AGENT-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

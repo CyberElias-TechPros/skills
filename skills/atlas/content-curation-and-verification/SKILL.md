@@ -1,6 +1,6 @@
 ---
 name: content-curation-and-verification
-description: Keep 267 rows true and dated: verify against the source, record what was checked and when, drop what cannot be verified, and make drift visible. Use when working on DATA-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep 267 rows true and dated: verify against the source, record what was checked and when, drop what cannot be verified, and make drift visible. Use when working on DATA-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

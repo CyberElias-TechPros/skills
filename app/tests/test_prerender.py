@@ -310,8 +310,8 @@ class PrerenderTests(unittest.TestCase):
             node = page_nodes[0]
             self.assertEqual(node["name"], " ".join(page.titles).strip(), name)
             self.assertTrue(node["description"], name)
-            self.assertEqual(node["publisher"]["name"], "Skills Directory", name)
-            self.assertEqual(node["isPartOf"]["name"], "Skills Directory", name)
+            self.assertEqual(node["publisher"]["name"], "AI Skills", name)
+            self.assertEqual(node["isPartOf"]["name"], "AI Skills", name)
 
     def test_the_home_page_offers_the_search_it_actually_has(self):
         home = self.parsed["index.html"]
@@ -339,7 +339,7 @@ class PrerenderTests(unittest.TestCase):
     def test_llms_txt_states_the_site_and_links_every_pack(self):
         with open(os.path.join(WWW, "llms.txt"), encoding="utf-8") as handle:
             text = handle.read()
-        self.assertTrue(text.startswith("# Skills Directory"))
+        self.assertTrue(text.startswith("# AI Skills"))
         self.assertIn("catalogue.json", text)
         self.assertIn("CC BY 4.0", text)
         self.assertIn("verified", text.lower())

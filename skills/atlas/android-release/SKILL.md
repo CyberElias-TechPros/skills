@@ -1,6 +1,6 @@
 ---
 name: android-release
-description: Ship a signed Android build that targets the API level Google requires, survives the WebView realities and passes the store's policy checks. Use when working on FE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Ship a signed Android build that targets the API level Google requires, survives the WebView realities and passes the store's policy checks. Use when working on FE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

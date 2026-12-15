@@ -1,6 +1,6 @@
 ---
 name: observability-and-incidents
-description: Notice breakage before users report it, tell them the truth during an incident, and leave a written trace that changes the system. Use when working on SRE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Notice breakage before users report it, tell them the truth during an incident, and leave a written trace that changes the system. Use when working on SRE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

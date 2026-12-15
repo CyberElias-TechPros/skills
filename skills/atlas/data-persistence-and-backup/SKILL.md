@@ -1,6 +1,6 @@
 ---
 name: data-persistence-and-backup
-description: Store the planner's data so it can be migrated forward, backed up and actually restored — with the drill script that proves it. Use when working on DATA-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Store the planner's data so it can be migrated forward, backed up and actually restored — with the drill script that proves it. Use when working on DATA-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

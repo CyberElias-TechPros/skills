@@ -1,6 +1,6 @@
 ---
 name: release-engineering
-description: Make every change shippable, reversible and attributable: one command to build, one to verify, a tag and a rollback that has been tried. Use when working on SRE-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Make every change shippable, reversible and attributable: one command to build, one to verify, a tag and a rollback that has been tried. Use when working on SRE-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

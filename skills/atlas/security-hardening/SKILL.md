@@ -1,6 +1,6 @@
 ---
 name: security-hardening
-description: Keep the promise that the catalogue is inert and the planner protects its users: no third-party code, no session leaks, no unauthenticated write path. Use when working on SEC-20 concerns in the Skills Directory repository; 12 verified sources, this app's gates and its anti-patterns.
+description: Keep the promise that the catalogue is inert and the planner protects its users: no third-party code, no session leaks, no unauthenticated write path. Use when working on SEC-20 concerns in the AI Skills repository; 12 verified sources, this app's gates and its anti-patterns.
 license: CC-BY-4.0
 version: "1.0.0"
 metadata:

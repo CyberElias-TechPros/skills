@@ -319,7 +319,7 @@ Read the exact stamp first: `grep -o 'app.js?v=[^"]*' app/www/index.html | head 
   errors. Test `/` for `WebSite` + `ItemList`.
 - **P2.6.4** Bing Webmaster Tools → *Import from Search Console* (one click, same sitemap).
 - **P2.6.5** Link preview: paste a row URL into a chat that unfurls links. It must show the repository
-  name and licence, not "Skills Directory". If it shows the generic card, `og:title`/`og:image` are
+  name and licence, not "AI Skills". If it shows the generic card, `og:title`/`og:image` are
   wrong or the URL is not absolute.
 - **P2.6.6** Check the OG image resolves: `curl -sI "$(curl -s https://<domain>/repo/gatling/gatling/ | grep -o 'property="og:image" content="[^"]*"' | cut -d'"' -f4)" | head -1`.
 
@@ -436,7 +436,7 @@ and updates must target Android 16 (API 36)**; the extension ran only to 2026-11
 - **P3.4.1** Register the developer account ($25 one-time) and complete **identity verification**
   immediately — it can take days, and nothing else works until it clears. Prefer an **organisation**
   account: it removes the 12-tester gate below.
-- **P3.4.2** Create the app: name `Skills Directory`, package `com.cyberelias.skills` (this cannot
+- **P3.4.2** Create the app: name `AI Skills`, package `com.cyberelias.skills` (this cannot
   change later), app vs game = app, free, default language en-US.
 - **P3.4.3** Set up **Play App Signing** (Google holds the app-signing key; you keep the upload key).
   Upload the first AAB to **Internal testing** (≤100 testers) and confirm it installs.
