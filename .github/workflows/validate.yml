@@ -193,7 +193,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: App bundle is regenerated
@@ -220,7 +220,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
           cache-dependency-path: app/package-lock.json
       - name: Build the bundle the browser loads
@@ -254,7 +254,7 @@ jobs:
         run: python3 tools/build_app.py
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
       - name: Audit against lighthouserc.json
         run: |
           npm install --no-audit --no-fund --no-save @lhci/cli@0.14

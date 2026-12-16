@@ -32,7 +32,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Explain what is missing, if anything
         if: env.CLOUDFLARE_API_TOKEN == ''
