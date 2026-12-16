@@ -79,6 +79,14 @@ been restored, and the Android target was two API levels behind what Play accept
 - **`docs/OPERATIONS.md`**: the register of accounts and fingerprints, six runbooks, the monitoring
   matrix, the cadence, and the deadlines that bite.
 - **`.github/dependabot.yml`** for pip, npm and Actions.
+- **A `Dockerfile`**, for the hosts that will not take a build command: two stages, the bundle built
+  by `tools/vercel_build.sh` in `python:3.13-slim` and served from `app/www` by `caddy:2-alpine` on
+  `{$PORT:8080}`. It answers the deployment error this repository kept producing — *"Could not find a
+  Dockerfile, nor detect a runtime or framework"* — caused by there being no root `package.json` to
+  detect and no committed bundle to serve. Headers and cache policy are the ones `vercel.json`
+  declares; `app/tests/test_container_config.py` (10 tests) fails when the copies drift or when
+  `.dockerignore` drops something the build reads. `docs/DEPLOY.md` has the Fly/Render/Railway/Cloud
+  Run settings.
 
 ### Changed
 
