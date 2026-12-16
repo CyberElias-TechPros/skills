@@ -90,11 +90,14 @@ been restored, and the Android target was two API levels behind what Play accept
 
 ### Changed
 
-- **CI runs Node 24, and `@capacitor/core` matches its CLI.** The dependabot bumps to
-  `@capacitor/cli`/`@capacitor/android` 9.1.1 left `@capacitor/core` at `^6.2.0`, so `npm ci` died on
-  a peer conflict in every job that touched npm, and main went red at the PR #10 merge. Node 24 is
-  what Capacitor 9's CLI demands ("The Capacitor CLI requires NodeJS >=24.0.0"), so the workflows
-  moved with it and `app/package.json` now declares `engines.node`.
+- **The Capacitor 9 bump is held back until the Android scaffold is migrated.** The dependabot
+  bumps to `@capacitor/cli`/`@capacitor/android` 9.1.1 left `@capacitor/core` at `^6.2.0`, so `npm ci`
+  died on a peer conflict in every job that touched npm; matching core to 9.1.1 then moved the
+  failure to `npx cap sync android` ("The Capacitor CLI requires NodeJS >=24.0.0") and to the Gradle
+  assemble, because the `app/android/` scaffold is still the 6.x one. All three packages are back at
+  `^6.2.0` — the combination that builds — and the major upgrade wants its own PR with `npx cap
+  migrate`, a look at the androidx versions in `variables.gradle` and a device check. CI moved to
+  Node 24 anyway, so that PR only has to change the packages.
 - **Android targets API 36.** `compileSdkVersion`/`targetSdkVersion` are 36, AGP is 8.9.2 and Gradle
   8.11.1, and CI installs the platform. Play has required API 36 for new apps and updates since
   2026-08-31; `targetSdk 34` could not be uploaded at all.
