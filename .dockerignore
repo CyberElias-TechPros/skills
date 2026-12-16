@@ -1,0 +1,21 @@
+# The build needs the sources, not the machines that made them.
+# Keep this list close to .vercelignore: both answer the same question for a different host.
+#
+# Do not ignore docs/ or *.md: the legal pages are generated from docs/legal/, and the 72-area plan
+# is read from app-planning/MASTER.md.
+.git
+.gitignore
+.github
+app/www
+app/node_modules
+app/tests
+app/android
+planner
+.mypy_cache
+.ruff_cache
+__pycache__
+*.pyc
+.venv
+.env
+.vercelignore
+.dockerignore

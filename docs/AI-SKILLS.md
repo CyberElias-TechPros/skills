@@ -90,7 +90,7 @@ gets sued. The atlas skills prepare the work; a person signs it.
 
 ## "Totally free" — what is actually free
 
-Free and sufficient today: Python 3.12, Node 22, SQLite, Git, GitHub (public repo + Actions minutes),
+Free and sufficient today: Python 3.12, Node 24, SQLite, Git, GitHub (public repo + Actions minutes),
 Vercel/Cloudflare free tiers for the static bundle, Stripe **test mode**, local SMTP capture, Play
 Console **internal/closed testing** (the app itself), Lighthouse, axe, Playwright, SQLite backups via
 `sqlite3 .backup`, and every generator in this repository.

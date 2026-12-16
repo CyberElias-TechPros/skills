@@ -2,8 +2,8 @@
   "name": "ai-skills-app",
   "version": "1.2.0",
   "private": true,
-  "type": "module",
   "description": "Offline-first Android app and PWA for the AI Skills directory",
+  "type": "module",
   "scripts": {
     "serve": "python3 -m http.server 8080",
     "test": "node tests/parity.test.mjs && node tests/ui.test.mjs && node tests/planner-ui.test.mjs && node tests/planner-product-ui.test.mjs",
@@ -14,12 +14,12 @@
     "test:e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {
-    "@capacitor/android": "^9.1.1",
+    "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@capacitor/cli": "^9.1.1",
+    "@capacitor/cli": "^6.2.0",
     "@playwright/test": "^1.66.0",
     "jsdom": "^31.0.1"
   }
