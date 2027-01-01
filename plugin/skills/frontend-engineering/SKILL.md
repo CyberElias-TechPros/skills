@@ -129,7 +129,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (FE-20) — verified 2026-12-10
+## Repository pack (FE-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 

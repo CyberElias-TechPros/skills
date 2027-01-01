@@ -126,7 +126,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (UX-20) — verified 2026-12-10
+## Repository pack (UX-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -144,13 +144,13 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 10 | [tldraw](https://github.com/tldraw/tldraw) | Framework / library | NOASSERTION | active |
 | 11 | [chakra-ui](https://github.com/chakra-ui/chakra-ui) | Framework / library | MIT | active |
 | 12 | [motion](https://github.com/motiondivision/motion) | Framework / library | MIT | active |
-| 13 | [lottie-web](https://github.com/airbnb/lottie-web) | Framework / library | MIT | active |
-| 14 | [mantine](https://github.com/mantinedev/mantine) | Framework / library | MIT | active |
-| 15 | [heroui](https://github.com/heroui-inc/heroui) | Framework / library | Apache-2.0 | active |
-| 16 | [headlessui](https://github.com/tailwindlabs/headlessui) | Framework / library | MIT | active |
-| 17 | [magicui](https://github.com/magicuidesign/magicui) | Framework / library | MIT | active |
-| 18 | [primitives](https://github.com/radix-ui/primitives) | Framework / library | MIT | active |
-| 19 | [react-spectrum](https://github.com/adobe/react-spectrum) | Framework / library | Apache-2.0 | active |
+| 13 | [mantine](https://github.com/mantinedev/mantine) | Framework / library | MIT | active |
+| 14 | [heroui](https://github.com/heroui-inc/heroui) | Framework / library | Apache-2.0 | active |
+| 15 | [headlessui](https://github.com/tailwindlabs/headlessui) | Framework / library | MIT | active |
+| 16 | [magicui](https://github.com/magicuidesign/magicui) | Framework / library | MIT | active |
+| 17 | [primitives](https://github.com/radix-ui/primitives) | Framework / library | MIT | active |
+| 18 | [react-spectrum](https://github.com/adobe/react-spectrum) | Framework / library | Apache-2.0 | active |
+| 19 | [lottie-web](https://github.com/airbnb/lottie-web) | Framework / library | MIT | dormant |
 | 20 | [GSAP](https://github.com/greensock/GSAP) | Framework / library | NO LICENCE | active |
 
 Roles that draw on this pack: `A5` `A8` `B1` `B2` `B3` `B4` `B5` `B6` `C1`.

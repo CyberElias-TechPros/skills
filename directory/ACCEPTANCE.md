@@ -4,7 +4,7 @@ A repository enters a pack only if it clears all five gates. The gates are order
 
 ## Gate 1 — It resolves
 
-The GitHub URL returns a repository, not an organisation, a moved project or a 404. `verification.csv` records the check for every slot. All 280 slots resolved on 2026-12-10 after 10 draft slots were replaced (four were organisation links, six were dead or renamed).
+The GitHub URL returns a repository, not an organisation, a moved project or a 404. `verification.csv` records the check for every slot. All 280 slots resolved on 2027-01-01 after 10 draft slots were replaced (four were organisation links, six were dead or renamed).
 
 ## Gate 2 — It is what it claims to be
 

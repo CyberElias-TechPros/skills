@@ -1,6 +1,6 @@
 # From a static directory to an AI Skills Intelligence Platform
 
-*Design note · 2026-12-10 · what it would actually take*
+*Design note · 2027-01-01 · what it would actually take*
 
 The brief asked for a recommendation to build a platform. This is that recommendation turned into a design with an order of work, a data model, and the failure modes that kill this class of product. It is written to be argued with.
 
@@ -94,6 +94,6 @@ GitHub API at 300 repositories nightly is negligible. The real cost is **human r
 
 ## What I would do first
 
-Ship phase 1 only, with the drift events visible in public. A catalogue that announces its own decay — "this row's last push was 14 months ago, its licence is unclear, nobody has re-checked it since 2026-12-10" — is more trustworthy than one that pretends to be current. That honesty is the product.
+Ship phase 1 only, with the drift events visible in public. A catalogue that announces its own decay — "this row's last push was 14 months ago, its licence is unclear, nobody has re-checked it since 2027-01-01" — is more trustworthy than one that pretends to be current. That honesty is the product.
 
 ← [Directory index](README.md) · [Registry schema](registry.csv) · [Acceptance standards](ACCEPTANCE.md)

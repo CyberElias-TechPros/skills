@@ -123,7 +123,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (SUPPORT-20) — verified 2026-12-10
+## Repository pack (SUPPORT-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -134,8 +134,8 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 3 | [ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | Agent skill | MIT | active |
 | 4 | [vale](https://github.com/errata-ai/vale) | Testing / evaluation tool | MIT | active |
 | 5 | [outline](https://github.com/outline/outline) | Framework / library | NOASSERTION | active |
-| 6 | [anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library | MIT | active |
-| 7 | [dify](https://github.com/langgenius/dify) | Framework / library | NOASSERTION | active |
+| 6 | [dify](https://github.com/langgenius/dify) | Framework / library | Apache-2.0 | active |
+| 7 | [anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library | MIT | active |
 | 8 | [rasa](https://github.com/RasaHQ/rasa) | Framework / library | Apache-2.0 | active |
 | 9 | [BookStack](https://github.com/BookStackApp/BookStack) | Framework / library | MIT | active |
 | 10 | [documenso](https://github.com/documenso/documenso) | Framework / library | AGPL-3.0 | active |
@@ -147,7 +147,7 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 16 | [osTicket](https://github.com/osTicket/osTicket) | Framework / library | GPL-2.0 | active |
 | 17 | [textlint](https://github.com/textlint/textlint) | Testing / evaluation tool | MIT | active |
 | 18 | [papercups](https://github.com/papercups-io/papercups) | Framework / library | MIT | dormant |
-| 19 | [erxes](https://github.com/erxes/erxes) | Framework / library | NO LICENCE | active |
+| 19 | [erxes](https://github.com/erxes/erxes) | Framework / library | NOASSERTION | active |
 | 20 | [starter](https://github.com/mintlify/starter) | Framework / library | MIT | active |
 
 Roles that draw on this pack: `A7` `A8` `B5` `L2` `E2` `E3` `F3` `F4`.

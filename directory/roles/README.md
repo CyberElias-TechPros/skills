@@ -1,6 +1,6 @@
 # Fifty-three professional roles and their 20-repository packs
 
-*53 roles · 1,060 role-to-repository assignments · packs verified 2026-12-10*
+*53 roles · 1,060 role-to-repository assignments · packs verified 2027-01-01*
 
 ## Read this before the tables
 
@@ -107,8 +107,8 @@ Every role's twenty is spelled out as data in `assignment-matrix.csv`. Two examp
 | 3 | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill) | Agent skill |
 | 4 | [errata-ai/vale](https://github.com/errata-ai/vale) | Testing / evaluation tool |
 | 5 | [outline/outline](https://github.com/outline/outline) | Framework / library |
-| 6 | [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library |
-| 7 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library |
+| 6 | [langgenius/dify](https://github.com/langgenius/dify) | Framework / library |
+| 7 | [Mintplex-Labs/anything-llm](https://github.com/Mintplex-Labs/anything-llm) | Framework / library |
 | 8 | [RasaHQ/rasa](https://github.com/RasaHQ/rasa) | Framework / library |
 | 9 | [BookStackApp/BookStack](https://github.com/BookStackApp/BookStack) | Framework / library |
 | 10 | [documenso/documenso](https://github.com/documenso/documenso) | Framework / library |

@@ -1,6 +1,6 @@
 # Index — start from the question, not the pack
 
-*38 routes · every link resolves to a row in a verified pack · 2026-12-10*
+*38 routes · every link resolves to a row in a verified pack · 2027-01-01*
 
 Packs answer "what is my domain?". This page answers "what am I trying to do in the next hour?" — each route names the two to four repositories that actually do the job, in the order to open them.
 
@@ -57,7 +57,7 @@ Packs answer "what is my domain?". This page answers "what am I trying to do in 
 
 ### Licence discipline
 
-- **No detected licence (9):** `anthropics/skills`, `erxes/erxes`, `full-stack-deep-learning/fsdl-text-recognizer-project`, `greensock/GSAP`, `laravel/laravel`, `redpanda-data/redpanda`, `vercel-labs/agent-skills`, `w3c/wai-evaluation-tools-list`, `w3c/wai-tutorials`. Read and link only.
+- **No detected licence (8):** `anthropics/skills`, `full-stack-deep-learning/fsdl-text-recognizer-project`, `greensock/GSAP`, `laravel/laravel`, `redpanda-data/redpanda`, `vercel-labs/agent-skills`, `w3c/wai-evaluation-tools-list`, `w3c/wai-tutorials`. Read and link only.
 
 - **Strong copyleft (21):** `LINCnil/GDPR-Developer-Guide`, `OISF/suricata`, `ansible/ansible`, `astuto/astuto`, `documenso/documenso`, `freescout-helpdesk/freescout`, `grafana/grafana`, `grafana/k6`, `grafana/loki`, `grafana/tempo`, `knadh/listmonk`, `makeplane/plane`, `matomo-org/matomo`, `netdata/netdata`, `osTicket/osTicket`, `pentacent/keila`, `plausible/analytics`, `tosdr/tosdr.org`, `trufflesecurity/trufflehog`, `writefreely/writefreely`, `zammad/zammad`. Fine to use; the obligations attach on distribution (GPL) and on network use (AGPL).
 

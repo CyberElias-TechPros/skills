@@ -1,11 +1,10 @@
 {
-  "verified_on": "2026-12-10",
+  "verified_on": "2027-01-01",
   "slots": 280,
   "unique_repositories": 267,
   "not_found": [],
   "licence_absent": [
     "anthropics/skills",
-    "erxes/erxes",
     "full-stack-deep-learning/fsdl-text-recognizer-project",
     "greensock/GSAP",
     "laravel/laravel",
@@ -25,13 +24,13 @@
     "deanpeters/Product-Manager-Skills",
     "dubinc/dub",
     "encode/django-rest-framework",
+    "erxes/erxes",
     "faker-js/faker",
     "formbricks/formbricks",
     "getsentry/sentry",
     "growthbook/growthbook",
     "hashicorp/terraform",
     "highlight/highlight",
-    "langgenius/dify",
     "lightdash/lightdash",
     "logchimp/logchimp",
     "mautic/mautic",
@@ -88,7 +87,10 @@
     "w3c/wai-tutorials"
   ],
   "dormant": [
+    "KIProtect/klaro",
     "LINCnil/GDPR-Developer-Guide",
+    "airbnb/lottie-web",
+    "chaance/vitest-axe",
     "full-stack-deep-learning/fsdl-text-recognizer-project",
     "papercups-io/papercups",
     "privacyradius/gdpr-checklist"

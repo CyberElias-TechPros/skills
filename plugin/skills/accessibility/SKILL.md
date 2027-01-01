@@ -138,7 +138,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (A11Y-20) — verified 2026-12-10
+## Repository pack (A11Y-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -163,7 +163,7 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 17 | [nvda](https://github.com/nvaccess/nvda) | Testing / evaluation tool | NOASSERTION | active |
 | 18 | [jest-axe](https://github.com/NickColley/jest-axe) | Testing / evaluation tool | MIT | active |
 | 19 | [axe-core-npm](https://github.com/dequelabs/axe-core-npm) | Framework / library | MPL-2.0 | active |
-| 20 | [vitest-axe](https://github.com/chaance/vitest-axe) | Testing / evaluation tool | MIT | active |
+| 20 | [vitest-axe](https://github.com/chaance/vitest-axe) | Testing / evaluation tool | MIT | dormant |
 
 Roles that draw on this pack: `B4` `C10` `H3`.
 

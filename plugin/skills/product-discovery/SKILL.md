@@ -140,7 +140,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (PD-20) — verified 2026-12-10
+## Repository pack (PD-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -155,8 +155,8 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 7 | [nocodb](https://github.com/nocodb/nocodb) | Framework / library | NOASSERTION | active |
 | 8 | [umami](https://github.com/umami-software/umami) | Framework / library | MIT | active |
 | 9 | [analytics](https://github.com/plausible/analytics) | Framework / library | AGPL-3.0 | active |
-| 10 | [openreplay](https://github.com/openreplay/openreplay) | Framework / library | NOASSERTION | active |
-| 11 | [drawio](https://github.com/jgraph/drawio) | Framework / library | Apache-2.0 | active |
+| 10 | [drawio](https://github.com/jgraph/drawio) | Framework / library | Apache-2.0 | active |
+| 11 | [openreplay](https://github.com/openreplay/openreplay) | Framework / library | NOASSERTION | active |
 | 12 | [survey-library](https://github.com/surveyjs/survey-library) | Framework / library | MIT | active |
 | 13 | [awesome-analytics](https://github.com/onurakpolat/awesome-analytics) | Curated catalogue | MIT | active |
 | 14 | [awesome-product-management](https://github.com/dend/awesome-product-management) | Curated catalogue | CC0-1.0 | active |

@@ -1,6 +1,6 @@
 # Privacy, legal and compliance — 20 repositories
 
-*Pack `PRIV-20` · verified 2026-12-10 · 20 slots · 20 unique repositories*
+*Pack `PRIV-20` · verified 2027-01-01 · 20 slots · 20 unique repositories*
 
 **What this pack is for.** Map personal data, implement consent and retention, run DPIAs, and keep policy enforceable.
 
@@ -8,26 +8,26 @@
 
 | # | Repository | Type | Q | Stars | Licence | Last push | What it contributes (repository's own summary) |
 |---|---|---|---:|---:|---|---|---|
-| 1 | [LINCnil/GDPR-Developer-Guide](https://github.com/LINCnil/GDPR-Developer-Guide) ⚠ | Professional playbook | 3 | 361 | GPL-3.0 | 2022-12-08 | The CNIL publishes a GDPR guide for developers |
-| 2 | [privacyradius/gdpr-checklist](https://github.com/privacyradius/gdpr-checklist) ⚠ | Professional playbook | 1 | 783 | NOASSERTION (unclear) | 2023-09-12 | The GDPR Checklist |
-| 3 | [microsoft/presidio](https://github.com/microsoft/presidio) | Testing / evaluation tool | 4 | 12,258 | MIT | 2026-12-07 | An open-source framework for detecting, redacting, masking, and anonymizing sensitive data (PII) across … |
-| 4 | [orestbida/cookieconsent](https://github.com/orestbida/cookieconsent) | Framework / library | 3 | 5,805 | MIT | 2026-12-05 | :cookie: Simple cross-browser cookie-consent plugin written in vanilla js |
-| 5 | [getprobo/probo](https://github.com/getprobo/probo) | Framework / library | 2 | 1,578 | MIT | 2026-12-09 | Open source solutions for SOC2, GDPR, and ISO27001 |
-| 6 | [trufflesecurity/trufflehog](https://github.com/trufflesecurity/trufflehog) | Testing / evaluation tool | 4 | 29,969 | AGPL-3.0 | 2026-12-10 | Find, verify, and analyze leaked credentials |
-| 7 | [open-metadata/OpenMetadata](https://github.com/open-metadata/OpenMetadata) | Framework / library | 4 | 16,001 | Apache-2.0 | 2026-12-10 | The Open Context Layer for Data and AI , OpenMetadata is the open platform for building trusted data context … |
-| 8 | [datahub-project/datahub](https://github.com/datahub-project/datahub) | Framework / library | 4 | 13,064 | Apache-2.0 | 2026-12-10 | The Context Platform for your Data and AI Stack |
-| 9 | [open-policy-agent/opa](https://github.com/open-policy-agent/opa) | Framework / library | 4 | 12,575 | Apache-2.0 | 2026-12-10 | Open Policy Agent (OPA) is an open source, general-purpose policy engine. |
-| 10 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool | 3 | 9,211 | Apache-2.0 | 2026-12-02 | Prevent cloud misconfigurations and find vulnerabilities during build-time in infrastructure as code, … |
-| 11 | [privacyguides/privacyguides.org](https://github.com/privacyguides/privacyguides.org) | Professional playbook | 3 | 4,410 | CC-BY-SA-4.0 | 2026-12-08 | Protect your data against global mass surveillance programs. |
-| 12 | [osano/cookieconsent](https://github.com/osano/cookieconsent) | Framework / library | 3 | 3,589 | MIT | 2026-12-02 | A free solution to the EU, GDPR, and California Cookie Laws |
-| 13 | [OpenLineage/OpenLineage](https://github.com/OpenLineage/OpenLineage) | Framework / library | 3 | 2,818 | Apache-2.0 | 2026-12-09 | An Open Standard for lineage metadata collection |
-| 14 | [securitybunker/databunker](https://github.com/securitybunker/databunker) | Framework / library | 2 | 1,501 | MIT | 2026-12-06 | Secure Vault for Customer PII/PHI/PCI/KYC Records |
-| 15 | [arx-deidentifier/arx](https://github.com/arx-deidentifier/arx) | Testing / evaluation tool | 2 | 741 | Apache-2.0 | 2025-10-01 | ARX is a comprehensive open source data anonymization tool aiming to provide scalability and usability. It … |
-| 16 | [opendp/opendp](https://github.com/opendp/opendp) | Framework / library | 2 | 454 | MIT | 2026-12-07 | The core library of differential privacy algorithms powering the OpenDP Project. |
-| 17 | [KIProtect/klaro](https://github.com/KIProtect/klaro) | Framework / library | 1 | 1,530 | NOASSERTION (unclear) | 2025-03-27 | Klaro Privacy Manager. An open-source, privacy-friendly & compliant consent manager for your website. |
+| 1 | [LINCnil/GDPR-Developer-Guide](https://github.com/LINCnil/GDPR-Developer-Guide) ⚠ | Professional playbook | 3 | 363 | GPL-3.0 | 2022-12-08 | The CNIL publishes a GDPR guide for developers |
+| 2 | [privacyradius/gdpr-checklist](https://github.com/privacyradius/gdpr-checklist) ⚠ | Professional playbook | 1 | 782 | NOASSERTION (unclear) | 2023-09-12 | The GDPR Checklist |
+| 3 | [microsoft/presidio](https://github.com/microsoft/presidio) | Testing / evaluation tool | 4 | 12,985 | MIT | 2026-12-31 | An open-source framework for detecting, redacting, masking, and anonymizing sensitive data (PII) across … |
+| 4 | [orestbida/cookieconsent](https://github.com/orestbida/cookieconsent) | Framework / library | 3 | 5,835 | MIT | 2026-12-05 | :cookie: Simple cross-browser cookie-consent plugin written in vanilla js |
+| 5 | [getprobo/probo](https://github.com/getprobo/probo) | Framework / library | 2 | 1,626 | MIT | 2026-12-31 | Open source solutions for SOC2, GDPR, and ISO27001 |
+| 6 | [trufflesecurity/trufflehog](https://github.com/trufflesecurity/trufflehog) | Testing / evaluation tool | 4 | 30,474 | AGPL-3.0 | 2026-12-31 | Find, verify, and analyze leaked credentials |
+| 7 | [open-metadata/OpenMetadata](https://github.com/open-metadata/OpenMetadata) | Framework / library | 4 | 16,226 | Apache-2.0 | 2027-01-01 | The Open Context Layer for Data and AI , OpenMetadata is the open platform for building trusted data context … |
+| 8 | [datahub-project/datahub](https://github.com/datahub-project/datahub) | Framework / library | 4 | 13,179 | Apache-2.0 | 2027-01-01 | The Context Platform for your Data and AI Stack |
+| 9 | [open-policy-agent/opa](https://github.com/open-policy-agent/opa) | Framework / library | 4 | 12,671 | Apache-2.0 | 2027-01-01 | Open Policy Agent (OPA) is an open source, general-purpose policy engine. |
+| 10 | [bridgecrewio/checkov](https://github.com/bridgecrewio/checkov) | Testing / evaluation tool | 3 | 9,264 | Apache-2.0 | 2026-12-28 | Prevent cloud misconfigurations and find vulnerabilities during build-time in infrastructure as code, … |
+| 11 | [privacyguides/privacyguides.org](https://github.com/privacyguides/privacyguides.org) | Professional playbook | 3 | 4,441 | CC-BY-SA-4.0 | 2026-12-26 | Protect your data against global mass surveillance programs. |
+| 12 | [osano/cookieconsent](https://github.com/osano/cookieconsent) | Framework / library | 3 | 3,590 | MIT | 2026-12-02 | A free solution to the EU, GDPR, and California Cookie Laws |
+| 13 | [OpenLineage/OpenLineage](https://github.com/OpenLineage/OpenLineage) | Framework / library | 3 | 2,844 | Apache-2.0 | 2026-12-31 | An Open Standard for lineage metadata collection |
+| 14 | [securitybunker/databunker](https://github.com/securitybunker/databunker) | Framework / library | 2 | 1,505 | MIT | 2026-12-24 | Secure Vault for Customer PII/PHI/PCI/KYC Records |
+| 15 | [arx-deidentifier/arx](https://github.com/arx-deidentifier/arx) | Testing / evaluation tool | 2 | 742 | Apache-2.0 | 2026-12-25 | ARX is a comprehensive open source data anonymization tool aiming to provide scalability and usability. It … |
+| 16 | [opendp/opendp](https://github.com/opendp/opendp) | Framework / library | 2 | 458 | MIT | 2026-12-27 | The core library of differential privacy algorithms powering the OpenDP Project. |
+| 17 | [KIProtect/klaro](https://github.com/KIProtect/klaro) ⚠ | Framework / library | 1 | 1,539 | NOASSERTION (unclear) | 2025-03-27 | Klaro Privacy Manager. An open-source, privacy-friendly & compliant consent manager for your website. |
 | 18 | [ethyca/fides](https://github.com/ethyca/fides) ⚠ | Framework / library | 1 | 484 | Apache-2.0 | 2026-08-06 | The Privacy Engineering & Compliance Framework |
-| 19 | [tosdr/tosdr.org](https://github.com/tosdr/tosdr.org) ⚠ | Professional playbook | 1 | 453 | AGPL-3.0 | 2021-01-09 | ARCHIVED Source code for tosdr.org |
-| 20 | [privacysandbox/privacy-sandbox-dev-support](https://github.com/privacysandbox/privacy-sandbox-dev-support) ⚠ | Framework / library | 1 | 309 | Apache-2.0 | 2025-10-27 | Discuss your Privacy Sandbox developer questions with the Chrome team. |
+| 19 | [tosdr/tosdr.org](https://github.com/tosdr/tosdr.org) ⚠ | Professional playbook | 1 | 454 | AGPL-3.0 | 2021-01-09 | ARCHIVED Source code for tosdr.org |
+| 20 | [privacysandbox/privacy-sandbox-dev-support](https://github.com/privacysandbox/privacy-sandbox-dev-support) ⚠ | Framework / library | 1 | 310 | Apache-2.0 | 2025-10-27 | Discuss your Privacy Sandbox developer questions with the Chrome team. |
 
 ## Regulatory context — read this before the tooling
 

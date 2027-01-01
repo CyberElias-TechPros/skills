@@ -129,7 +129,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (SRE-20) — verified 2026-12-10
+## Repository pack (SRE-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -147,8 +147,8 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 10 | [opentofu](https://github.com/opentofu/opentofu) | Framework / library | MPL-2.0 | active |
 | 11 | [loki](https://github.com/grafana/loki) | Framework / library | AGPL-3.0 | active |
 | 12 | [jenkins](https://github.com/jenkinsci/jenkins) | Framework / library | MIT | active |
-| 13 | [pulumi](https://github.com/pulumi/pulumi) | Framework / library | Apache-2.0 | active |
-| 14 | [cilium](https://github.com/cilium/cilium) | Framework / library | Apache-2.0 | active |
+| 13 | [cilium](https://github.com/cilium/cilium) | Framework / library | Apache-2.0 | active |
+| 14 | [pulumi](https://github.com/pulumi/pulumi) | Framework / library | Apache-2.0 | active |
 | 15 | [jaeger](https://github.com/jaegertracing/jaeger) | Framework / library | Apache-2.0 | active |
 | 16 | [sentry](https://github.com/getsentry/sentry) | Framework / library | NOASSERTION | active |
 | 17 | [flux2](https://github.com/fluxcd/flux2) | Framework / library | Apache-2.0 | active |

@@ -138,7 +138,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (GROWTH-20) — verified 2026-12-10
+## Repository pack (GROWTH-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -155,9 +155,9 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 9 | [analytics](https://github.com/plausible/analytics) | Framework / library | AGPL-3.0 | active |
 | 10 | [matomo](https://github.com/matomo-org/matomo) | Framework / library | GPL-3.0 | active |
 | 11 | [mautic](https://github.com/mautic/mautic) | Framework / library | NOASSERTION | active |
-| 12 | [unlighthouse](https://github.com/harlan-zw/unlighthouse) | Framework / library | MIT | active |
-| 13 | [Ackee](https://github.com/electerious/Ackee) | Framework / library | MIT | active |
-| 14 | [skills](https://github.com/wondelai/skills) | Agent skill | MIT | active |
+| 12 | [skills](https://github.com/wondelai/skills) | Agent skill | MIT | active |
+| 13 | [unlighthouse](https://github.com/harlan-zw/unlighthouse) | Framework / library | MIT | active |
+| 14 | [Ackee](https://github.com/electerious/Ackee) | Framework / library | MIT | active |
 | 15 | [keila](https://github.com/pentacent/keila) | Framework / library | AGPL-3.0 | active |
 | 16 | [serpbear](https://github.com/towfiqi/serpbear) | Framework / library | MIT | active |
 | 17 | [highlight](https://github.com/highlight/highlight) | Framework / library | NOASSERTION | active |

@@ -1,6 +1,6 @@
 # GitHub Skills and Professional Capability Directory
 
-*Built 2026-12-10 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 267 unique repositories · links and metadata only*
+*Built 2027-01-01 · 13 skill domains × 20 repositories · 53 professional roles × 20-repository packs · 20 dedicated agent-skill repositories · 280 slots · 267 unique repositories · links and metadata only*
 
 This is a **curated discovery catalogue**. It answers one question — *given this capability or this role, which twenty public repositories should I read, install or test first?* — and it answers it with a date, a licence and a maintenance status attached to every row, so the answer can be checked.
 
@@ -38,26 +38,26 @@ Every pack holds twenty slots. Where a pack lists one repository twice — or wh
 
 ## What was actually verified
 
-| Fact | Result on 2026-12-10 |
+| Fact | Result on 2027-01-01 |
 |---|---|
 | Slots checked against the GitHub API | 280 |
 | Slots that resolved to a real repository | 280 |
 | Unique repositories | 267 |
-| Permissive licence | 187 |
+| Permissive licence | 188 |
 | Docs-CC | 4 |
 | Weak copyleft | 9 |
 | Strong copyleft | 21 |
 | Source-available | 0 |
-| **No licence detected** | **9** |
+| **No licence detected** | **8** |
 | Licence unclear (GitHub could not classify) | 37 |
-| Active (pushed within two years) | 255 |
-| Dormant | 4 |
+| Active (pushed within two years) | 252 |
+| Dormant | 7 |
 | Archived | 8 |
 | Rows that are packaged agent skills | 31 |
 
 **Security is assessed at two levels, not one.** Every repository gets four hygiene facts from the API — `SECURITY.md`, dependabot, GitHub Actions workflows, lockfile — and 27 agent-skill repositories were cloned and statically scanned (7.1M lines, 18 rules, `ruff --select S`, `eslint-plugin-security` over 5,387 JS/TS files, and `npm audit` over 1,295 production dependencies). What came out: one substantive finding, 128 documentation-level leads, and 751 hits that were the security tooling doing its job. See [`audit/FINDINGS.md`](audit/FINDINGS.md). No repository was executed; dependency advisories were checked for the six projects that ship a lockfile, not for Python.
 
-Stars, licences, last-push dates and archived flags are **API reads on 2026-12-10**, not estimates. They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this more than a quarter after that date, re-run it before you rely on a number.
+Stars, licences, last-push dates and archived flags are **API reads on 2027-01-01**, not estimates. They will drift. `verify.py` re-runs the whole check and rewrites `verification.csv`; if you are reading this more than a quarter after that date, re-run it before you rely on a number.
 
 ## What is in this directory
 

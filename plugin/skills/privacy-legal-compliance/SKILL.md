@@ -126,7 +126,7 @@ All sources are MIT licensed; full text and copyright notices in [`/THIRD-PARTY-
 
 ---
 
-## Repository pack (PRIV-20) — verified 2026-12-10
+## Repository pack (PRIV-20) — verified 2027-01-01
 
 Twenty links, chosen by hand and checked on the date above. They are pointers, not endorsements: nothing here was executed, and no licence assumption is safe until you read the repository's own file.
 
@@ -148,7 +148,7 @@ Twenty links, chosen by hand and checked on the date above. They are pointers, n
 | 14 | [databunker](https://github.com/securitybunker/databunker) | Framework / library | MIT | active |
 | 15 | [arx](https://github.com/arx-deidentifier/arx) | Testing / evaluation tool | Apache-2.0 | active |
 | 16 | [opendp](https://github.com/opendp/opendp) | Framework / library | MIT | active |
-| 17 | [klaro](https://github.com/KIProtect/klaro) | Framework / library | NOASSERTION | active |
+| 17 | [klaro](https://github.com/KIProtect/klaro) | Framework / library | NOASSERTION | dormant |
 | 18 | [fides](https://github.com/ethyca/fides) | Framework / library | Apache-2.0 | archived |
 | 19 | [tosdr.org](https://github.com/tosdr/tosdr.org) | Professional playbook | AGPL-3.0 | archived |
 | 20 | [privacy-sandbox-dev-support](https://github.com/privacysandbox/privacy-sandbox-dev-support) | Framework / library | Apache-2.0 | archived |
