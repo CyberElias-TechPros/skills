@@ -27,7 +27,7 @@ jobs:
     name: debug APK
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
@@ -133,7 +133,7 @@ jobs:
       SKILLS_KEY_ALIAS: ${{ secrets.SKILLS_KEY_ALIAS }}
       SKILLS_KEY_PASSWORD: ${{ secrets.SKILLS_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
